@@ -1,6 +1,6 @@
-From a09e599c3e056b71c33415dea89416a6c0223fb5 Mon Sep 17 00:00:00 2001
+From 66b6f14c9237cd41b8420d1ffc794727fe34df21 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 19:53:37 +0000
+Date: Sat, 28 Nov 2026 19:55:24 +0000
 Subject: [PATCH] tests(instance): pin hooks and access command-line override
  arms
 

@@ -1,6 +1,6 @@
-From 2f380b2f0f843dc131f316e4faf645659a170c25 Mon Sep 17 00:00:00 2001
+From 1e9784331510289cce0faaf17cb104842c2bf6bd Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 19:53:37 +0000
+Date: Sat, 28 Nov 2026 19:55:24 +0000
 Subject: [PATCH] tests(instance): pin privilege setid denial path allowlist
  semantics
 

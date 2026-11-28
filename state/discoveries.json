@@ -1,7 +1,7 @@
 {
- "generated_utc": "2026-11-28T19:53:31Z",
+ "generated_utc": "2026-11-28T19:55:16Z",
  "source": "mutation-scan artifacts (scan.log MISSED lines + missed.txt when present)",
- "total_survivors": 510,
+ "total_survivors": 507,
  "crates": {
   "ginux-core": {
    "total_missed": 10,
@@ -1291,7 +1291,7 @@
    ]
   },
   "ginux-vfs": {
-   "total_missed": 29,
+   "total_missed": 26,
    "functions": {
     "VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::open": 9,
     "encode_record": 7,
@@ -1439,8 +1439,6 @@
    "survivors": [
     "crates/ginux-vfs/src/lib.rs:122:33: replace > with == in Index<'a>::resolve",
     "crates/ginux-vfs/src/lib.rs:122:33: replace > with >= in Index<'a>::resolve",
-    "crates/ginux-vfs/src/lib.rs:169:29: replace > with >= in encode_record",
-    "crates/ginux-vfs/src/lib.rs:170:29: replace > with >= in encode_record",
     "crates/ginux-vfs/src/lib.rs:238:20: replace < with <= in resolve_components",
     "crates/ginux-vfs/src/lib.rs:258:28: replace + with * in resolve_components",
     "crates/ginux-vfs/src/lib.rs:258:28: replace + with - in resolve_components",
@@ -1461,7 +1459,6 @@
     "crates/ginux-vfs/src/lib.rs:543:9: replace VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::release_unlinked with ()",
     "crates/ginux-vfs/src/lib.rs:622:27: replace match guard self.overlay[slot].state == 2 && !self.referenced(slot) with false in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::create_overlay",
     "crates/ginux-vfs/src/lib.rs:622:52: replace == with != in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::create_overlay",
-    "crates/ginux-vfs/src/lib.rs:651:9: replace VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::find_base_record -> Option<usize> with Some(1)",
     "crates/ginux-vfs/src/lib.rs:653:19: replace < with <= in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::find_base_record",
     "crates/ginux-vfs/src/lib.rs:657:59: replace + with * in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::find_base_record",
     "crates/ginux-vfs/src/lib.rs:686:9: replace VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::require_parent -> Result<(), VfsError> with Ok(())",
