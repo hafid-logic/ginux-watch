@@ -126,3 +126,15 @@
 - **تصحيحات هندسية بالقياس:** إسقاط طفرة EXECUTE المقتولة أصلاً (fs-policy)؛ إسقاط طفرة link-length المكافئة على الواجهة العامة وتضييق حزمة vfs إلى is_empty (MAX_LINK=128 لا MAX_PATH).
 - **الاحتياط المدفوع:** 0 حالياً — كل الحزم الخمس فُتحت كطلبات (open=5/5). إعادة التعبئة تحتاج موجة جديدة من المسح الطازج.
 - **R1/R2/R3:** لم يفتح الوكيل أي طلب upstream؛ الفتح بشري. حارس no_std ملتزم. لا مساس بالملفات المحمية.
+
+
+## المرحلة 10 (2026-11-28) — الحقن المتنوع + الموجة أ-3 (5/5 مدموجة)
+- **الحصيلة القياسية:** 33 دمجة متتالية (#363–#395). الموجة أ-3 دُمجت كاملة (#391–#395 في 15:01:44Z)، ثم أضاف المالك مباشرة `0563f3fc test: exercise non-leader exec group teardown` مكمّلاً تغطية exec_group.
+- **Anchor-Diversified Injection مُفعّل:** `diversified_insert_index()` في auto-author.py يدعم `insert_before_test` صراحةً و`sha256(name) % n` تلقائياً (>5 دوال اختبار). قياس حي على ginux-instance: الذيل 3253 مقابل 3231/3183 لمولّدين، والمرساة الصريحة 2415. في الموجة أ-3 حُقنت حزمتا process في السطرين 2008 و1802 (فارق 206 أسطر) ⇒ لا تعارض ذاتي.
+- **#387/#388:** تحذير المشرف عن تعارض الذيل كان صحيحاً تشخيصياً؛ الدمج تم دفعة واحدة قبل الحراسة فلم يقع التعارض، وعولج السبب الجذري بالترقية أعلاه.
+- **المسح الطازج:** 4 مسوحات (process/kernel-views/oci/core) ⇒ harvest 263 ناجية/7 كراتات ⇒ triage v3: 40 مرشحاً.
+- **الموجة أ-3 (5/5 PROVEN ثم مدموجة):** shell-code-signal-offset(#391, POSIX 128+signal) · exec-group-leader-replacement(#392, execve(2)) · oci-whiteout-parent-component-guards(#393, OCI image-spec) · kv-identity-hostname-and-ns-links(#394, proc(5)+hostname(7)) · instance-parse-section-header-shape(#395, نحو الترويسة).
+- **إصلاح بالقياس:** `Section` لا يشتق Debug ⇒ استبدال assert_eq! بـmatches! في حزمة instance قبل الإثبات.
+- **الأرشفة:** مولّدات #386–#390 (phase10-step1) و#391–#395 (phase10-final) ⇒ الأرشيف 32 مدخلاً، السجل النشط 0، approved/pending نظيف.
+- **الاحتياط الحالي:** 0 مدفوع (كل الموجة دُمجت). التعبئة التالية: مسح طازج بعد دمج #391–#395 ثم auto-author ← prover ← autopilot.
+- **R1/R2/R3:** لم يفتح الوكيل أي طلب upstream؛ الفتح بشري. لا مساس بالملفات المحمية. حارس no_std ملتزم.
