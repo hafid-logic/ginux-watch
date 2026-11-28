@@ -1,6 +1,6 @@
 {
- "last_seen_sha": "d395ef68aa2033c7f00a0a3f4d6c1874d0cb7f21",
- "last_checked": "2026-11-28T20:16:43Z",
+ "last_seen_sha": "143d77cf731a6414719b7bd8b9af8456140408ef",
+ "last_checked": "2026-11-28T21:15:41Z",
  "last_dispatch": {
   "at": "2026-11-05T02:56:29Z",
   "range": "4d4a53bb..d337713b",
@@ -28,7 +28,7 @@
    "updated_at": "2026-11-13T02:27:17Z",
    "last_comment_at": "2026-11-13T02:27:13Z",
    "last_comment_author": "gmkurtzer",
-   "checked": "2026-11-28T20:16:43Z"
+   "checked": "2026-11-28T21:15:41Z"
   },
   "207": {
    "state": "closed",
@@ -37,7 +37,7 @@
    "updated_at": "2026-11-13T02:58:34Z",
    "last_comment_at": "2026-11-13T02:58:33Z",
    "last_comment_author": "gmkurtzer",
-   "checked": "2026-11-28T20:16:43Z"
+   "checked": "2026-11-28T21:15:41Z"
   },
   "227": {
    "state": "merged",
@@ -46,7 +46,7 @@
    "updated_at": "2026-11-13T02:27:02Z",
    "last_comment_at": "2026-11-06T14:58:30Z",
    "last_comment_author": "gmkurtzer",
-   "checked": "2026-11-28T20:16:43Z"
+   "checked": "2026-11-28T21:15:41Z"
   }
  },
  "breaker_absorbed": {
@@ -91,9 +91,9 @@
   }
  },
  "heartbeat": {
-  "last_run": "2026-11-28T20:16:43Z",
+  "last_run": "2026-11-28T21:15:41Z",
   "last_conclusion": "success",
-  "last_success": "2026-11-28T20:16:43Z",
+  "last_success": "2026-11-28T21:15:41Z",
   "alert_basis": "last_success",
   "source": "team-watcher (GitHub Actions)",
   "checked": "2026-11-27T00:51:05Z",
@@ -101,42 +101,5 @@
  },
  "alert_threshold_hours": 12,
  "scheduling": "best-effort (GitHub Actions)",
- "our_open_prs": {
-  "408": {
-   "title": "tests(instance): pin contract section default validation arms",
-   "state": "open",
-   "head_sha": "f2dcf21fc94ae4d1d364191196d5452a5824d8d4",
-   "base_sha": "d395ef68aa2033c7f00a0a3f4d6c1874d0cb7f21",
-   "stale": false,
-   "mergeable_state": "unstable",
-   "comments": null,
-   "review_comments": null,
-   "updated_at": "2026-11-28T20:14:55Z",
-   "checked": "2026-11-28T20:16:43Z"
-  },
-  "407": {
-   "title": "tests(process): pin futex waiter cleanup scoped to one task",
-   "state": "open",
-   "head_sha": "743430ca286b4b0ef67daf0cd6121bf6988136a9",
-   "base_sha": "d395ef68aa2033c7f00a0a3f4d6c1874d0cb7f21",
-   "stale": false,
-   "mergeable_state": "unstable",
-   "comments": null,
-   "review_comments": null,
-   "updated_at": "2026-11-28T20:14:20Z",
-   "checked": "2026-11-28T20:16:43Z"
-  },
-  "406": {
-   "title": "tests(process): pin task view enumeration capacity and count",
-   "state": "open",
-   "head_sha": "e0ca2fea31c789bbd8dfe533eaa8f5bdd20106b9",
-   "base_sha": "d395ef68aa2033c7f00a0a3f4d6c1874d0cb7f21",
-   "stale": false,
-   "mergeable_state": "unstable",
-   "comments": null,
-   "review_comments": null,
-   "updated_at": "2026-11-28T20:13:53Z",
-   "checked": "2026-11-28T20:16:43Z"
-  }
- }
+ "our_open_prs": {}
 }
