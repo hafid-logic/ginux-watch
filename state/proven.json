@@ -1,24 +1,17 @@
 {
- "c8-devices-partition-size-and-flush-propagation": {
+ "c8-instance-contract-default-arms": {
   "proven": true,
   "baseline": true,
   "mutants": [
    {
-    "name": "size-0",
+    "name": "del-network-default-arm",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
     "killed": true
    },
    {
-    "name": "size-1",
-    "anchor_ok": true,
-    "anchor_count": 1,
-    "survives": true,
-    "killed": true
-   },
-   {
-    "name": "flush-ok",
+    "name": "del-kernel-default-arm",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
@@ -26,19 +19,19 @@
    }
   ]
  },
- "c8-fs-policy-descriptor-mmap-wx-rights": {
+ "c8-instance-kernel-grants-derive": {
   "proven": true,
   "baseline": true,
   "mutants": [
    {
-    "name": "guard-true",
+    "name": "delnot-proc-read",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
     "killed": true
    },
    {
-    "name": "guard-and-or",
+    "name": "delnot-sys-read",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
@@ -46,50 +39,17 @@
    }
   ]
  },
- "c8-instance-override-init-and-args-batch4": {
+ "c8-instance-network-source-ipv4": {
   "proven": true,
   "baseline": true,
   "mutants": [
    {
-    "name": "del-init-arm",
+    "name": "stub-some0",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
     "killed": true
    },
-   {
-    "name": "del-args-arm",
-    "anchor_ok": true,
-    "anchor_count": 1,
-    "survives": true,
-    "killed": true
-   }
-  ]
- },
- "c8-kv-cgroup-attach-compaction-shift": {
-  "proven": true,
-  "baseline": true,
-  "mutants": [
-   {
-    "name": "shift-mul",
-    "anchor_ok": true,
-    "anchor_count": 1,
-    "survives": true,
-    "killed": true
-   },
-   {
-    "name": "loop-eq",
-    "anchor_ok": true,
-    "anchor_count": 1,
-    "survives": true,
-    "killed": true
-   }
-  ]
- },
- "c8-vfs-find-base-record-binary-search": {
-  "proven": true,
-  "baseline": true,
-  "mutants": [
    {
     "name": "stub-some1",
     "anchor_ok": true,
@@ -98,14 +58,164 @@
     "killed": true
    },
    {
-    "name": "path-len-ge",
+    "name": "mul-add",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
     "killed": true
    },
    {
-    "name": "link-len-ge",
+    "name": "gt-ge",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   }
+  ]
+ },
+ "c8-instance-override-hooks-access-arms": {
+  "proven": true,
+  "baseline": true,
+  "mutants": [
+   {
+    "name": "del-hooks-arm",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "del-access-uid-arm",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   }
+  ]
+ },
+ "c8-instance-privilege-setid-allowlist": {
+  "proven": true,
+  "baseline": true,
+  "mutants": [
+   {
+    "name": "stub-true",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "stub-false",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "and-or-su",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "or-and-clauses",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "delnot-su",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   }
+  ]
+ },
+ "c8-process-futex-remove-task": {
+  "proven": true,
+  "baseline": true,
+  "mutants": [
+   {
+    "name": "clear-off",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "eq-ne",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "and-or",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   }
+  ]
+ },
+ "c8-process-has-waitable-child": {
+  "proven": true,
+  "baseline": true,
+  "mutants": [
+   {
+    "name": "stub-true",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "stub-false",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "guard-eq",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "scoped": true,
+    "survives": true,
+    "killed": true
+   }
+  ]
+ },
+ "c8-process-views-capacity-count": {
+  "proven": true,
+  "baseline": true,
+  "mutants": [
+   {
+    "name": "filter-false",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "eq-ne",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "add-sub",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "break-off",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
