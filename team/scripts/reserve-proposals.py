@@ -69,11 +69,13 @@ def main():
             if abs(cl - bl) < HUNK_MIN_DIST: return False
         return True
     for r in rows:
-        if r["crate"] in seen_crate: continue
-        if r["target_file"] not in {b["target_file"] for b in batch}:
+        same_file_in_batch = any(b["target_file"]==r["target_file"] for b in batch)
+        if not same_file_in_batch and r["crate"] in seen_crate:
+            continue
+        if not same_file_in_batch:
             batch.append(r); seen_crate.add(r["crate"])
         elif _hunk_disjoint(r, batch):
-            batch.append(r); seen_crate.add(r["crate"])
+            batch.append(r)
     out={"generated_utc":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
          "reserves":rows,"conflict_free_batch":[r["branch"] for r in batch],
          "by_target_file":{f:[r["branch"] for r in rs] for f,rs in by_file.items()}}
