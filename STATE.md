@@ -138,3 +138,13 @@
 - **الأرشفة:** مولّدات #386–#390 (phase10-step1) و#391–#395 (phase10-final) ⇒ الأرشيف 32 مدخلاً، السجل النشط 0، approved/pending نظيف.
 - **الاحتياط الحالي:** 0 مدفوع (كل الموجة دُمجت). التعبئة التالية: مسح طازج بعد دمج #391–#395 ثم auto-author ← prover ← autopilot.
 - **R1/R2/R3:** لم يفتح الوكيل أي طلب upstream؛ الفتح بشري. لا مساس بالملفات المحمية. حارس no_std ملتزم.
+
+## المرحلة 11 (2026-11-28) — Hunk-Disjoint + الموجة ب-3: 5/5 PROVEN فُتحت #396–#400
+- **فحص أ-3 [MEASURED]:** #391–#395 كلها MERGED (15:01:44Z) ⇒ 33 دمجة متتالية (#363–#395)؛ مولّداتها مؤرشفة (الأرشيف 32).
+- **بنية المرحلة 11:** reserve-proposals.py يقرأ hunk_line من meta.json (insert_line من auto-author) ويطبق HUNK_MIN_DIST=15: حزمتا نفس الملف تُدرجان معًا في conflict_free_batch إذا |L1−L2| ≥ 15 (commits 2cf26c4 + 34dab67).
+- **الموجة ب-3 (5 حزم بفجوات مؤكدة من الماسح):** vfs (find_base_record stub + encode_record MAX_PATH/MAX_LINK) · fs-policy (mmap PROT_WRITE|MAP_PRIVATE guard) · devices (Partition::size/flush) · kv (cgroup attach compaction: shift + loop-eq) · instance (apply_override_inner batch-4: instance.init/instance.args — insert_line 2884، مسافة 467 سطرًا عن حقن #395 = Hunk-Disjoint).
+- **الإثبات [MEASURED]:** pre-flight محلي على آلة instabox ثم العدّاء **5/5 PROVEN** (runs 46172947532 + 46173945238): 13 طفرة ناجية كلها survives=True/killed=True. الفروع مدفوعة على الفورك، وRESERVES.md/conflict_free_batch=5/5 مع hunk_line (commit a07ce52، generated 18:01:34Z).
+- **تحول الحالة [MEASURED 18:21Z]:** المالك فتح الحزم الخمس كطلبات **#396–#400** ⇒ upstream مفتوح 5/5، الاحتياط 0/5، المخزون 0. الوكيل لم يفتح شيئًا (R1).
+- **إصلاح جودة:** جدول أدلة kv في نص PR لم يطابق الطفرات المثبتة ⇒ نص corrected وأُعيد دفع الفرع b107045c (كان eed420fc) ⇒ PR #397 MERGEABLE على الرأس الصحيح. (وصف PR #397 الذي فتحه المالك ما زال يحمل الجدول القديم — تعديله بيد المالك.)
+- **الدروس:** (1) ناجيات discoveries.json من الماسح هي مصدر المرشحين الموثوق؛ الطفرات المخترعة يدويًا كثيرًا ما تكون مكافئة (parse_syscall_list ||→&&) أو مغطاة سلفًا. (2) autopilot لا يُحدّث فرعًا مدفوعًا موجودًا — الإصلاحات تحتاج force-push يدوي على الفورك. (3) جدول Mutation evidence في نص PR يجب أن يطابق مجموعة الطفرات النهائية حرفيًا.
+- **R1/R2/R3 سارية.** لم يفتح الوكيل أي طلب upstream؛ كل الفتحات بيد المالك؛ الدفع فروع fork فقط.

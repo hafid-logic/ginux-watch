@@ -142,3 +142,11 @@
 - **دروس مثبتة:** (1) الأنواع التي لا تشتق Debug تُختبر بـmatches! لا assert_eq!. (2) الطفرة المقتولة أصلاً أو المكافئة على الواجهة العامة تُسقط من الإثبات. (3) harvest يحتاج GH_TOKEN صريحاً على الآلة.
 - **حالة خط الأنابيب:** السجل النشط 0، الأرشيف 32، pending نظيف، proven.json يحوي إثباتات الموجة أ-3 (5/5 True). الخطوة التالية: مسح طازج للكراتات الخمس ثم موجة أ-4 لملء 5/5 احتياط.
 - **R1 محفوظ:** الفتح بشري دائماً؛ الوكيل يدفع فروع fork فقط.
+
+## المرحلة 11 — التسليم النهائي (2026-11-28T18:5xZ)
+- **البنية:** Hunk-Disjoint conflict check في reserve-proposals.py (HUNK_MIN_DIST=15؛ hunk_line من meta.json insert_line؛ commits 2cf26c4/34dab67). auto-author يخزن insert_line لكل حزمة، وdiversified_insert_index يعطي مواقع حقن متباعدة تلقائيًا.
+- **الموجة ب-3:** 5 حزم مُبرهنة على العدّاء 5/5 (13 طفرة ناجية قُتلت؛ runs 46172947532/46173945238). فروع fork: devices-partition-size-and-flush-propagation@213f142b · fs-policy-descriptor-mmap-wx-rights@f606cf5f · instance-override-init-and-args-batch4@0301a187 · kv-cgroup-attach-compaction-shift@b107045c (مُحدَّث بإصلاح النص) · vfs-find-base-record-binary-search@7966b119.
+- **الحالة الحية:** المالك فتح **#396–#400** (الخمس) ⇒ upstream مفتوح 5/5، الاحتياط 0/5، المخزون 0. للوصول إلى 10/10 (config: pushed_target=5، total_target=10): موجة تأليف جديدة (B-4) من المرشحين المتبقين — apply_override_inner 74 جاهزة، parse_field 58، finish 9، derive_contract_grants 12، privilege_setid_denied 5، network_source_ipv4 8 (كلها instance)؛ باقي الكراتات تحتاج مسحًا طازجًا (harvest مُرسل لcore/process/vfs) — ثم auto-author ← prover ← autopilot.
+- **مفتوحة الآن upstream:** #396 vfs · #397 kernel-views · #398 instance · #399 fs-policy · #400 devices — كلها من فروعنا المثبتة؛ #397 مؤكدة MERGEABLE على b107045c.
+- **درس تشغيلي:** بعد إصلاح نص حزمة مدفوعة، autopilot لن يُحدّث الفرع الموجود — اعمل force-push يدوي للفرع على الفورك (git am الـPR.patch الجديد ثم push -f) كما فُعل مع kv (eed420fc→b107045c).
+- **R1 محفوظ:** الفتح بشري 100% — الحزم الخمس فتحها المالك. الدفع فروع fork فقط. لا توكن ولا سر في أي ملف متتبع.
