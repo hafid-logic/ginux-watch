@@ -1,31 +1,24 @@
 {
- "c8-instance-parse-section-header-shape": {
+ "c8-devices-partition-size-and-flush-propagation": {
   "proven": true,
   "baseline": true,
   "mutants": [
    {
-    "name": "len-le",
+    "name": "size-0",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
     "killed": true
    },
    {
-    "name": "len-eq",
+    "name": "size-1",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
     "killed": true
    },
    {
-    "name": "first-and",
-    "anchor_ok": true,
-    "anchor_count": 1,
-    "survives": true,
-    "killed": true
-   },
-   {
-    "name": "second-and",
+    "name": "flush-ok",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
@@ -33,26 +26,19 @@
    }
   ]
  },
- "c8-kv-identity-hostname-and-ns-links": {
+ "c8-fs-policy-descriptor-mmap-wx-rights": {
   "proven": true,
   "baseline": true,
   "mutants": [
    {
-    "name": "del-hostname",
+    "name": "guard-true",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
     "killed": true
    },
    {
-    "name": "del-ns-pid",
-    "anchor_ok": true,
-    "anchor_count": 1,
-    "survives": true,
-    "killed": true
-   },
-   {
-    "name": "del-ns-uts",
+    "name": "guard-and-or",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
@@ -60,19 +46,19 @@
    }
   ]
  },
- "c8-oci-whiteout-parent-component-guards": {
+ "c8-instance-override-init-and-args-batch4": {
   "proven": true,
   "baseline": true,
   "mutants": [
    {
-    "name": "accept-any-component",
+    "name": "del-init-arm",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
     "killed": true
    },
    {
-    "name": "notfound-fatal",
+    "name": "del-args-arm",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
@@ -80,33 +66,19 @@
    }
   ]
  },
- "c8-process-exec-group-leader-replacement": {
+ "c8-kv-cgroup-attach-compaction-shift": {
   "proven": true,
   "baseline": true,
   "mutants": [
    {
-    "name": "leader-and-or",
+    "name": "shift-mul",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
     "killed": true
    },
    {
-    "name": "leader-eq-ne",
-    "anchor_ok": true,
-    "anchor_count": 1,
-    "survives": true,
-    "killed": true
-   },
-   {
-    "name": "teardown-and-or",
-    "anchor_ok": true,
-    "anchor_count": 1,
-    "survives": true,
-    "killed": true
-   },
-   {
-    "name": "teardown-eq-ne",
+    "name": "loop-eq",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
@@ -114,26 +86,26 @@
    }
   ]
  },
- "c8-process-shell-code-signal-offset": {
+ "c8-vfs-find-base-record-binary-search": {
   "proven": true,
   "baseline": true,
   "mutants": [
    {
-    "name": "const-0",
+    "name": "stub-some1",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
     "killed": true
    },
    {
-    "name": "plus-mul",
+    "name": "path-len-ge",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
     "killed": true
    },
    {
-    "name": "plus-sub",
+    "name": "link-len-ge",
     "anchor_ok": true,
     "anchor_count": 1,
     "survives": true,
