@@ -26,6 +26,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 team/scripts/screen-stock.py
       - name: Prove packages on runner
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PIPELINE_PAT: ${{ secrets.PIPELINE_PAT }}
         run: python3 team/scripts/prove-package.py
       - name: Commit proof + screening results
         run: |

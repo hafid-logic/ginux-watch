@@ -1,0 +1,91 @@
+From 6c3aa4f8b13a4bc0afb3e2fe61ac1e146f865ce9 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 21:09:24 +0000
+Subject: [PATCH] tests(fs-policy): pin descriptor rights CREATE and METADATA
+ syscall classes
+
+### What
+Pins the CREATE and METADATA syscall classes of `descriptor_required_rights`:
+write-style calls (22, 436, ...) require CREATE, metadata calls (5, 451, ...)
+require METADATA, and neither class leaks into the other.
+
+### Why it matters
+Deleting either match arm silently demotes those syscalls to the READ
+default, so unprivileged reads would satisfy creation or metadata mutation
+at the descriptor-table boundary. The mmap guard is pinned by an earlier
+package but these two number classes are not exercised anywhere.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| delete arm `22\|32\|...\|436 => CREATE` | PASS (survives) | FAIL (killed) |
+| delete arm `5\|8\|...\|451 => METADATA` | PASS (survives) | FAIL (killed) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-fs-policy --lib descriptor_rights_pin_create`.
+
+Spec-Ref: descriptor-table authority: syscall-class to required-rights mapping (CREATE/METADATA classes)
+---
+ crates/ginux-fs-policy/src/lib.rs | 47 +++++++++++++++++++++++++++++++
+ 1 file changed, 47 insertions(+)
+
+diff --git a/crates/ginux-fs-policy/src/lib.rs b/crates/ginux-fs-policy/src/lib.rs
+index 6bc5c309..a3053bc1 100644
+--- a/crates/ginux-fs-policy/src/lib.rs
++++ b/crates/ginux-fs-policy/src/lib.rs
+@@ -2420,6 +2420,53 @@ mod tests {
+         assert_ne!(identity_token(b""), 0);
+     }
+ 
++    #[test]
++    fn descriptor_rights_pin_create_and_metadata_syscall_classes() {
++        let mk = |syscall| {
++            let cap = Capability::new(
++                CapabilityKind::Root,
++                7,
++                11,
++                13,
++                ObjectId {
++                    device: 17,
++                    inode: 19,
++                },
++                Rights::LOOKUP.union(Rights::READ),
++            );
++            let typed = |kind| Capability { kind, ..cap };
++            CallContext::x86_64(
++                syscall,
++                [0; 6],
++                TaskContext {
++                    host: 23,
++                    virtual_id: 29,
++                    generation: 31,
++                },
++                InstanceContext {
++                    identity: 7,
++                    lifetime: 11,
++                    root_generation: 13,
++                },
++                AuthorityContext {
++                    root: cap,
++                    cwd: typed(CapabilityKind::WorkingDirectory),
++                    descriptor_table: typed(CapabilityKind::DescriptorTable),
++                    cwd_generation: 5,
++                    descriptor_generation: 5,
++                },
++                ContractAuthorization::Mediate,
++            )
++        };
++        assert!(descriptor_required_rights(&mk(22)).contains(Rights::CREATE));
++        assert!(descriptor_required_rights(&mk(436)).contains(Rights::CREATE));
++        assert!(descriptor_required_rights(&mk(5)).contains(Rights::METADATA));
++        assert!(descriptor_required_rights(&mk(451)).contains(Rights::METADATA));
++        // neither class leaks into the other
++        assert!(!descriptor_required_rights(&mk(22)).contains(Rights::METADATA));
++        assert!(!descriptor_required_rights(&mk(5)).contains(Rights::CREATE));
++    }
++
+     #[test]
+     fn rights_constants_pin_exact_bit_positions() {
+         assert_eq!(Rights::LOOKUP, Rights(1 << 0));
+-- 
+2.47.3
+

@@ -1,13 +1,13 @@
 {
- "generated_utc": "2026-11-28T15:52:47Z",
- "main_sha": "0563f3fcfbea29a751baf72b02ab9184b236965b",
- "total_survivors": 244,
+ "generated_utc": "2026-11-28T20:30:08Z",
+ "main_sha": "d395ef68aa2033c7f00a0a3f4d6c1874d0cb7f21",
+ "total_survivors": 505,
  "dropped": {
   "cosmetic": 16,
   "stale-line": 0,
   "no-fn": 2,
   "covered": 42,
-  "unsynth": 126
+  "unsynth": 117
  },
  "candidates": [
   {
@@ -18,44 +18,14 @@
     677,
     816
    ],
-   "live_mutants": 76,
-   "ready_count": 76,
-   "score": 242,
+   "live_mutants": 56,
+   "ready_count": 56,
+   "score": 183,
    "mutants": [
-    {
-     "line": 679,
-     "desc": "delete match arm b\"instance.id\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"instance.id\" => self.id = parse_string(value)?,"
-    },
     {
      "line": 680,
      "desc": "delete match arm b\"instance.root\" in InstanceConfig::apply_override_inner",
      "source_line": "b\"instance.root\" => self.root = parse_string(value)?,"
-    },
-    {
-     "line": 681,
-     "desc": "delete match arm b\"instance.init\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"instance.init\" => self.init = parse_string(value)?,"
-    },
-    {
-     "line": 682,
-     "desc": "delete match arm b\"instance.args\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"instance.args\" => self.args = parse_list(value)?,"
-    },
-    {
-     "line": 683,
-     "desc": "delete match arm b\"instance.environment\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"instance.environment\" => self.environment = parse_list(value)?,"
-    },
-    {
-     "line": 684,
-     "desc": "delete match arm b\"instance.workdir\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"instance.workdir\" => self.workdir = parse_string(value)?,"
-    },
-    {
-     "line": 687,
-     "desc": "delete match arm b\"resources.memory_mib\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"resources.memory_mib\" => self.memory_mib = parse_u64(value)?,"
     },
     {
      "line": 688,
@@ -98,19 +68,9 @@
      "source_line": "b\"ptrace-native\" => ExecutionBackend::PtraceNative,"
     },
     {
-     "line": 704,
-     "desc": "delete match arm b\"contract.syscalls.control\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"contract.syscalls.control\" => {"
-    },
-    {
      "line": 706,
      "desc": "delete match arm b\"paranoid\" in InstanceConfig::apply_override_inner",
      "source_line": "b\"paranoid\" => DispatchMode::Paranoid,"
-    },
-    {
-     "line": 707,
-     "desc": "delete match arm b\"selective\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"selective\" => DispatchMode::Selective,"
     },
     {
      "line": 711,
@@ -118,19 +78,9 @@
      "source_line": "b\"contract.version\" => self.contract_recipe_version = parse_u64(value)?,"
     },
     {
-     "line": 712,
-     "desc": "delete match arm b\"contract.catalog\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"contract.catalog\" => self.contract_catalog_version = parse_u64(value)?,"
-    },
-    {
      "line": 713,
      "desc": "delete match arm b\"contract.default\" in InstanceConfig::apply_override_inner",
      "source_line": "b\"contract.default\" => self.contract_default = parse_contract_default(value)?,"
-    },
-    {
-     "line": 715,
-     "desc": "delete match arm b\"contract.deny\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"contract.deny\" => self.contract_deny = parse_list(value)?,"
     },
     {
      "line": 717,
@@ -153,26 +103,6 @@
      "source_line": "b\"contract.filesystem.default\" => {"
     },
     {
-     "line": 725,
-     "desc": "delete match arm b\"contract.filesystem.read\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"contract.filesystem.read\" => self.filesystem_read = parse_list(value)?,"
-    },
-    {
-     "line": 726,
-     "desc": "delete match arm b\"contract.filesystem.write\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"contract.filesystem.write\" => self.filesystem_write = parse_list(value)?,"
-    },
-    {
-     "line": 727,
-     "desc": "delete match arm b\"contract.filesystem.create\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"contract.filesystem.create\" => self.filesystem_create = parse_list(value)?,"
-    },
-    {
-     "line": 728,
-     "desc": "delete match arm b\"contract.filesystem.deny\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"contract.filesystem.deny\" => self.filesystem_write_deny = parse_list(value)?,"
-    },
-    {
      "line": 729,
      "desc": "delete match arm b\"contract.network.default\" in InstanceConfig::apply_override_inner",
      "source_line": "b\"contract.network.default\" => {"
@@ -191,26 +121,6 @@
      "line": 734,
      "desc": "delete match arm b\"contract.devices.default\" in InstanceConfig::apply_override_inner",
      "source_line": "b\"contract.devices.default\" => {"
-    },
-    {
-     "line": 737,
-     "desc": "delete match arm b\"contract.devices.read\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"contract.devices.read\" => self.device_read = parse_list(value)?,"
-    },
-    {
-     "line": 738,
-     "desc": "delete match arm b\"contract.devices.write\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"contract.devices.write\" => self.device_write = parse_list(value)?,"
-    },
-    {
-     "line": 739,
-     "desc": "delete match arm b\"contract.devices.create\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"contract.devices.create\" => {"
-    },
-    {
-     "line": 741,
-     "desc": "delete ! in InstanceConfig::apply_override_inner",
-     "source_line": "self.filesystem_device_nodes = !self.device_create.as_slice().is_empty();"
     },
     {
      "line": 743,
@@ -243,11 +153,6 @@
      "source_line": "b\"contract.process.max_threads\" => self.process_max_threads = parse_u64(value)?,"
     },
     {
-     "line": 753,
-     "desc": "delete match arm b\"contract.process.signals\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"contract.process.signals\" => self.process_signals = parse_list(value)?,"
-    },
-    {
      "line": 754,
      "desc": "delete match arm b\"contract.process.ptrace\" in InstanceConfig::apply_override_inner",
      "source_line": "b\"contract.process.ptrace\" => self.process_ptrace = parse_allow_deny(value)?,"
@@ -266,11 +171,6 @@
      "line": 759,
      "desc": "delete match arm b\"contract.kernel.default\" in InstanceConfig::apply_override_inner",
      "source_line": "b\"contract.kernel.default\" => {"
-    },
-    {
-     "line": 762,
-     "desc": "delete match arm b\"contract.kernel.proc_read\" in InstanceConfig::apply_override_inner",
-     "source_line": "b\"contract.kernel.proc_read\" => self.kernel_proc_read = parse_list(value)?,"
     },
     {
      "line": 763,
@@ -405,46 +305,10 @@
    ],
    "ready_mutants": [
     {
-     "name": "del-arm-679",
-     "old": "            b\"instance.id\" => self.id = parse_string(value)?,\n",
-     "new": "",
-     "line": 679
-    },
-    {
      "name": "del-arm-680",
      "old": "            b\"instance.root\" => self.root = parse_string(value)?,\n",
      "new": "",
      "line": 680
-    },
-    {
-     "name": "del-arm-681",
-     "old": "            b\"instance.init\" => self.init = parse_string(value)?,\n",
-     "new": "",
-     "line": 681
-    },
-    {
-     "name": "del-arm-682",
-     "old": "            b\"instance.args\" => self.args = parse_list(value)?,\n",
-     "new": "",
-     "line": 682
-    },
-    {
-     "name": "del-arm-683",
-     "old": "            b\"instance.environment\" => self.environment = parse_list(value)?,\n",
-     "new": "",
-     "line": 683
-    },
-    {
-     "name": "del-arm-684",
-     "old": "            b\"instance.workdir\" => self.workdir = parse_string(value)?,\n",
-     "new": "",
-     "line": 684
-    },
-    {
-     "name": "del-arm-687",
-     "old": "            b\"resources.memory_mib\" => self.memory_mib = parse_u64(value)?,\n",
-     "new": "",
-     "line": 687
     },
     {
      "name": "del-arm-688",
@@ -495,22 +359,10 @@
      "line": 700
     },
     {
-     "name": "del-arm-704",
-     "old": "            b\"contract.syscalls.control\" => {\n                self.dispatch_mode = match parse_string::<32>(value)?.as_bytes() {\n                    b\"paranoid\" => DispatchMode::Paranoid,\n                    b\"selective\" => DispatchMode::Selective,\n                    _ => return Err(ConfigError::InvalidValue),\n                }\n            }\n",
-     "new": "",
-     "line": 704
-    },
-    {
      "name": "del-arm-706",
      "old": "                    b\"paranoid\" => DispatchMode::Paranoid,\n",
      "new": "",
      "line": 706
-    },
-    {
-     "name": "del-arm-707",
-     "old": "                    b\"selective\" => DispatchMode::Selective,\n",
-     "new": "",
-     "line": 707
     },
     {
      "name": "del-arm-711",
@@ -519,22 +371,10 @@
      "line": 711
     },
     {
-     "name": "del-arm-712",
-     "old": "            b\"contract.catalog\" => self.contract_catalog_version = parse_u64(value)?,\n",
-     "new": "",
-     "line": 712
-    },
-    {
      "name": "del-arm-713",
      "old": "            b\"contract.default\" => self.contract_default = parse_contract_default(value)?,\n",
      "new": "",
      "line": 713
-    },
-    {
-     "name": "del-arm-715",
-     "old": "            b\"contract.deny\" => self.contract_deny = parse_list(value)?,\n",
-     "new": "",
-     "line": 715
     },
     {
      "name": "del-arm-717",
@@ -561,30 +401,6 @@
      "line": 722
     },
     {
-     "name": "del-arm-725",
-     "old": "            b\"contract.filesystem.read\" => self.filesystem_read = parse_list(value)?,\n",
-     "new": "",
-     "line": 725
-    },
-    {
-     "name": "del-arm-726",
-     "old": "            b\"contract.filesystem.write\" => self.filesystem_write = parse_list(value)?,\n",
-     "new": "",
-     "line": 726
-    },
-    {
-     "name": "del-arm-727",
-     "old": "            b\"contract.filesystem.create\" => self.filesystem_create = parse_list(value)?,\n",
-     "new": "",
-     "line": 727
-    },
-    {
-     "name": "del-arm-728",
-     "old": "            b\"contract.filesystem.deny\" => self.filesystem_write_deny = parse_list(value)?,\n",
-     "new": "",
-     "line": 728
-    },
-    {
      "name": "del-arm-729",
      "old": "            b\"contract.network.default\" => {\n                parse_contract_default(value)?;\n            }\n",
      "new": "",
@@ -607,30 +423,6 @@
      "old": "            b\"contract.devices.default\" => {\n                parse_contract_default(value)?;\n            }\n",
      "new": "",
      "line": 734
-    },
-    {
-     "name": "del-arm-737",
-     "old": "            b\"contract.devices.read\" => self.device_read = parse_list(value)?,\n",
-     "new": "",
-     "line": 737
-    },
-    {
-     "name": "del-arm-738",
-     "old": "            b\"contract.devices.write\" => self.device_write = parse_list(value)?,\n",
-     "new": "",
-     "line": 738
-    },
-    {
-     "name": "del-arm-739",
-     "old": "            b\"contract.devices.create\" => {\n                self.device_create = parse_list(value)?;\n                self.filesystem_device_nodes = !self.device_create.as_slice().is_empty();\n            }\n",
-     "new": "",
-     "line": 739
-    },
-    {
-     "name": "del-741c48",
-     "old": "                self.filesystem_device_nodes = !self.device_create.as_slice().is_empty();",
-     "new": "                self.filesystem_device_nodes = self.device_create.as_slice().is_empty();",
-     "line": 741
     },
     {
      "name": "del-arm-743",
@@ -669,12 +461,6 @@
      "line": 752
     },
     {
-     "name": "del-arm-753",
-     "old": "            b\"contract.process.signals\" => self.process_signals = parse_list(value)?,\n",
-     "new": "",
-     "line": 753
-    },
-    {
      "name": "del-arm-754",
      "old": "            b\"contract.process.ptrace\" => self.process_ptrace = parse_allow_deny(value)?,\n",
      "new": "",
@@ -697,12 +483,6 @@
      "old": "            b\"contract.kernel.default\" => {\n                parse_contract_default(value)?;\n            }\n",
      "new": "",
      "line": 759
-    },
-    {
-     "name": "del-arm-762",
-     "old": "            b\"contract.kernel.proc_read\" => self.kernel_proc_read = parse_list(value)?,\n",
-     "new": "",
-     "line": 762
     },
     {
      "name": "del-arm-763",
@@ -871,9 +651,9 @@
     1494,
     1813
    ],
-   "live_mutants": 58,
-   "ready_count": 58,
-   "score": 189,
+   "live_mutants": 54,
+   "ready_count": 54,
+   "score": 177,
    "mutants": [
     {
      "line": 1502,
@@ -881,29 +661,9 @@
      "source_line": "builder.mark(1 << 0)?;"
     },
     {
-     "line": 1526,
-     "desc": "replace << with >> in parse_field",
-     "source_line": "builder.mark(1 << 16)?;"
-    },
-    {
      "line": 1554,
      "desc": "delete match arm b\"ptrace-sysemu\" in parse_field",
      "source_line": "b\"ptrace-sysemu\" => ExecutionBackend::PtraceSysemu,"
-    },
-    {
-     "line": 1561,
-     "desc": "replace << with >> in parse_field",
-     "source_line": "builder.mark(1u128 << 36)?;"
-    },
-    {
-     "line": 1573,
-     "desc": "replace << with >> in parse_field",
-     "source_line": "builder.mark(1 << 19)?;"
-    },
-    {
-     "line": 1577,
-     "desc": "replace << with >> in parse_field",
-     "source_line": "builder.mark(1 << 20)?;"
     },
     {
      "line": 1585,
@@ -1174,34 +934,10 @@
      "line": 1502
     },
     {
-     "name": "op2val-1526c28",
-     "old": "            builder.mark(1 << 16)?;",
-     "new": "            builder.mark(1 >> 16)?;",
-     "line": 1526
-    },
-    {
      "name": "del-arm-1554",
      "old": "                b\"interpreter\" => ExecutionBackend::Interpreter,\n                b\"ptrace-sysemu\" => ExecutionBackend::PtraceSysemu,\n                b\"ptrace-native\" => ExecutionBackend::PtraceNative,",
      "new": "                b\"interpreter\" => ExecutionBackend::Interpreter,\n\n                b\"ptrace-native\" => ExecutionBackend::PtraceNative,",
      "line": 1554
-    },
-    {
-     "name": "op2val-1561c32",
-     "old": "            builder.mark(1u128 << 36)?;",
-     "new": "            builder.mark(1u128 >> 36)?;",
-     "line": 1561
-    },
-    {
-     "name": "op2val-1573c28",
-     "old": "            builder.mark(1 << 19)?;",
-     "new": "            builder.mark(1 >> 19)?;",
-     "line": 1573
-    },
-    {
-     "name": "op2val-1577c28",
-     "old": "            builder.mark(1 << 20)?;",
-     "new": "            builder.mark(1 >> 20)?;",
-     "line": 1577
     },
     {
      "name": "op2val-1585c32",
@@ -1522,145 +1258,19 @@
   {
    "crate": "ginux-instance",
    "file": "crates/ginux-instance/src/lib.rs",
-   "function": "finish",
-   "span": [
-    474,
-    582
-   ],
-   "live_mutants": 9,
-   "ready_count": 9,
-   "score": 42,
-   "mutants": [
-    {
-     "line": 476,
-     "desc": "replace << with >> in ConfigBuilder::finish",
-     "source_line": "const WORKDIR_BIT: u128 = 1 << 16;"
-    },
-    {
-     "line": 479,
-     "desc": "replace << with >> in ConfigBuilder::finish",
-     "source_line": "const RECIPE_VERSION_BIT: u128 = 1 << 36;"
-    },
-    {
-     "line": 480,
-     "desc": "replace << with >> in ConfigBuilder::finish",
-     "source_line": "const RECIPE_CATALOG_BIT: u128 = 1 << 37;"
-    },
-    {
-     "line": 481,
-     "desc": "replace << with >> in ConfigBuilder::finish",
-     "source_line": "const RECIPE_DEFAULT_BIT: u128 = 1 << 38;"
-    },
-    {
-     "line": 485,
-     "desc": "replace & with ^ in ConfigBuilder::finish",
-     "source_line": "if self.seen & RECIPE_VERSION_BIT != 0"
-    },
-    {
-     "line": 485,
-     "desc": "replace & with | in ConfigBuilder::finish",
-     "source_line": "if self.seen & RECIPE_VERSION_BIT != 0"
-    },
-    {
-     "line": 485,
-     "desc": "replace != with == in ConfigBuilder::finish",
-     "source_line": "if self.seen & RECIPE_VERSION_BIT != 0"
-    },
-    {
-     "line": 486,
-     "desc": "replace | with ^ in ConfigBuilder::finish",
-     "source_line": "&& self.seen & (RECIPE_CATALOG_BIT | RECIPE_DEFAULT_BIT)"
-    },
-    {
-     "line": 487,
-     "desc": "replace | with ^ in ConfigBuilder::finish",
-     "source_line": "!= RECIPE_CATALOG_BIT | RECIPE_DEFAULT_BIT"
-    }
-   ],
-   "ready_mutants": [
-    {
-     "name": "op2val-476c37",
-     "old": "        const WORKDIR_BIT: u128 = 1 << 16;",
-     "new": "        const WORKDIR_BIT: u128 = 1 >> 16;",
-     "line": 476
-    },
-    {
-     "name": "op2val-479c44",
-     "old": "        const RECIPE_VERSION_BIT: u128 = 1 << 36;",
-     "new": "        const RECIPE_VERSION_BIT: u128 = 1 >> 36;",
-     "line": 479
-    },
-    {
-     "name": "op2val-480c44",
-     "old": "        const RECIPE_CATALOG_BIT: u128 = 1 << 37;",
-     "new": "        const RECIPE_CATALOG_BIT: u128 = 1 >> 37;",
-     "line": 480
-    },
-    {
-     "name": "op2val-481c44",
-     "old": "        const RECIPE_DEFAULT_BIT: u128 = 1 << 38;",
-     "new": "        const RECIPE_DEFAULT_BIT: u128 = 1 >> 38;",
-     "line": 481
-    },
-    {
-     "name": "op2val-485c22",
-     "old": "        if self.seen & RECIPE_VERSION_BIT != 0",
-     "new": "        if self.seen ^ RECIPE_VERSION_BIT != 0",
-     "line": 485
-    },
-    {
-     "name": "op2val-485c22",
-     "old": "        if self.seen & RECIPE_VERSION_BIT != 0",
-     "new": "        if self.seen | RECIPE_VERSION_BIT != 0",
-     "line": 485
-    },
-    {
-     "name": "op2val-485c43",
-     "old": "        if self.seen & RECIPE_VERSION_BIT != 0",
-     "new": "        if self.seen & RECIPE_VERSION_BIT == 0",
-     "line": 485
-    },
-    {
-     "name": "op2val-486c48",
-     "old": "            && self.seen & (RECIPE_CATALOG_BIT | RECIPE_DEFAULT_BIT)",
-     "new": "            && self.seen & (RECIPE_CATALOG_BIT ^ RECIPE_DEFAULT_BIT)",
-     "line": 486
-    },
-    {
-     "name": "op2val-487c39",
-     "old": "                != RECIPE_CATALOG_BIT | RECIPE_DEFAULT_BIT",
-     "new": "                != RECIPE_CATALOG_BIT ^ RECIPE_DEFAULT_BIT",
-     "line": 487
-    }
-   ],
-   "fn_source": "    fn finish(self) -> Result<InstanceConfig, ConfigError> {\n        const REQUIRED: u128 = ((1 << 16) - 1) & !(1 << 13);\n        const WORKDIR_BIT: u128 = 1 << 16;\n        const HOSTNAME_BIT: u128 = 1 << 17;\n        const CONTRACT_DIGEST_BIT: u128 = 1 << 21;\n        const RECIPE_VERSION_BIT: u128 = 1 << 36;\n        const RECIPE_CATALOG_BIT: u128 = 1 << 37;\n        const RECIPE_DEFAULT_BIT: u128 = 1 << 38;\n        if self.seen & REQUIRED != REQUIRED {\n            return Err(ConfigError::MissingField);\n        }\n        if self.seen & RECIPE_VERSION_BIT != 0\n            && self.seen & (RECIPE_CATALOG_BIT | RECIPE_DEFAULT_BIT)\n                != RECIPE_CATALOG_BIT | RECIPE_DEFAULT_BIT\n        {\n            return Err(ConfigError::MissingField);\n        }\n        let workdir = if self.seen & WORKDIR_BIT != 0 {\n            self.workdir\n        } else {\n            Text::from_bytes(b\"/work\").map_err(|_| ConfigError::InvalidValue)?\n        };\n        let hostname = if self.seen & HOSTNAME_BIT != 0 {\n            self.hostname\n        } else {\n            self.id\n        };\n        let supplied_contract_digest = self.contract_digest;\n        let supplied_contract_digest_set = self.seen & CONTRACT_DIGEST_BIT != 0;\n        let mut config = InstanceConfig {\n            schema_version: self.schema_version,\n            id: self.id,\n            hostname,\n            root: self.root,\n            init: self.init,\n            args: self.args,\n            environment: self.environment,\n            workdir,\n            vcpus: self.vcpus,\n            memory_mib: self.memory_mib,\n            execution_profile: self.execution_profile,\n            execution_backend: self.execution_backend,\n            dispatch_mode: self.dispatch_mode,\n            contract_profile: self.contract_profile,\n            contract_templates: self.contract_templates,\n            contract_allow: self.contract_allow,\n            contract_deny: self.contract_deny,\n            contract_recipe_version: self.contract_recipe_version,\n            contract_catalog_version: self.contract_catalog_version,\n            contract_default: self.contract_default,\n            contract_read: self.contract_read,\n            contract_write: self.contract_write,\n            contract_execute: self.contract_execute,\n            contract_connect: self.contract_connect,\n            contract_listen: self.contract_listen,\n            contract_process: self.contract_process,\n            contract_system: self.contract_system,\n            contract_recipe_deny: self.contract_recipe_deny,\n            contract_exact_allow: self.contract_exact_allow,\n            contract_exact_deny: self.contract_exact_deny,\n            contract_digest: Text::empty(),\n            filesystem_read: self.filesystem_read,\n            filesystem_write: self.filesystem_write,\n            filesystem_create: self.filesystem_create,\n            filesystem_write_deny: self.filesystem_write_deny,\n            privilege_setuid: self.privilege_setuid,\n            privilege_setgid: self.privilege_setgid,\n            filesystem_device_nodes: self.filesystem_device_nodes,\n            device_read: self.device_read,\n            device_write: self.device_write,\n            device_create: self.device_create,\n            process_max_processes: self.process_max_processes,\n            process_max_threads: self.process_max_threads,\n            process_signals: self.process_signals,\n            process_ptrace: self.process_ptrace,\n            process_namespace_create: self.process_namespace_create,\n            process_namespace_join: self.process_namespace_join,\n            kernel_proc_read: self.kernel_proc_read,\n            kernel_proc_write: self.kernel_proc_write,\n            kernel_sys_read: self.kernel_sys_read,\n            kernel_sys_write: self.kernel_sys_write,\n            storage: self.storage,\n            volumes: self.volumes,\n            devices: self.devices,\n            network_backend: self.network_backend,\n            network_interface: self.network_interface,\n            network_source: self.network_source,\n            ingress_allow: self.ingress_allow,\n            ingress_deny: self.ingress_deny,\n            egress_allow: self.egress_allow,\n            egress_deny: self.egress_deny,\n            port_forwards: self.port_forwards,\n            access_uid: self.access_uid,\n            access_gid: self.access_gid,\n            pre_boot_hooks: self.pre_boot_hooks,\n            hook_timeout_seconds: self.hook_timeout_seconds,\n            hook_failure_policy: self.hook_failure_policy,\n            stop_timeout_seconds: self.stop_timeout_seconds,\n            audit_mode: self.audit_mode,\n            failure_policy: self.failure_policy,\n        };\n        config.derive_contract_grants()?;\n        config.validate()?;\n        config.refresh_contract()?;\n        if supplied_contract_digest_set && supplied_contract_digest != config.contract_digest {\n            return Err(ConfigError::ContractDigestMismatch);\n        }\n        Ok(config)\n    }"
-  },
-  {
-   "crate": "ginux-instance",
-   "file": "crates/ginux-instance/src/lib.rs",
    "function": "derive_contract_grants",
    "span": [
     586,
     623
    ],
-   "live_mutants": 12,
-   "ready_count": 12,
-   "score": 41,
+   "live_mutants": 10,
+   "ready_count": 10,
+   "score": 36,
    "mutants": [
     {
      "line": 590,
      "desc": "delete ! in InstanceConfig::derive_contract_grants",
      "source_line": "if !self.filesystem_write.as_slice().is_empty()"
-    },
-    {
-     "line": 591,
-     "desc": "replace || with && in InstanceConfig::derive_contract_grants",
-     "source_line": "|| !self.filesystem_create.as_slice().is_empty()"
-    },
-    {
-     "line": 591,
-     "desc": "delete ! in InstanceConfig::derive_contract_grants",
-     "source_line": "|| !self.filesystem_create.as_slice().is_empty()"
     },
     {
      "line": 595,
@@ -1714,18 +1324,6 @@
      "old": "        if !self.filesystem_write.as_slice().is_empty()",
      "new": "        if self.filesystem_write.as_slice().is_empty()",
      "line": 590
-    },
-    {
-     "name": "op2val-591c13",
-     "old": "            || !self.filesystem_create.as_slice().is_empty()",
-     "new": "            && !self.filesystem_create.as_slice().is_empty()",
-     "line": 591
-    },
-    {
-     "name": "del-591c16",
-     "old": "            || !self.filesystem_create.as_slice().is_empty()",
-     "new": "            || self.filesystem_create.as_slice().is_empty()",
-     "line": 591
     },
     {
      "name": "del-595c12",
@@ -1787,149 +1385,6 @@
   {
    "crate": "ginux-process",
    "file": "crates/ginux-process/src/lib.rs",
-   "function": "exec_group",
-   "span": [
-    456,
-    477
-   ],
-   "live_mutants": 4,
-   "ready_count": 4,
-   "score": 37,
-   "mutants": [
-    {
-     "line": 462,
-     "desc": "replace && with || in ProcessTable<TASKS>::exec_group",
-     "source_line": ".position(|task| task.occupied && task.id.pid == replacement.tgid)"
-    },
-    {
-     "line": 462,
-     "desc": "replace == with != in ProcessTable<TASKS>::exec_group",
-     "source_line": ".position(|task| task.occupied && task.id.pid == replacement.tgid)"
-    },
-    {
-     "line": 470,
-     "desc": "replace && with || in ProcessTable<TASKS>::exec_group",
-     "source_line": "if task.occupied && task.tgid == leader.id.pid {"
-    },
-    {
-     "line": 470,
-     "desc": "replace == with != in ProcessTable<TASKS>::exec_group",
-     "source_line": "if task.occupied && task.tgid == leader.id.pid {"
-    }
-   ],
-   "ready_mutants": [
-    {
-     "name": "op2val-462c44",
-     "old": "            .position(|task| task.occupied && task.id.pid == replacement.tgid)",
-     "new": "            .position(|task| task.occupied || task.id.pid == replacement.tgid)",
-     "line": 462
-    },
-    {
-     "name": "op2val-462c59",
-     "old": "            .position(|task| task.occupied && task.id.pid == replacement.tgid)",
-     "new": "            .position(|task| task.occupied && task.id.pid != replacement.tgid)",
-     "line": 462
-    },
-    {
-     "name": "op2val-470c30",
-     "old": "            if task.occupied && task.tgid == leader.id.pid {",
-     "new": "            if task.occupied || task.tgid == leader.id.pid {",
-     "line": 470
-    },
-    {
-     "name": "op2val-470c43",
-     "old": "            if task.occupied && task.tgid == leader.id.pid {",
-     "new": "            if task.occupied && task.tgid != leader.id.pid {",
-     "line": 470
-    }
-   ],
-   "fn_source": "    pub fn exec_group(&mut self, caller: TaskId) -> Result<(TaskId, u32), ProcessError> {\n        let caller_index = self.index(caller)?;\n        let mut replacement = self.tasks[caller_index];\n        let leader_index = self\n            .tasks\n            .iter()\n            .position(|task| task.occupied && task.id.pid == replacement.tgid)\n            .ok_or(ProcessError::InvalidTask)?;\n        let leader = self.tasks[leader_index];\n        replacement.id = leader.id;\n        replacement.parent = leader.parent;\n        replacement.state = TaskState::Running;\n        replacement.exec_epoch = leader.exec_epoch;\n        for task in &mut self.tasks {\n            if task.occupied && task.tgid == leader.id.pid {\n                *task = Task::empty();\n            }\n        }\n        self.tasks[leader_index] = replacement;\n        let epoch = self.exec(leader.id)?;\n        Ok((leader.id, epoch))\n    }"
-  },
-  {
-   "crate": "ginux-instance",
-   "file": "crates/ginux-instance/src/lib.rs",
-   "function": "privilege_setid_denied",
-   "span": [
-    1244,
-    1247
-   ],
-   "live_mutants": 7,
-   "ready_count": 5,
-   "score": 34,
-   "mutants": [
-    {
-     "line": 1245,
-     "desc": "replace && with || in InstanceConfig::privilege_setid_denied",
-     "source_line": "(setuid && !policy_path_matches(&self.privilege_setuid, path))"
-    },
-    {
-     "line": 1245,
-     "desc": "delete ! in InstanceConfig::privilege_setid_denied",
-     "source_line": "(setuid && !policy_path_matches(&self.privilege_setuid, path))"
-    },
-    {
-     "line": 1245,
-     "desc": "replace InstanceConfig::privilege_setid_denied -> bool with false",
-     "source_line": "(setuid && !policy_path_matches(&self.privilege_setuid, path))"
-    },
-    {
-     "line": 1245,
-     "desc": "replace InstanceConfig::privilege_setid_denied -> bool with true",
-     "source_line": "(setuid && !policy_path_matches(&self.privilege_setuid, path))"
-    },
-    {
-     "line": 1246,
-     "desc": "replace || with && in InstanceConfig::privilege_setid_denied",
-     "source_line": "|| (setgid && !policy_path_matches(&self.privilege_setgid, path))"
-    },
-    {
-     "line": 1246,
-     "desc": "replace && with || in InstanceConfig::privilege_setid_denied",
-     "source_line": "|| (setgid && !policy_path_matches(&self.privilege_setgid, path))"
-    },
-    {
-     "line": 1246,
-     "desc": "delete ! in InstanceConfig::privilege_setid_denied",
-     "source_line": "|| (setgid && !policy_path_matches(&self.privilege_setgid, path))"
-    }
-   ],
-   "ready_mutants": [
-    {
-     "name": "op2val-1245c17",
-     "old": "        (setuid && !policy_path_matches(&self.privilege_setuid, path))",
-     "new": "        (setuid || !policy_path_matches(&self.privilege_setuid, path))",
-     "line": 1245
-    },
-    {
-     "name": "del-1245c20",
-     "old": "        (setuid && !policy_path_matches(&self.privilege_setuid, path))",
-     "new": "        (setuid && policy_path_matches(&self.privilege_setuid, path))",
-     "line": 1245
-    },
-    {
-     "name": "op2val-1246c13",
-     "old": "            || (setgid && !policy_path_matches(&self.privilege_setgid, path))",
-     "new": "            && (setgid && !policy_path_matches(&self.privilege_setgid, path))",
-     "line": 1246
-    },
-    {
-     "name": "op2val-1246c24",
-     "old": "            || (setgid && !policy_path_matches(&self.privilege_setgid, path))",
-     "new": "            || (setgid || !policy_path_matches(&self.privilege_setgid, path))",
-     "line": 1246
-    },
-    {
-     "name": "del-1246c27",
-     "old": "            || (setgid && !policy_path_matches(&self.privilege_setgid, path))",
-     "new": "            || (setgid && policy_path_matches(&self.privilege_setgid, path))",
-     "line": 1246
-    }
-   ],
-   "fn_source": "    pub fn privilege_setid_denied(&self, path: &[u8], setuid: bool, setgid: bool) -> bool {\n        (setuid && !policy_path_matches(&self.privilege_setuid, path))\n            || (setgid && !policy_path_matches(&self.privilege_setgid, path))\n    }"
-  },
-  {
-   "crate": "ginux-process",
-   "file": "crates/ginux-process/src/lib.rs",
    "function": "retain",
    "span": [
     1310,
@@ -1967,121 +1422,6 @@
     }
    ],
    "fn_source": "    fn retain(&mut self, pipe: u32) {\n        if pipe == 0 {\n            return;\n        }\n        let index = pipe as usize - 1;\n        if index < PIPES && self.pipes[index].live {\n            self.pipes[index].ends += 1;\n        }\n    }"
-  },
-  {
-   "crate": "ginux-instance",
-   "file": "crates/ginux-instance/src/lib.rs",
-   "function": "network_source_ipv4",
-   "span": [
-    1274,
-    1299
-   ],
-   "live_mutants": 10,
-   "ready_count": 8,
-   "score": 31,
-   "mutants": [
-    {
-     "line": 1275,
-     "desc": "replace InstanceConfig::network_source_ipv4 -> Option<[u8; 4]> with Some([0; 4])",
-     "source_line": "let bytes = self.network_source.as_bytes();"
-    },
-    {
-     "line": 1275,
-     "desc": "replace InstanceConfig::network_source_ipv4 -> Option<[u8; 4]> with Some([1; 4])",
-     "source_line": "let bytes = self.network_source.as_bytes();"
-    },
-    {
-     "line": 1283,
-     "desc": "replace || with && in InstanceConfig::network_source_ipv4",
-     "source_line": "if part.is_empty() || part.len() > 3 || !part.iter().all(u8::is_ascii_digit) {"
-    },
-    {
-     "line": 1283,
-     "desc": "replace || with && in InstanceConfig::network_source_ipv4",
-     "source_line": "if part.is_empty() || part.len() > 3 || !part.iter().all(u8::is_ascii_digit) {"
-    },
-    {
-     "line": 1288,
-     "desc": "replace * with + in InstanceConfig::network_source_ipv4",
-     "source_line": "value = value * 10 + u16::from(*byte - b'0');"
-    },
-    {
-     "line": 1288,
-     "desc": "replace * with / in InstanceConfig::network_source_ipv4",
-     "source_line": "value = value * 10 + u16::from(*byte - b'0');"
-    },
-    {
-     "line": 1288,
-     "desc": "replace + with * in InstanceConfig::network_source_ipv4",
-     "source_line": "value = value * 10 + u16::from(*byte - b'0');"
-    },
-    {
-     "line": 1288,
-     "desc": "replace - with / in InstanceConfig::network_source_ipv4",
-     "source_line": "value = value * 10 + u16::from(*byte - b'0');"
-    },
-    {
-     "line": 1290,
-     "desc": "replace > with == in InstanceConfig::network_source_ipv4",
-     "source_line": "if value > 255 {"
-    },
-    {
-     "line": 1290,
-     "desc": "replace > with >= in InstanceConfig::network_source_ipv4",
-     "source_line": "if value > 255 {"
-    }
-   ],
-   "ready_mutants": [
-    {
-     "name": "op2val-1283c32",
-     "old": "            if part.is_empty() || part.len() > 3 || !part.iter().all(u8::is_ascii_digit) {",
-     "new": "            if part.is_empty() && part.len() > 3 || !part.iter().all(u8::is_ascii_digit) {",
-     "line": 1283
-    },
-    {
-     "name": "op2val-1283c50",
-     "old": "            if part.is_empty() || part.len() > 3 || !part.iter().all(u8::is_ascii_digit) {",
-     "new": "            if part.is_empty() || part.len() > 3 && !part.iter().all(u8::is_ascii_digit) {",
-     "line": 1283
-    },
-    {
-     "name": "op2val-1288c31",
-     "old": "                value = value * 10 + u16::from(*byte - b'0');",
-     "new": "                value = value + 10 + u16::from(*byte - b'0');",
-     "line": 1288
-    },
-    {
-     "name": "op2val-1288c31",
-     "old": "                value = value * 10 + u16::from(*byte - b'0');",
-     "new": "                value = value / 10 + u16::from(*byte - b'0');",
-     "line": 1288
-    },
-    {
-     "name": "op2val-1288c36",
-     "old": "                value = value * 10 + u16::from(*byte - b'0');",
-     "new": "                value = value * 10 * u16::from(*byte - b'0');",
-     "line": 1288
-    },
-    {
-     "name": "op2val-1288c54",
-     "old": "                value = value * 10 + u16::from(*byte - b'0');",
-     "new": "                value = value * 10 + u16::from(*byte / b'0');",
-     "line": 1288
-    },
-    {
-     "name": "op2val-1290c22",
-     "old": "            if value > 255 {",
-     "new": "            if value == 255 {",
-     "line": 1290
-    },
-    {
-     "name": "op2val-1290c22",
-     "old": "            if value > 255 {",
-     "new": "            if value >= 255 {",
-     "line": 1290
-    }
-   ],
-   "fn_source": "    pub fn network_source_ipv4(&self) -> Option<[u8; 4]> {\n        let bytes = self.network_source.as_bytes();\n        if bytes.is_empty() {\n            return None;\n        }\n        let mut output = [0u8; 4];\n        let mut parts = bytes.split(|byte| *byte == b'.');\n        for octet in &mut output {\n            let part = parts.next()?;\n            if part.is_empty() || part.len() > 3 || !part.iter().all(u8::is_ascii_digit) {\n                return None;\n            }\n            let mut value = 0u16;\n            for byte in part {\n                value = value * 10 + u16::from(*byte - b'0');\n            }\n            if value > 255 {\n                return None;\n            }\n            *octet = value as u8;\n        }\n        if parts.next().is_some() {\n            return None;\n        }\n        Some(output)\n    }"
   },
   {
    "crate": "ginux-process",
@@ -2126,6 +1466,78 @@
     }
    ],
    "fn_source": "    pub fn remove_task(&mut self, task: TaskId) {\n        for waiter in &mut self.waiters {\n            if waiter.active && waiter.task == task {\n                *waiter = FutexWaiter::empty();\n            }\n        }\n    }"
+  },
+  {
+   "crate": "ginux-instance",
+   "file": "crates/ginux-instance/src/lib.rs",
+   "function": "finish",
+   "span": [
+    474,
+    582
+   ],
+   "live_mutants": 5,
+   "ready_count": 5,
+   "score": 30,
+   "mutants": [
+    {
+     "line": 480,
+     "desc": "replace << with >> in ConfigBuilder::finish",
+     "source_line": "const RECIPE_CATALOG_BIT: u128 = 1 << 37;"
+    },
+    {
+     "line": 485,
+     "desc": "replace & with ^ in ConfigBuilder::finish",
+     "source_line": "if self.seen & RECIPE_VERSION_BIT != 0"
+    },
+    {
+     "line": 485,
+     "desc": "replace & with | in ConfigBuilder::finish",
+     "source_line": "if self.seen & RECIPE_VERSION_BIT != 0"
+    },
+    {
+     "line": 486,
+     "desc": "replace | with ^ in ConfigBuilder::finish",
+     "source_line": "&& self.seen & (RECIPE_CATALOG_BIT | RECIPE_DEFAULT_BIT)"
+    },
+    {
+     "line": 487,
+     "desc": "replace | with ^ in ConfigBuilder::finish",
+     "source_line": "!= RECIPE_CATALOG_BIT | RECIPE_DEFAULT_BIT"
+    }
+   ],
+   "ready_mutants": [
+    {
+     "name": "op2val-480c44",
+     "old": "        const RECIPE_CATALOG_BIT: u128 = 1 << 37;",
+     "new": "        const RECIPE_CATALOG_BIT: u128 = 1 >> 37;",
+     "line": 480
+    },
+    {
+     "name": "op2val-485c22",
+     "old": "        if self.seen & RECIPE_VERSION_BIT != 0",
+     "new": "        if self.seen ^ RECIPE_VERSION_BIT != 0",
+     "line": 485
+    },
+    {
+     "name": "op2val-485c22",
+     "old": "        if self.seen & RECIPE_VERSION_BIT != 0",
+     "new": "        if self.seen | RECIPE_VERSION_BIT != 0",
+     "line": 485
+    },
+    {
+     "name": "op2val-486c48",
+     "old": "            && self.seen & (RECIPE_CATALOG_BIT | RECIPE_DEFAULT_BIT)",
+     "new": "            && self.seen & (RECIPE_CATALOG_BIT ^ RECIPE_DEFAULT_BIT)",
+     "line": 486
+    },
+    {
+     "name": "op2val-487c39",
+     "old": "                != RECIPE_CATALOG_BIT | RECIPE_DEFAULT_BIT",
+     "new": "                != RECIPE_CATALOG_BIT ^ RECIPE_DEFAULT_BIT",
+     "line": 487
+    }
+   ],
+   "fn_source": "    fn finish(self) -> Result<InstanceConfig, ConfigError> {\n        const REQUIRED: u128 = ((1 << 16) - 1) & !(1 << 13);\n        const WORKDIR_BIT: u128 = 1 << 16;\n        const HOSTNAME_BIT: u128 = 1 << 17;\n        const CONTRACT_DIGEST_BIT: u128 = 1 << 21;\n        const RECIPE_VERSION_BIT: u128 = 1 << 36;\n        const RECIPE_CATALOG_BIT: u128 = 1 << 37;\n        const RECIPE_DEFAULT_BIT: u128 = 1 << 38;\n        if self.seen & REQUIRED != REQUIRED {\n            return Err(ConfigError::MissingField);\n        }\n        if self.seen & RECIPE_VERSION_BIT != 0\n            && self.seen & (RECIPE_CATALOG_BIT | RECIPE_DEFAULT_BIT)\n                != RECIPE_CATALOG_BIT | RECIPE_DEFAULT_BIT\n        {\n            return Err(ConfigError::MissingField);\n        }\n        let workdir = if self.seen & WORKDIR_BIT != 0 {\n            self.workdir\n        } else {\n            Text::from_bytes(b\"/work\").map_err(|_| ConfigError::InvalidValue)?\n        };\n        let hostname = if self.seen & HOSTNAME_BIT != 0 {\n            self.hostname\n        } else {\n            self.id\n        };\n        let supplied_contract_digest = self.contract_digest;\n        let supplied_contract_digest_set = self.seen & CONTRACT_DIGEST_BIT != 0;\n        let mut config = InstanceConfig {\n            schema_version: self.schema_version,\n            id: self.id,\n            hostname,\n            root: self.root,\n            init: self.init,\n            args: self.args,\n            environment: self.environment,\n            workdir,\n            vcpus: self.vcpus,\n            memory_mib: self.memory_mib,\n            execution_profile: self.execution_profile,\n            execution_backend: self.execution_backend,\n            dispatch_mode: self.dispatch_mode,\n            contract_profile: self.contract_profile,\n            contract_templates: self.contract_templates,\n            contract_allow: self.contract_allow,\n            contract_deny: self.contract_deny,\n            contract_recipe_version: self.contract_recipe_version,\n            contract_catalog_version: self.contract_catalog_version,\n            contract_default: self.contract_default,\n            contract_read: self.contract_read,\n            contract_write: self.contract_write,\n            contract_execute: self.contract_execute,\n            contract_connect: self.contract_connect,\n            contract_listen: self.contract_listen,\n            contract_process: self.contract_process,\n            contract_system: self.contract_system,\n            contract_recipe_deny: self.contract_recipe_deny,\n            contract_exact_allow: self.contract_exact_allow,\n            contract_exact_deny: self.contract_exact_deny,\n            contract_digest: Text::empty(),\n            filesystem_read: self.filesystem_read,\n            filesystem_write: self.filesystem_write,\n            filesystem_create: self.filesystem_create,\n            filesystem_write_deny: self.filesystem_write_deny,\n            privilege_setuid: self.privilege_setuid,\n            privilege_setgid: self.privilege_setgid,\n            filesystem_device_nodes: self.filesystem_device_nodes,\n            device_read: self.device_read,\n            device_write: self.device_write,\n            device_create: self.device_create,\n            process_max_processes: self.process_max_processes,\n            process_max_threads: self.process_max_threads,\n            process_signals: self.process_signals,\n            process_ptrace: self.process_ptrace,\n            process_namespace_create: self.process_namespace_create,\n            process_namespace_join: self.process_namespace_join,\n            kernel_proc_read: self.kernel_proc_read,\n            kernel_proc_write: self.kernel_proc_write,\n            kernel_sys_read: self.kernel_sys_read,\n            kernel_sys_write: self.kernel_sys_write,\n            storage: self.storage,\n            volumes: self.volumes,\n            devices: self.devices,\n            network_backend: self.network_backend,\n            network_interface: self.network_interface,\n            network_source: self.network_source,\n            ingress_allow: self.ingress_allow,\n            ingress_deny: self.ingress_deny,\n            egress_allow: self.egress_allow,\n            egress_deny: self.egress_deny,\n            port_forwards: self.port_forwards,\n            access_uid: self.access_uid,\n            access_gid: self.access_gid,\n            pre_boot_hooks: self.pre_boot_hooks,\n            hook_timeout_seconds: self.hook_timeout_seconds,\n            hook_failure_policy: self.hook_failure_policy,\n            stop_timeout_seconds: self.stop_timeout_seconds,\n            audit_mode: self.audit_mode,\n            failure_policy: self.failure_policy,\n        };\n        config.derive_contract_grants()?;\n        config.validate()?;\n        config.refresh_contract()?;\n        if supplied_contract_digest_set && supplied_contract_digest != config.contract_digest {\n            return Err(ConfigError::ContractDigestMismatch);\n        }\n        Ok(config)\n    }"
   },
   {
    "crate": "ginux-process",
@@ -2188,45 +1600,6 @@
     }
    ],
    "fn_source": "    pub fn views(&self, output: &mut [TaskView]) -> usize {\n        let mut count = 0usize;\n        for task in self.tasks.iter().filter(|task| task.occupied) {\n            if count == output.len() {\n                break;\n            }\n            output[count] = TaskView {\n                id: task.id,\n                tgid: task.tgid,\n                parent: task.parent,\n                process_group: task.process_group,\n                session: task.session,\n                state: task.state,\n                credentials: task.credentials,\n                exec_epoch: task.exec_epoch,\n            };\n            count += 1;\n        }\n        count\n    }"
-  },
-  {
-   "crate": "ginux-process",
-   "file": "crates/ginux-process/src/lib.rs",
-   "function": "has_waitable_child",
-   "span": [
-    528,
-    542
-   ],
-   "live_mutants": 3,
-   "ready_count": 1,
-   "score": 30,
-   "mutants": [
-    {
-     "line": 533,
-     "desc": "replace ProcessTable<TASKS>::has_waitable_child -> Result<bool, ProcessError> with Ok(false)",
-     "source_line": "let parent_index = self.index(parent)?;"
-    },
-    {
-     "line": 533,
-     "desc": "replace ProcessTable<TASKS>::has_waitable_child -> Result<bool, ProcessError> with Ok(true)",
-     "source_line": "let parent_index = self.index(parent)?;"
-    },
-    {
-     "line": 534,
-     "desc": "replace != with == in ProcessTable<TASKS>::has_waitable_child",
-     "source_line": "if self.tasks[parent_index].state != TaskState::Running {"
-    }
-   ],
-   "ready_mutants": [
-    {
-     "name": "op2val-534c43",
-     "old": "        if self.tasks[parent_index].state != TaskState::Running {",
-     "new": "        if self.tasks[parent_index].state == TaskState::Running {",
-     "line": 534,
-     "context": "    ) -> Result<bool, ProcessError> {\n        let parent_index = self.index(parent)?;\n        if self.tasks[parent_index].state != TaskState::Running {\n            return Err(ProcessError::InvalidState);\n        }"
-    }
-   ],
-   "fn_source": "    pub fn has_waitable_child(\n        &self,\n        parent: TaskId,\n        target: WaitTarget,\n    ) -> Result<bool, ProcessError> {\n        let parent_index = self.index(parent)?;\n        if self.tasks[parent_index].state != TaskState::Running {\n            return Err(ProcessError::InvalidState);\n        }\n        let parent_pid = self.tasks[parent_index].tgid;\n        Ok(self\n            .tasks\n            .iter()\n            .any(|task| self.is_waitable_child(task, parent_pid, target)))\n    }"
   },
   {
    "crate": "ginux-process",
@@ -2359,6 +1732,173 @@
     }
    ],
    "fn_source": "    pub fn rename_task(&mut self, old: u32, new: u32) {\n        if let Some(slot) = self.task_index(old) {\n            for member in &mut self.tasks[slot].members {\n                if *member == old {\n                    *member = new;\n                }\n            }\n        }\n    }"
+  },
+  {
+   "crate": "ginux-process",
+   "file": "crates/ginux-process/src/lib.rs",
+   "function": "generation",
+   "span": [
+    56,
+    58
+   ],
+   "live_mutants": 2,
+   "ready_count": 0,
+   "score": 27,
+   "mutants": [
+    {
+     "line": 57,
+     "desc": "replace TaskId::generation -> u32 with 0",
+     "source_line": "self.generation"
+    },
+    {
+     "line": 57,
+     "desc": "replace TaskId::generation -> u32 with 1",
+     "source_line": "self.generation"
+    }
+   ],
+   "ready_mutants": [],
+   "fn_source": "    pub const fn generation(self) -> u32 {\n        self.generation\n    }"
+  },
+  {
+   "crate": "ginux-process",
+   "file": "crates/ginux-process/src/lib.rs",
+   "function": "drop_capabilities",
+   "span": [
+    136,
+    138
+   ],
+   "live_mutants": 2,
+   "ready_count": 1,
+   "score": 25,
+   "mutants": [
+    {
+     "line": 137,
+     "desc": "replace &= with |= in Credentials::drop_capabilities",
+     "source_line": "self.capabilities &= keep;"
+    },
+    {
+     "line": 137,
+     "desc": "replace Credentials::drop_capabilities with ()",
+     "source_line": "self.capabilities &= keep;"
+    }
+   ],
+   "ready_mutants": [
+    {
+     "name": "op2val-137c27",
+     "old": "        self.capabilities &= keep;",
+     "new": "        self.capabilities |= keep;",
+     "line": 137
+    }
+   ],
+   "fn_source": "    pub fn drop_capabilities(&mut self, keep: u64) {\n        self.capabilities &= keep;\n    }"
+  },
+  {
+   "crate": "ginux-vfs",
+   "file": "crates/ginux-vfs/src/lib.rs",
+   "function": "resolve_components",
+   "span": [
+    223,
+    299
+   ],
+   "live_mutants": 4,
+   "ready_count": 4,
+   "score": 24,
+   "mutants": [
+    {
+     "line": 238,
+     "desc": "replace < with <= in resolve_components",
+     "source_line": "while position < pending.len {"
+    },
+    {
+     "line": 258,
+     "desc": "replace + with * in resolve_components",
+     "source_line": "position = end + 1;"
+    },
+    {
+     "line": 258,
+     "desc": "replace + with - in resolve_components",
+     "source_line": "position = end + 1;"
+    },
+    {
+     "line": 296,
+     "desc": "replace + with * in resolve_components",
+     "source_line": "position = end + 1;"
+    }
+   ],
+   "ready_mutants": [
+    {
+     "name": "op2val-238c20",
+     "old": "    while position < pending.len {",
+     "new": "    while position <= pending.len {",
+     "line": 238
+    },
+    {
+     "name": "op2val-258c28",
+     "old": "            position = end + 1;",
+     "new": "            position = end * 1;",
+     "line": 258,
+     "context": "                .max(1);\n            position = end + 1;\n            continue;"
+    },
+    {
+     "name": "op2val-258c28",
+     "old": "            position = end + 1;",
+     "new": "            position = end - 1;",
+     "line": 258,
+     "context": "                .max(1);\n            position = end + 1;\n            continue;"
+    },
+    {
+     "name": "op2val-296c24",
+     "old": "        position = end + 1;",
+     "new": "        position = end * 1;",
+     "line": 296,
+     "context": "        }\n        position = end + 1;\n    }"
+    }
+   ],
+   "fn_source": "fn resolve_components(\n    input: &[u8],\n    follow_final: bool,\n    allow_missing: bool,\n    mut lookup: impl FnMut(&[u8], &mut [u8; MAX_PATH]) -> Result<(NodeKind, usize), VfsError>,\n) -> Result<Path, VfsError> {\n    if input.first() != Some(&b'/') || input.contains(&0) {\n        return Err(VfsError::InvalidPath);\n    }\n    let mut pending = Path::new();\n    pending.extend(input)?;\n    let mut current = Path::new();\n    current.extend(b\"/\")?;\n    let mut position = 1;\n    let mut followed = 0;\n    while position < pending.len {\n        let end = pending.bytes[position..pending.len]\n            .iter()\n            .position(|byte| *byte == b'/')\n            .map_or(pending.len, |offset| position + offset);\n        let component = &pending.bytes[position..end];\n        if component.is_empty() || component == b\".\" {\n            position = end + 1;\n            continue;\n        }\n        if component == b\"..\" {\n            if current.len == 1 {\n                return Err(VfsError::InvalidPath);\n            }\n            current.len = current\n                .as_bytes()\n                .iter()\n                .rposition(|byte| *byte == b'/')\n                .unwrap()\n                .max(1);\n            position = end + 1;\n            continue;\n        }\n        let parent_len = current.len;\n        if current.len > 1 {\n            current.extend(b\"/\")?;\n        }\n        current.extend(component)?;\n        let last = end == pending.len;\n        let mut link = [0u8; MAX_PATH];\n        let (kind, length) = match lookup(current.as_bytes(), &mut link) {\n            Ok(entry) => entry,\n            Err(VfsError::NotFound) if last && allow_missing => return Ok(current),\n            Err(error) => return Err(error),\n        };\n        if kind == NodeKind::Symlink && (follow_final || !last) {\n            if followed == 16 {\n                return Err(VfsError::SymlinkLoop);\n            }\n            followed += 1;\n            if length == 0 {\n                return Err(VfsError::NotFound);\n            }\n            let target = link.get(..length).ok_or(VfsError::InvalidPath)?;\n            if target.contains(&0) {\n                return Err(VfsError::InvalidPath);\n            }\n            current.len = if target[0] == b'/' { 1 } else { parent_len };\n            let mut replacement = Path::new();\n            replacement.extend(target)?;\n            replacement.extend(&pending.bytes[end..pending.len])?;\n            pending = replacement;\n            position = 0;\n            continue;\n        }\n        if !last && kind != NodeKind::Directory {\n            return Err(VfsError::NotDirectory);\n        }\n        position = end + 1;\n    }\n    Ok(current)\n}"
+  },
+  {
+   "crate": "ginux-instance",
+   "file": "crates/ginux-instance/src/lib.rs",
+   "function": "port_forward_conflicts",
+   "span": [
+    2192,
+    2206
+   ],
+   "live_mutants": 3,
+   "ready_count": 2,
+   "score": 24,
+   "mutants": [
+    {
+     "line": 2193,
+     "desc": "replace port_forward_conflicts -> bool with true",
+     "source_line": "let Some((left_protocol, left_attachment, left_external, left_internal)) ="
+    },
+    {
+     "line": 2204,
+     "desc": "replace && with || in port_forward_conflicts",
+     "source_line": "&& ((left_attachment == right_attachment && left_external == right_external)"
+    },
+    {
+     "line": 2204,
+     "desc": "replace && with || in port_forward_conflicts",
+     "source_line": "&& ((left_attachment == right_attachment && left_external == right_external)"
+    }
+   ],
+   "ready_mutants": [
+    {
+     "name": "op2val-2204c50",
+     "old": "        && ((left_attachment == right_attachment && left_external == right_external)",
+     "new": "        && ((left_attachment == right_attachment || left_external == right_external)",
+     "line": 2204
+    },
+    {
+     "name": "op2val-2204c9",
+     "old": "        && ((left_attachment == right_attachment && left_external == right_external)",
+     "new": "        || ((left_attachment == right_attachment && left_external == right_external)",
+     "line": 2204
+    }
+   ],
+   "fn_source": "fn port_forward_conflicts(left: &[u8], right: &[u8]) -> bool {\n    let Some((left_protocol, left_attachment, left_external, left_internal)) =\n        port_forward_parts(left)\n    else {\n        return true;\n    };\n    let Some((right_protocol, right_attachment, right_external, right_internal)) =\n        port_forward_parts(right)\n    else {\n        return true;\n    };\n    left_protocol == right_protocol\n        && ((left_attachment == right_attachment && left_external == right_external)\n            || left_internal == right_internal)\n}"
   }
  ],
  "crate_balanced_top": {
@@ -2367,36 +1907,28 @@
     "crate": "ginux-instance",
     "file": "crates/ginux-instance/src/lib.rs",
     "function": "apply_override_inner",
-    "score": 242,
-    "live_mutants": 76,
-    "ready_count": 76
+    "score": 183,
+    "live_mutants": 56,
+    "ready_count": 56
    },
    {
     "crate": "ginux-instance",
     "file": "crates/ginux-instance/src/lib.rs",
     "function": "parse_field",
-    "score": 189,
-    "live_mutants": 58,
-    "ready_count": 58
+    "score": 177,
+    "live_mutants": 54,
+    "ready_count": 54
    },
    {
     "crate": "ginux-instance",
     "file": "crates/ginux-instance/src/lib.rs",
-    "function": "finish",
-    "score": 42,
-    "live_mutants": 9,
-    "ready_count": 9
+    "function": "derive_contract_grants",
+    "score": 36,
+    "live_mutants": 10,
+    "ready_count": 10
    }
   ],
   "ginux-process": [
-   {
-    "crate": "ginux-process",
-    "file": "crates/ginux-process/src/lib.rs",
-    "function": "exec_group",
-    "score": 37,
-    "live_mutants": 4,
-    "ready_count": 4
-   },
    {
     "crate": "ginux-process",
     "file": "crates/ginux-process/src/lib.rs",
@@ -2412,17 +1944,17 @@
     "score": 31,
     "live_mutants": 3,
     "ready_count": 2
+   },
+   {
+    "crate": "ginux-process",
+    "file": "crates/ginux-process/src/lib.rs",
+    "function": "views",
+    "score": 30,
+    "live_mutants": 5,
+    "ready_count": 3
    }
   ],
   "ginux-vfs": [
-   {
-    "crate": "ginux-vfs",
-    "file": "crates/ginux-vfs/src/lib.rs",
-    "function": "find_base_record",
-    "score": 25,
-    "live_mutants": 3,
-    "ready_count": 2
-   },
    {
     "crate": "ginux-vfs",
     "file": "crates/ginux-vfs/src/lib.rs",
@@ -2430,6 +1962,14 @@
     "score": 24,
     "live_mutants": 4,
     "ready_count": 4
+   },
+   {
+    "crate": "ginux-vfs",
+    "file": "crates/ginux-vfs/src/lib.rs",
+    "function": "find_base_record",
+    "score": 24,
+    "live_mutants": 2,
+    "ready_count": 2
    },
    {
     "crate": "ginux-vfs",
@@ -2469,14 +2009,6 @@
   "ginux-fs-policy": [
    {
     "crate": "ginux-fs-policy",
-    "file": "crates/ginux-fs-policy/src/lib.rs",
-    "function": "descriptor_required_rights",
-    "score": 17,
-    "live_mutants": 6,
-    "ready_count": 6
-   },
-   {
-    "crate": "ginux-fs-policy",
     "file": "crates/ginux-fs-policy/src/bin/fs-policy-doc.rs",
     "function": "main",
     "score": 14,
@@ -2491,16 +2023,6 @@
     "live_mutants": 3,
     "ready_count": 1
    }
-  ],
-  "ginux-devices": [
-   {
-    "crate": "ginux-devices",
-    "file": "crates/ginux-devices/src/lib.rs",
-    "function": "size",
-    "score": 2,
-    "live_mutants": 2,
-    "ready_count": 0
-   }
   ]
  },
  "all_qualified": [
@@ -2508,49 +2030,25 @@
    "crate": "ginux-instance",
    "file": "crates/ginux-instance/src/lib.rs",
    "function": "apply_override_inner",
-   "score": 242,
-   "live_mutants": 76,
-   "ready_count": 76
+   "score": 183,
+   "live_mutants": 56,
+   "ready_count": 56
   },
   {
    "crate": "ginux-instance",
    "file": "crates/ginux-instance/src/lib.rs",
    "function": "parse_field",
-   "score": 189,
-   "live_mutants": 58,
-   "ready_count": 58
-  },
-  {
-   "crate": "ginux-instance",
-   "file": "crates/ginux-instance/src/lib.rs",
-   "function": "finish",
-   "score": 42,
-   "live_mutants": 9,
-   "ready_count": 9
+   "score": 177,
+   "live_mutants": 54,
+   "ready_count": 54
   },
   {
    "crate": "ginux-instance",
    "file": "crates/ginux-instance/src/lib.rs",
    "function": "derive_contract_grants",
-   "score": 41,
-   "live_mutants": 12,
-   "ready_count": 12
-  },
-  {
-   "crate": "ginux-process",
-   "file": "crates/ginux-process/src/lib.rs",
-   "function": "exec_group",
-   "score": 37,
-   "live_mutants": 4,
-   "ready_count": 4
-  },
-  {
-   "crate": "ginux-instance",
-   "file": "crates/ginux-instance/src/lib.rs",
-   "function": "privilege_setid_denied",
-   "score": 34,
-   "live_mutants": 7,
-   "ready_count": 5
+   "score": 36,
+   "live_mutants": 10,
+   "ready_count": 10
   },
   {
    "crate": "ginux-process",
@@ -2561,14 +2059,6 @@
    "ready_count": 2
   },
   {
-   "crate": "ginux-instance",
-   "file": "crates/ginux-instance/src/lib.rs",
-   "function": "network_source_ipv4",
-   "score": 31,
-   "live_mutants": 10,
-   "ready_count": 8
-  },
-  {
    "crate": "ginux-process",
    "file": "crates/ginux-process/src/lib.rs",
    "function": "remove_task",
@@ -2577,20 +2067,20 @@
    "ready_count": 2
   },
   {
+   "crate": "ginux-instance",
+   "file": "crates/ginux-instance/src/lib.rs",
+   "function": "finish",
+   "score": 30,
+   "live_mutants": 5,
+   "ready_count": 5
+  },
+  {
    "crate": "ginux-process",
    "file": "crates/ginux-process/src/lib.rs",
    "function": "views",
    "score": 30,
    "live_mutants": 5,
    "ready_count": 3
-  },
-  {
-   "crate": "ginux-process",
-   "file": "crates/ginux-process/src/lib.rs",
-   "function": "has_waitable_child",
-   "score": 30,
-   "live_mutants": 3,
-   "ready_count": 1
   },
   {
    "crate": "ginux-process",
@@ -2633,14 +2123,6 @@
    "ready_count": 0
   },
   {
-   "crate": "ginux-vfs",
-   "file": "crates/ginux-vfs/src/lib.rs",
-   "function": "find_base_record",
-   "score": 25,
-   "live_mutants": 3,
-   "ready_count": 2
-  },
-  {
    "crate": "ginux-process",
    "file": "crates/ginux-process/src/lib.rs",
    "function": "drop_capabilities",
@@ -2662,6 +2144,14 @@
    "function": "port_forward_conflicts",
    "score": 24,
    "live_mutants": 3,
+   "ready_count": 2
+  },
+  {
+   "crate": "ginux-vfs",
+   "file": "crates/ginux-vfs/src/lib.rs",
+   "function": "find_base_record",
+   "score": 24,
+   "live_mutants": 2,
    "ready_count": 2
   },
   {
@@ -2754,14 +2244,6 @@
   },
   {
    "crate": "ginux-fs-policy",
-   "file": "crates/ginux-fs-policy/src/lib.rs",
-   "function": "descriptor_required_rights",
-   "score": 17,
-   "live_mutants": 6,
-   "ready_count": 6
-  },
-  {
-   "crate": "ginux-fs-policy",
    "file": "crates/ginux-fs-policy/src/bin/fs-policy-doc.rs",
    "function": "main",
    "score": 14,
@@ -2791,14 +2273,6 @@
    "score": 8,
    "live_mutants": 2,
    "ready_count": 1
-  },
-  {
-   "crate": "ginux-devices",
-   "file": "crates/ginux-devices/src/lib.rs",
-   "function": "size",
-   "score": 2,
-   "live_mutants": 2,
-   "ready_count": 0
   }
  ]
 }

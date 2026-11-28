@@ -1,0 +1,18 @@
+{
+ "crate": "ginux-vfs",
+ "file": "crates/ginux-vfs/src/lib.rs",
+ "filter": "write_enforces_the_exact_file_size_boundary",
+ "mutants": [
+  {
+   "name": "ge-file-size-boundary",
+   "old": "        if end > FILE_SIZE {",
+   "new": "        if end >= FILE_SIZE {"
+  },
+  {
+   "name": "eq-file-size-boundary",
+   "old": "        if end > FILE_SIZE {",
+   "new": "        if end == FILE_SIZE {"
+  }
+ ],
+ "insert_line": 920
+}

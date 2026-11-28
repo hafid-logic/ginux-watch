@@ -1,0 +1,23 @@
+{
+ "crate": "ginux-kernel-views",
+ "file": "crates/ginux-kernel-views/src/cgroup.rs",
+ "filter": "controller_files_enumerate_exactly",
+ "mutants": [
+  {
+   "name": "del-controllers-arm",
+   "old": "            b\"cgroup.controllers\" => writer.bytes(b\"cpu memory pids\\n\")?,\n",
+   "new": ""
+  },
+  {
+   "name": "del-subtree-control-arm",
+   "old": "            b\"cgroup.subtree_control\" => {\n                if group.controllers & CPU != 0 {\n                    writer.bytes(b\"cpu \")?;\n                }\n                if group.controllers & MEMORY != 0 {\n                    writer.bytes(b\"memory \")?;\n                }\n                if group.controllers & PIDS != 0 {\n                    writer.bytes(b\"pids \")?;\n                }\n                writer.byte(b'\\n')?;\n            }\n",
+   "new": ""
+  },
+  {
+   "name": "ge-path-length-cap",
+   "old": "        || path.len() > MAX_PATH\n",
+   "new": "        || path.len() >= MAX_PATH\n"
+  }
+ ],
+ "insert_line": 401
+}

@@ -1,0 +1,1 @@
+tests(fs-policy): pin descriptor rights CREATE and METADATA syscall classes

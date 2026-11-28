@@ -1,0 +1,72 @@
+From 6da2e949a61114cb35ab8a81eab7d502f37ebaf4 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 21:09:24 +0000
+Subject: [PATCH] tests(kernel-views): pin cgroup.controllers/subtree_control
+ reads and path length cap
+
+### What
+Pins the cgroup read arms: `cgroup.controllers` enumerates the fixed
+controller list, `cgroup.subtree_control` renders exactly the enabled
+controllers from the bitflags, and `validate_group_path` admits a path of
+exactly MAX_PATH bytes while rejecting one more.
+
+### Why it matters
+Deleting either read arm makes the file read as NotFound (an observable
+cgroupfs regression), and shifting the length cap by one silently changes
+the admission boundary of every group creation. None of these edges had a
+test.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| delete arm `cgroup.controllers` | PASS (survives) | FAIL (killed) |
+| delete arm `cgroup.subtree_control` | PASS (survives) | FAIL (killed) |
+| `len() > MAX_PATH` -> `>=` | PASS (survives) | FAIL (killed) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-kernel-views --lib controller_files_enumerate_exactly`.
+
+Spec-Ref: cgroup v2 pseudo-files: cgroup.controllers, cgroup.subtree_control, group path length cap
+---
+ crates/ginux-kernel-views/src/cgroup.rs | 26 +++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)
+
+diff --git a/crates/ginux-kernel-views/src/cgroup.rs b/crates/ginux-kernel-views/src/cgroup.rs
+index 00bbe067..71021b1b 100644
+--- a/crates/ginux-kernel-views/src/cgroup.rs
++++ b/crates/ginux-kernel-views/src/cgroup.rs
+@@ -399,6 +399,32 @@ mod tests {
+         assert_eq!(cgroups.create(b"/../host", 0), Err(ViewError::InvalidPath));
+     }
+ 
++    #[test]
++    fn controller_files_enumerate_exactly_and_paths_cap_at_max() {
++        let mut cgroups: CgroupFs<4> = CgroupFs::new();
++        cgroups.create(b"/system.slice", 0).unwrap();
++        let mut output = [0u8; 128];
++        let len = cgroups
++            .read(b"/system.slice/cgroup.controllers", &mut output)
++            .unwrap();
++        assert_eq!(&output[..len], b"cpu memory pids\n");
++        cgroups
++            .write(b"/system.slice/cgroup.subtree_control", b"+cpu +pids\n", 0)
++            .unwrap();
++        let len = cgroups
++            .read(b"/system.slice/cgroup.subtree_control", &mut output)
++            .unwrap();
++        assert_eq!(&output[..len], b"cpu pids \n");
++        // a path of exactly MAX_PATH bytes is admitted, one more is rejected
++        let mut long = [0u8; MAX_PATH + 1];
++        long[0] = b'/';
++        for slot in long[1..].iter_mut() {
++            *slot = b'a';
++        }
++        assert_eq!(cgroups.create(&long[..MAX_PATH], 0), Ok(()));
++        assert_eq!(cgroups.create(&long[..], 0), Err(ViewError::InvalidPath));
++    }
++
+     #[test]
+     fn group_path_validation_rejects_each_unsafe_shape() {
+         let mut cgroups: CgroupFs<8> = CgroupFs::new();
+-- 
+2.47.3
+

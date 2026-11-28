@@ -236,5 +236,106 @@
    }
   ],
   "spec_ref": "wait supervision contract (has_waitable_child ECHILD mapping, parent liveness)"
+ },
+ {
+  "name": "vfs-write-file-size-boundary",
+  "crate": "ginux-vfs",
+  "file": "crates/ginux-vfs/src/lib.rs",
+  "fn": "write_enforces_the_exact_file_size_boundary",
+  "filter": "write_enforces_the_exact_file_size_boundary",
+  "insert_before_test": "failed_copy_up_preserves_image_contents_and_overlay_capacity",
+  "title": "tests(vfs): pin the exact overlay file size boundary on write",
+  "test": "\n    #[test]\n    fn write_enforces_the_exact_file_size_boundary() {\n        let bytes = index_bytes();\n        let mut vfs: VirtualFs<'_, Reader, 4, 32, 4> =\n            VirtualFs::new(Index::new(&bytes).unwrap(), Reader(*b\"BASETOOL\"));\n        let fd = vfs.open(b\"/bin/../new\", O_WRITE | O_CREATE).unwrap();\n        // a write ending exactly at FILE_SIZE is admitted\n        assert_eq!(vfs.write(fd, &[b'x'; 32]), Ok(32));\n        // one byte past the limit is rejected\n        assert_eq!(vfs.write(fd, b\"x\"), Err(VfsError::FileTooLarge));\n    }\n",
+  "body": "### What\nPins the write boundary of overlay files: a write whose end offset equals\nFILE_SIZE exactly is admitted and reports the written length, while a write\nthat would end one byte past the limit fails closed with FileTooLarge.\n\n### Why it matters\nShifting the comparison to `>=` rejects every full-size file and to `==`\ndisables the bound entirely (the next write slices past the backing array\nand panics). The existing write tests stop short of the exact boundary, so\nboth mutations survive today.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `end > FILE_SIZE` -> `>=` | PASS (survives) | FAIL (killed) |\n| `end > FILE_SIZE` -> `==` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-vfs --lib write_enforces_the_exact_file_size_boundary`.\n",
+  "spec_ref": "vfs overlay write path: exact FILE_SIZE admission boundary",
+  "mutants": [
+   {
+    "name": "ge-file-size-boundary",
+    "old": "        if end > FILE_SIZE {",
+    "new": "        if end >= FILE_SIZE {"
+   },
+   {
+    "name": "eq-file-size-boundary",
+    "old": "        if end > FILE_SIZE {",
+    "new": "        if end == FILE_SIZE {"
+   }
+  ]
+ },
+ {
+  "name": "oci-tar-path-and-api-registry-guards",
+  "crate": "ginux-oci",
+  "file": "crates/ginux-oci/src/lib.rs",
+  "fn": "tar_paths_allow_curdir_and_api_registry_maps_docker_io",
+  "filter": "tar_paths_allow_curdir_and_api_registry",
+  "insert_before_test": "human_size_scales_units_and_caps_at_gib",
+  "title": "tests(oci): pin layer path CurDir tolerance and docker.io API mapping",
+  "test": "\n    #[test]\n    fn tar_paths_allow_curdir_and_api_registry_maps_docker_io() {\n        // a leading \"./\" component is dropped, not rejected\n        let safe = safe_tar_path(Path::new(\"./cfg/normal.txt\")).unwrap();\n        assert_eq!(safe.to_str(), Some(\"cfg/normal.txt\"));\n        // parent components are still rejected outright\n        assert!(safe_tar_path(Path::new(\"../cfg/normal.txt\")).is_err());\n        // docker.io maps to the API endpoint, every other registry passes through\n        let hex = \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\";\n        let image = parse_reference(&format!(\"docker.io/library/redis@sha256:{hex}\")).unwrap();\n        assert_eq!(\n            manifest_url(&image, &image.digest),\n            format!(\"https://registry-1.docker.io/v2/library/redis/manifests/sha256:{hex}\")\n        );\n        let image = parse_reference(&format!(\"ghcr.io/org/app@sha256:{hex}\")).unwrap();\n        assert_eq!(\n            manifest_url(&image, &image.digest),\n            format!(\"https://ghcr.io/v2/org/app/manifests/sha256:{hex}\")\n        );\n    }\n",
+  "body": "### What\nPins two OCI intake guards: `safe_tar_path` silently drops `.` components\nwhile still rejecting parent components, and `api_registry` maps `docker.io`\nto `registry-1.docker.io` while passing every other registry through.\n\n### Why it matters\nDeleting the CurDir arm makes every dot-prefixed layer entry an extraction\nerror, and inverting the docker.io comparison points every Docker Hub pull\naway from the API endpoint. No existing test covers either edge.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete arm `Component::CurDir` | PASS (survives) | FAIL (killed) |\n| `api_registry` `==` -> `!=` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-oci --lib tar_paths_allow_curdir_and_api_registry`.\n",
+  "spec_ref": "OCI layer extraction path rules (CurDir dropped, ParentDir rejected); docker.io API endpoint mapping",
+  "mutants": [
+   {
+    "name": "del-curdir-arm",
+    "old": "            Component::CurDir => {}\n",
+    "new": ""
+   },
+   {
+    "name": "neq-api-registry",
+    "old": "    if registry == \"docker.io\" {",
+    "new": "    if registry != \"docker.io\" {"
+   }
+  ]
+ },
+ {
+  "name": "fs-policy-descriptor-rights-create-metadata-classes",
+  "crate": "ginux-fs-policy",
+  "file": "crates/ginux-fs-policy/src/lib.rs",
+  "fn": "descriptor_rights_pin_create_and_metadata_syscall_classes",
+  "filter": "descriptor_rights_pin_create",
+  "insert_before_test": "rights_constants_pin_exact_bit_positions",
+  "title": "tests(fs-policy): pin descriptor rights CREATE and METADATA syscall classes",
+  "test": "\n    #[test]\n    fn descriptor_rights_pin_create_and_metadata_syscall_classes() {\n        let mk = |syscall| {\n            let cap = Capability::new(\n                CapabilityKind::Root,\n                7,\n                11,\n                13,\n                ObjectId { device: 17, inode: 19 },\n                Rights::LOOKUP.union(Rights::READ),\n            );\n            let typed = |kind| Capability { kind, ..cap };\n            CallContext::x86_64(\n                syscall,\n                [0; 6],\n                TaskContext { host: 23, virtual_id: 29, generation: 31 },\n                InstanceContext { identity: 7, lifetime: 11, root_generation: 13 },\n                AuthorityContext {\n                    root: cap,\n                    cwd: typed(CapabilityKind::WorkingDirectory),\n                    descriptor_table: typed(CapabilityKind::DescriptorTable),\n                    cwd_generation: 5,\n                    descriptor_generation: 5,\n                },\n                ContractAuthorization::Mediate,\n            )\n        };\n        assert!(descriptor_required_rights(&mk(22)).contains(Rights::CREATE));\n        assert!(descriptor_required_rights(&mk(436)).contains(Rights::CREATE));\n        assert!(descriptor_required_rights(&mk(5)).contains(Rights::METADATA));\n        assert!(descriptor_required_rights(&mk(451)).contains(Rights::METADATA));\n        // neither class leaks into the other\n        assert!(!descriptor_required_rights(&mk(22)).contains(Rights::METADATA));\n        assert!(!descriptor_required_rights(&mk(5)).contains(Rights::CREATE));\n    }\n",
+  "body": "### What\nPins the CREATE and METADATA syscall classes of `descriptor_required_rights`:\nwrite-style calls (22, 436, ...) require CREATE, metadata calls (5, 451, ...)\nrequire METADATA, and neither class leaks into the other.\n\n### Why it matters\nDeleting either match arm silently demotes those syscalls to the READ\ndefault, so unprivileged reads would satisfy creation or metadata mutation\nat the descriptor-table boundary. The mmap guard is pinned by an earlier\npackage but these two number classes are not exercised anywhere.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete arm `22\\|32\\|...\\|436 => CREATE` | PASS (survives) | FAIL (killed) |\n| delete arm `5\\|8\\|...\\|451 => METADATA` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-fs-policy --lib descriptor_rights_pin_create`.\n",
+  "spec_ref": "descriptor-table authority: syscall-class to required-rights mapping (CREATE/METADATA classes)",
+  "mutants": [
+   {
+    "name": "del-create-class-arm",
+    "old": "        22 | 32 | 33 | 213 | 232 | 233 | 291 | 292 | 293 | 294 | 319 | 435 | 436 => Rights::CREATE,\n",
+    "new": ""
+   },
+   {
+    "name": "del-metadata-class-arm",
+    "old": "        5 | 8 | 16 | 72 | 73 | 138 | 221 | 451 => Rights::METADATA,\n",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "name": "kernel-views-cgroup-read-arms-and-path-limit",
+  "crate": "ginux-kernel-views",
+  "file": "crates/ginux-kernel-views/src/cgroup.rs",
+  "fn": "controller_files_enumerate_exactly_and_paths_cap_at_max",
+  "filter": "controller_files_enumerate_exactly",
+  "insert_before_test": "group_path_validation_rejects_each_unsafe_shape",
+  "title": "tests(kernel-views): pin cgroup.controllers/subtree_control reads and path length cap",
+  "test": "\n    #[test]\n    fn controller_files_enumerate_exactly_and_paths_cap_at_max() {\n        let mut cgroups: CgroupFs<4> = CgroupFs::new();\n        cgroups.create(b\"/system.slice\", 0).unwrap();\n        let mut output = [0u8; 128];\n        let len = cgroups\n            .read(b\"/system.slice/cgroup.controllers\", &mut output)\n            .unwrap();\n        assert_eq!(&output[..len], b\"cpu memory pids\\n\");\n        cgroups\n            .write(b\"/system.slice/cgroup.subtree_control\", b\"+cpu +pids\\n\", 0)\n            .unwrap();\n        let len = cgroups\n            .read(b\"/system.slice/cgroup.subtree_control\", &mut output)\n            .unwrap();\n        assert_eq!(&output[..len], b\"cpu pids \\n\");\n        // a path of exactly MAX_PATH bytes is admitted, one more is rejected\n        let mut long = [0u8; MAX_PATH + 1];\n        long[0] = b'/';\n        for slot in long[1..].iter_mut() {\n            *slot = b'a';\n        }\n        assert_eq!(cgroups.create(&long[..MAX_PATH], 0), Ok(()));\n        assert_eq!(cgroups.create(&long[..], 0), Err(ViewError::InvalidPath));\n    }\n",
+  "body": "### What\nPins the cgroup read arms: `cgroup.controllers` enumerates the fixed\ncontroller list, `cgroup.subtree_control` renders exactly the enabled\ncontrollers from the bitflags, and `validate_group_path` admits a path of\nexactly MAX_PATH bytes while rejecting one more.\n\n### Why it matters\nDeleting either read arm makes the file read as NotFound (an observable\ncgroupfs regression), and shifting the length cap by one silently changes\nthe admission boundary of every group creation. None of these edges had a\ntest.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete arm `cgroup.controllers` | PASS (survives) | FAIL (killed) |\n| delete arm `cgroup.subtree_control` | PASS (survives) | FAIL (killed) |\n| `len() > MAX_PATH` -> `>=` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-kernel-views --lib controller_files_enumerate_exactly`.\n",
+  "spec_ref": "cgroup v2 pseudo-files: cgroup.controllers, cgroup.subtree_control, group path length cap",
+  "mutants": [
+   {
+    "name": "del-controllers-arm",
+    "old": "            b\"cgroup.controllers\" => writer.bytes(b\"cpu memory pids\\n\")?,\n",
+    "new": ""
+   },
+   {
+    "name": "del-subtree-control-arm",
+    "old": "            b\"cgroup.subtree_control\" => {\n                if group.controllers & CPU != 0 {\n                    writer.bytes(b\"cpu \")?;\n                }\n                if group.controllers & MEMORY != 0 {\n                    writer.bytes(b\"memory \")?;\n                }\n                if group.controllers & PIDS != 0 {\n                    writer.bytes(b\"pids \")?;\n                }\n                writer.byte(b'\\n')?;\n            }\n",
+    "new": ""
+   },
+   {
+    "name": "ge-path-length-cap",
+    "old": "        || path.len() > MAX_PATH\n",
+    "new": "        || path.len() >= MAX_PATH\n"
+   }
+  ]
  }
 ]

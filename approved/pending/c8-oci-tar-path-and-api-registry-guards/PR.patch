@@ -1,0 +1,64 @@
+From 3f08e6264b360edb677ddfe2f56a9fa87ef1939b Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 21:09:24 +0000
+Subject: [PATCH] tests(oci): pin layer path CurDir tolerance and docker.io API
+ mapping
+
+### What
+Pins two OCI intake guards: `safe_tar_path` silently drops `.` components
+while still rejecting parent components, and `api_registry` maps `docker.io`
+to `registry-1.docker.io` while passing every other registry through.
+
+### Why it matters
+Deleting the CurDir arm makes every dot-prefixed layer entry an extraction
+error, and inverting the docker.io comparison points every Docker Hub pull
+away from the API endpoint. No existing test covers either edge.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| delete arm `Component::CurDir` | PASS (survives) | FAIL (killed) |
+| `api_registry` `==` -> `!=` | PASS (survives) | FAIL (killed) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-oci --lib tar_paths_allow_curdir_and_api_registry`.
+
+Spec-Ref: OCI layer extraction path rules (CurDir dropped, ParentDir rejected); docker.io API endpoint mapping
+---
+ crates/ginux-oci/src/lib.rs | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/crates/ginux-oci/src/lib.rs b/crates/ginux-oci/src/lib.rs
+index d5ac45bc..95b136a4 100644
+--- a/crates/ginux-oci/src/lib.rs
++++ b/crates/ginux-oci/src/lib.rs
+@@ -875,6 +875,27 @@ mod tests {
+         assert!(select_manifest(&variant).is_err());
+     }
+ 
++    #[test]
++    fn tar_paths_allow_curdir_and_api_registry_maps_docker_io() {
++        // a leading "./" component is dropped, not rejected
++        let safe = safe_tar_path(Path::new("./cfg/normal.txt")).unwrap();
++        assert_eq!(safe.to_str(), Some("cfg/normal.txt"));
++        // parent components are still rejected outright
++        assert!(safe_tar_path(Path::new("../cfg/normal.txt")).is_err());
++        // docker.io maps to the API endpoint, every other registry passes through
++        let hex = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
++        let image = parse_reference(&format!("docker.io/library/redis@sha256:{hex}")).unwrap();
++        assert_eq!(
++            manifest_url(&image, &image.digest),
++            format!("https://registry-1.docker.io/v2/library/redis/manifests/sha256:{hex}")
++        );
++        let image = parse_reference(&format!("ghcr.io/org/app@sha256:{hex}")).unwrap();
++        assert_eq!(
++            manifest_url(&image, &image.digest),
++            format!("https://ghcr.io/v2/org/app/manifests/sha256:{hex}")
++        );
++    }
++
+     #[test]
+     fn human_size_scales_units_and_caps_at_gib() {
+         assert_eq!(human_size(0), "0 B");
+-- 
+2.47.3
+

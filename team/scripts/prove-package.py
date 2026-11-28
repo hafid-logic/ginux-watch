@@ -13,7 +13,7 @@ Phase-2 hardening (owner directive 2026-11-28):
   early — a broken test must never yield killed=true false positives.
 - timeout=120 on every cargo test invocation; timeouts are reported as
   why=timeout, distinct from FAIL."""
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys, urllib.request
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 U = Path("/tmp/prover-upstream")
@@ -114,4 +114,42 @@ def main():
         print(d.name,"PROVEN" if good else "NOT-PROVEN")
     (ROOT/"state/proven.json").write_text(json.dumps(out,indent=1))
     print("proven:",sum(1 for v in out.values() if v["proven"]))
+    dispatch_autopilot(out)
+
+def dispatch_autopilot(out):
+    """Phase-13: fire pipeline-autopilot the moment new packages prove,
+    instead of waiting for the 30-min schedule tick. GITHUB_TOKEN works for
+    workflow_dispatch (documented exception); PIPELINE_PAT preferred when
+    present. Strictly non-fatal: a dispatch failure never fails a proof."""
+    try:
+        new = [k for k, v in out.items() if isinstance(v, dict) and v.get("proven")]
+        if not new:
+            print("autopilot-dispatch: nothing proven, skip")
+            return
+        token = os.environ.get("PIPELINE_PAT") or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+        if not token:
+            print("autopilot-dispatch: no PIPELINE_PAT/GITHUB_TOKEN, skip")
+            return
+        repo = os.environ.get("GITHUB_REPOSITORY")
+        if not repo:
+            rem = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT,
+                                 capture_output=True, text=True).stdout.strip()
+            m = re.search(r"github\.com[:/](.+?)(?:\.git)?/?$", rem)
+            repo = m.group(1) if m else None
+        if not repo:
+            print("autopilot-dispatch: cannot resolve repository, skip")
+            return
+        url = "https://api.github.com/repos/%s/actions/workflows/pipeline-autopilot.yml/dispatches" % repo
+        req = urllib.request.Request(url, data=json.dumps({"ref": "main"}).encode(), method="POST", headers={
+            "Authorization": "Bearer %s" % token,
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "prove-package",
+        })
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            print("autopilot-dispatch: HTTP %s (%d proven: %s) -> %s/pipeline-autopilot.yml"
+                  % (resp.status, len(new), ",".join(sorted(new)[:6]), repo))
+    except Exception as error:
+        print("autopilot-dispatch: non-fatal failure: %s" % error)
+
 if __name__=="__main__": main()
