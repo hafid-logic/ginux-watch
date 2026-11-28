@@ -1,6 +1,6 @@
 # Task index — contribution pipeline (phase-14, GENERATED — do not edit)
 
-Rendered 2026-11-28T22:36:28Z by team/scripts/gen-index.py. Cap: 5 open upstream PRs.
+Rendered 2026-11-28T22:40:28Z by team/scripts/gen-index.py. Cap: 5 open upstream PRs.
 Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait sessions.
 
 ## QUEUE (top harvest candidates, task-level)
@@ -34,5 +34,5 @@ Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait sessions.
 - total: 8
 
 ## PUSHED RESERVES (fork branches, ready for owner to open)
-- fork tests/* branches: 66 | our open upstream PRs: 0 | logged pushes: 10
+- fork tests/* branches: غير مقاس | our open upstream PRs: غير مقاس | logged pushes: 10
 
