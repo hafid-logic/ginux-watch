@@ -1,0 +1,114 @@
+From 63d04b488bea7a574b0a7a834364e0494346e1ad Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 17:47:15 +0000
+Subject: [PATCH] tests(vfs): pin base lookup served bytes and encode_record
+ max bounds
+
+### What
+Pins two genuine coverage gaps surfaced by mutation scanning on main:
+(1) a read-only `VirtualFs::open` (the only public path into
+`find_base_record`) must serve each base file's own bytes from the found
+slot (`/base` -> `BASE`, `/usr/bin/tool` -> `TOOL`); (2) `encode_record`
+accepts paths and links at their exact `MAX_PATH`/`MAX_LINK` limits and
+round-trips them through `decode_record`, while one byte beyond the path
+limit is rejected.
+
+### Why it matters
+Folding `find_base_record` to a constant record still opens every file but
+silently serves the wrong bytes; existing tests only assert `is_ok()` on
+opens, never the served content. Relaxing either `encode_record` length
+guard from `>` to `>=` makes exactly-maximal records (a 256-byte path or a
+128-byte link target) fail to encode, breaking long-path images. Existing
+tests never exercise the exact-max boundary.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| `find_base_record` body -> `Some(1)` | PASS (survives) | FAIL (killed: `/usr/bin/tool` serves `BASE`) |
+| `entry.path.len() > MAX_PATH` -> `>=` | PASS (survives) | FAIL (killed: exact-256-byte path rejected) |
+| `entry.link.len() > MAX_LINK` -> `>=` | PASS (survives) | FAIL (killed: exact-128-byte link rejected) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-vfs --lib base_lookup_serves_content`.
+
+Spec-Ref: VFS index encode limits (MAX_PATH/MAX_LINK) and base-image record lookup contract
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-vfs/src/lib.rs | 61 +++++++++++++++++++++++++++++++++++++
+ 1 file changed, 61 insertions(+)
+
+diff --git a/crates/ginux-vfs/src/lib.rs b/crates/ginux-vfs/src/lib.rs
+index d50f83e4..0ea03aa3 100644
+--- a/crates/ginux-vfs/src/lib.rs
++++ b/crates/ginux-vfs/src/lib.rs
+@@ -1259,6 +1259,67 @@ mod tests {
+         assert_eq!(encode_record(e, &mut out), Err(VfsError::InvalidPath));
+     }
+ 
++    #[test]
++    fn base_lookup_serves_content_and_encode_bounds_hold() {
++        let bytes = index_bytes();
++        // read-only open is the only public path into find_base_record:
++        // every base file serves its own bytes from the found slot
++        for (path, body) in [
++            (&b"/base"[..], &b"BASE"[..]),
++            (&b"/usr/bin/tool"[..], &b"TOOL"[..]),
++        ] {
++            let mut vfs: VirtualFs<'_, Reader, 4, 32, 4> =
++                VirtualFs::new(Index::new(&bytes).unwrap(), Reader(*b"BASETOOL"));
++            let fd = vfs.open(path, O_READ).unwrap();
++            let mut out = [0u8; 4];
++            assert_eq!(vfs.read(fd, &mut out), Ok(4));
++            assert_eq!(&out, body);
++        }
++        // encode_record accepts path/link at their exact MAX limits and
++        // round-trips them; one byte beyond the path limit is rejected
++        let mut path = [0u8; MAX_PATH];
++        path[0] = b'/';
++        path[1..].fill(b'p');
++        let mut link = [0u8; MAX_LINK];
++        link.fill(b't');
++        let mut record = [0u8; RECORD_SIZE];
++        encode_record(
++            Entry {
++                path: &path,
++                kind: NodeKind::Symlink,
++                mode: 0o777,
++                uid: 1,
++                gid: 2,
++                size: 3,
++                data_offset: 4,
++                link: &link,
++            },
++            &mut record,
++        )
++        .unwrap();
++        let back = decode_record(&record).unwrap();
++        assert_eq!(back.path, &path[..]);
++        assert_eq!(back.link, &link[..]);
++        let mut over = [0u8; MAX_PATH + 1];
++        over[0] = b'/';
++        assert!(matches!(
++            encode_record(
++                Entry {
++                    path: &over,
++                    kind: NodeKind::Symlink,
++                    mode: 0o777,
++                    uid: 1,
++                    gid: 2,
++                    size: 3,
++                    data_offset: 4,
++                    link: &link[..0],
++                },
++                &mut record,
++            ),
++            Err(VfsError::InvalidPath)
++        ));
++    }
++
+     #[test]
+     fn index_header_rejects_bad_magic_version_and_record_size() {
+         let good = index_bytes();
+-- 
+2.47.3
+

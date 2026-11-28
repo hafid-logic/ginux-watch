@@ -1,0 +1,1 @@
+tests(devices): pin Partition::size and flush propagation to the backend

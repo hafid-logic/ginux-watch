@@ -1,0 +1,1 @@
+tests(fs-policy): pin descriptor_required_rights mmap PROT_WRITE|PROT_PRIVATE guard

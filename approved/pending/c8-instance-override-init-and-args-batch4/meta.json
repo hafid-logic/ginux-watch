@@ -1,0 +1,18 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "apply_override_sets_init_and_args",
+ "mutants": [
+  {
+   "name": "del-init-arm",
+   "old": "            b\"instance.init\" => self.init = parse_string(value)?,",
+   "new": ""
+  },
+  {
+   "name": "del-args-arm",
+   "old": "            b\"instance.args\" => self.args = parse_list(value)?,",
+   "new": ""
+  }
+ ],
+ "insert_line": 2884
+}

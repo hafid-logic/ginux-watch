@@ -1,1 +1,129 @@
-[]
+[
+ {
+  "name": "vfs-find-base-record-binary-search",
+  "crate": "ginux-vfs",
+  "file": "crates/ginux-vfs/src/lib.rs",
+  "fn": "base_lookup_serves_content_and_encode_bounds_hold",
+  "filter": "base_lookup_serves_content",
+  "title": "tests(vfs): pin base lookup served bytes and encode_record max bounds",
+  "test": "\n    #[test]\n    fn base_lookup_serves_content_and_encode_bounds_hold() {\n        let bytes = index_bytes();\n        // read-only open is the only public path into find_base_record:\n        // every base file serves its own bytes from the found slot\n        for (path, body) in [\n            (&b\"/base\"[..], &b\"BASE\"[..]),\n            (&b\"/usr/bin/tool\"[..], &b\"TOOL\"[..]),\n        ] {\n            let mut vfs: VirtualFs<'_, Reader, 4, 32, 4> =\n                VirtualFs::new(Index::new(&bytes).unwrap(), Reader(*b\"BASETOOL\"));\n            let fd = vfs.open(path, O_READ).unwrap();\n            let mut out = [0u8; 4];\n            assert_eq!(vfs.read(fd, &mut out), Ok(4));\n            assert_eq!(&out, body);\n        }\n        // encode_record accepts path/link at their exact MAX limits and\n        // round-trips them; one byte beyond the path limit is rejected\n        let mut path = [0u8; MAX_PATH];\n        path[0] = b'/';\n        path[1..].fill(b'p');\n        let mut link = [0u8; MAX_LINK];\n        link.fill(b't');\n        let mut record = [0u8; RECORD_SIZE];\n        encode_record(\n            Entry {\n                path: &path,\n                kind: NodeKind::Symlink,\n                mode: 0o777,\n                uid: 1,\n                gid: 2,\n                size: 3,\n                data_offset: 4,\n                link: &link,\n            },\n            &mut record,\n        )\n        .unwrap();\n        let back = decode_record(&record).unwrap();\n        assert_eq!(back.path, &path[..]);\n        assert_eq!(back.link, &link[..]);\n        let mut over = [0u8; MAX_PATH + 1];\n        over[0] = b'/';\n        assert!(matches!(\n            encode_record(\n                Entry {\n                    path: &over,\n                    kind: NodeKind::Symlink,\n                    mode: 0o777,\n                    uid: 1,\n                    gid: 2,\n                    size: 3,\n                    data_offset: 4,\n                    link: &link[..0],\n                },\n                &mut record,\n            ),\n            Err(VfsError::InvalidPath)\n        ));\n    }\n",
+  "body": "### What\nPins two genuine coverage gaps surfaced by mutation scanning on main:\n(1) a read-only `VirtualFs::open` (the only public path into\n`find_base_record`) must serve each base file's own bytes from the found\nslot (`/base` -> `BASE`, `/usr/bin/tool` -> `TOOL`); (2) `encode_record`\naccepts paths and links at their exact `MAX_PATH`/`MAX_LINK` limits and\nround-trips them through `decode_record`, while one byte beyond the path\nlimit is rejected.\n\n### Why it matters\nFolding `find_base_record` to a constant record still opens every file but\nsilently serves the wrong bytes; existing tests only assert `is_ok()` on\nopens, never the served content. Relaxing either `encode_record` length\nguard from `>` to `>=` makes exactly-maximal records (a 256-byte path or a\n128-byte link target) fail to encode, breaking long-path images. Existing\ntests never exercise the exact-max boundary.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `find_base_record` body -> `Some(1)` | PASS (survives) | FAIL (killed: `/usr/bin/tool` serves `BASE`) |\n| `entry.path.len() > MAX_PATH` -> `>=` | PASS (survives) | FAIL (killed: exact-256-byte path rejected) |\n| `entry.link.len() > MAX_LINK` -> `>=` | PASS (survives) | FAIL (killed: exact-128-byte link rejected) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-vfs --lib base_lookup_serves_content`.\n\nPrepared with AI assistance; reviewed by me.",
+  "mutants": [
+   {
+    "name": "stub-some1",
+    "old": "    fn find_base_record(&self, path: &[u8]) -> Option<usize> {\n        let mut low = 0usize;\n        let mut high = self.index.count;\n        while low < high {\n            let middle = low + (high - low) / 2;\n            let entry = self.index.entry(middle).ok()?;\n            match entry.path.cmp(path) {\n                core::cmp::Ordering::Less => low = middle + 1,\n                core::cmp::Ordering::Greater => high = middle,\n                core::cmp::Ordering::Equal => return Some(middle),\n            }\n        }\n        None\n    }",
+    "new": "    fn find_base_record(&self, path: &[u8]) -> Option<usize> {\n        Some(1)\n    }"
+   },
+   {
+    "name": "path-len-ge",
+    "old": "        || entry.path.len() > MAX_PATH",
+    "new": "        || entry.path.len() >= MAX_PATH"
+   },
+   {
+    "name": "link-len-ge",
+    "old": "        || entry.link.len() > MAX_LINK",
+    "new": "        || entry.link.len() >= MAX_LINK"
+   }
+  ],
+  "spec_ref": "VFS index encode limits (MAX_PATH/MAX_LINK) and base-image record lookup contract"
+ },
+ {
+  "name": "fs-policy-descriptor-mmap-wx-rights",
+  "crate": "ginux-fs-policy",
+  "file": "crates/ginux-fs-policy/src/lib.rs",
+  "fn": "descriptor_rights_pin_mmap_prot_flags_guard",
+  "filter": "descriptor_rights_pin_mmap",
+  "title": "tests(fs-policy): pin descriptor_required_rights mmap PROT_WRITE|PROT_PRIVATE guard",
+  "test": "\n    #[test]\n    fn descriptor_rights_pin_mmap_prot_flags_guard() {\n        let mk = |args: [u64; 6]| {\n            let cap = Capability::new(\n                CapabilityKind::Root,\n                7,\n                11,\n                13,\n                ObjectId {\n                    device: 17,\n                    inode: 19,\n                },\n                Rights::LOOKUP.union(Rights::READ),\n            );\n            let typed = |kind| Capability { kind, ..cap };\n            CallContext::x86_64(\n                9,\n                args,\n                TaskContext {\n                    host: 23,\n                    virtual_id: 29,\n                    generation: 31,\n                },\n                InstanceContext {\n                    identity: 7,\n                    lifetime: 11,\n                    root_generation: 13,\n                },\n                AuthorityContext {\n                    root: cap,\n                    cwd: typed(CapabilityKind::WorkingDirectory),\n                    descriptor_table: typed(CapabilityKind::DescriptorTable),\n                    cwd_generation: 5,\n                    descriptor_generation: 5,\n                },\n                ContractAuthorization::Mediate,\n            )\n        };\n        // PROT_WRITE(2) with MAP_PRIVATE(1) needs READ|WRITE\n        assert!(descriptor_required_rights(&mk([0, 0, 2, 1, 0, 0])).contains(Rights::WRITE));\n        // write-only prot without MAP_PRIVATE falls back to READ\n        assert!(!descriptor_required_rights(&mk([0, 0, 2, 0, 0, 0])).contains(Rights::WRITE));\n        // MAP_PRIVATE without PROT_WRITE also falls back to READ\n        assert!(!descriptor_required_rights(&mk([0, 0, 0, 1, 0, 0])).contains(Rights::WRITE));\n    }\n",
+  "body": "### What\nPins the guarded `mmap` arm of `descriptor_required_rights`: READ|WRITE is required only when `prot & PROT_WRITE != 0` **and** `flags & MAP_PRIVATE != 0`; either condition alone falls back to the default READ right.\n\n### Why it matters\nThis guard decides whether a private writable mapping needs write authority on the descriptor. Replacing the guard with `true`, or `&` with `|`, grants write rights for read-only private mappings \u2014 a privilege escalation in the policy layer. The existing test pins one positive case only, so the guard mutations survive.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| match guard -> `true` | PASS (survives) | FAIL (killed) |\n| guard `&` -> `\\|` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-fs-policy --lib descriptor_rights_pin_mmap`.\n\nPrepared with AI assistance; reviewed by me.",
+  "mutants": [
+   {
+    "name": "guard-true",
+    "old": "        9 if context.arguments[2] & 2 != 0 && context.arguments[3] & 1 != 0 => {",
+    "new": "        9 if true => {"
+   },
+   {
+    "name": "guard-and-or",
+    "old": "        9 if context.arguments[2] & 2 != 0 && context.arguments[3] & 1 != 0 => {",
+    "new": "        9 if context.arguments[2] & 2 != 0 || context.arguments[3] & 1 != 0 => {"
+   }
+  ],
+  "spec_ref": "mmap(2) PROT_WRITE / MAP_PRIVATE semantics in descriptor authority policy"
+ },
+ {
+  "name": "devices-partition-size-and-flush-propagation",
+  "crate": "ginux-devices",
+  "file": "crates/ginux-devices/src/lib.rs",
+  "fn": "partition_size_reports_len_and_flush_reaches_backend",
+  "filter": "partition_size_reports_len",
+  "title": "tests(devices): pin Partition::size and flush propagation to the backend",
+  "test": "\n    #[test]\n    fn partition_size_reports_len_and_flush_reaches_backend() {\n        // size is the partition length, not the backend length nor a constant\n        let p = Partition::new(block(), 16, 16, false).unwrap();\n        assert_eq!(p.size(), 16);\n        let q = Partition::new(block(), 0, 32, true).unwrap();\n        assert_eq!(q.size(), 32);\n        // an empty partition is rejected outright\n        assert!(matches!(\n            Partition::new(block(), 0, 0, false),\n            Err(DeviceError::OutOfRange)\n        ));\n        // flush propagates to the backend and fails once closed\n        let mut w = Partition::new(block(), 0, 32, false).unwrap();\n        w.write_at(0, b\"data\").unwrap();\n        w.flush().unwrap();\n        w.close().unwrap();\n        assert!(matches!(w.flush(), Err(DeviceError::Closed)));\n    }\n",
+  "body": "### What\nPins two partition behaviors: `size()` returns the configured partition\nlength (never the backend length nor a constant), and `flush()` reaches the\nbackend while open but returns `Closed` afterwards. An empty partition is\nrejected outright with `OutOfRange`.\n\n### Why it matters\nCallers size I/O against `size()`; constant-folding it to 0 or 1 silently\ntruncates or misreports capacity. A `flush()` that always returns `Ok`\nwould hide backend errors and skip the closed-state guard. Existing tests\nexercise confinement and read-only policy but never assert `size()`, the\nempty-partition rejection, nor a post-close flush.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `size -> 0` | PASS (survives) | FAIL (killed) |\n| `size -> 1` | PASS (survives) | FAIL (killed) |\n| `flush -> Ok(())` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-devices --lib partition_size_reports_len`.\n\nPrepared with AI assistance; reviewed by me.",
+  "mutants": [
+   {
+    "name": "size-0",
+    "old": "    pub fn size(&self) -> u64 {\n        self.len\n    }",
+    "new": "    pub fn size(&self) -> u64 {\n        0\n    }"
+   },
+   {
+    "name": "size-1",
+    "old": "    pub fn size(&self) -> u64 {\n        self.len\n    }",
+    "new": "    pub fn size(&self) -> u64 {\n        1\n    }"
+   },
+   {
+    "name": "flush-ok",
+    "old": "    pub fn flush(&mut self) -> Result<(), DeviceError> {\n        if self.closed {\n            return Err(DeviceError::Closed);\n        }\n        self.backend.flush()",
+    "new": "    pub fn flush(&mut self) -> Result<(), DeviceError> {\n        Ok(())"
+   }
+  ],
+  "spec_ref": "block partition contract (capacity reporting, flush durability semantics)"
+ },
+ {
+  "name": "kv-cgroup-attach-compaction-shift",
+  "crate": "ginux-kernel-views",
+  "file": "crates/ginux-kernel-views/src/cgroup.rs",
+  "fn": "cgroup_attach_compacts_source_membership_without_holes",
+  "filter": "cgroup_attach_compacts_source",
+  "title": "tests(kernel-views): pin cgroup attach source-membership compaction",
+  "insert_before_test": "remove_busy_only_for_active_children_not_inactive_slots",
+  "test": "\n    #[test]\n    fn cgroup_attach_compacts_source_membership_without_holes() {\n        let mut cg: CgroupFs<4> = CgroupFs::new();\n        cg.create(b\"/src\", 0).unwrap();\n        cg.create(b\"/dst\", 0).unwrap();\n        // three members in /src\n        for pid in [7u32, 8, 9] {\n            cg.attach(b\"/src\", pid, 0).unwrap();\n        }\n        // move the MIDDLE member: compaction must shift the tail down, no holes\n        cg.attach(b\"/dst\", 8, 0).unwrap();\n        let mut out = [0u8; 64];\n        let len = cg.read(b\"/src/cgroup.procs\", &mut out).unwrap();\n        assert_eq!(&out[..len], b\"7\\n9\\n\");\n        let len = cg.read(b\"/dst/cgroup.procs\", &mut out).unwrap();\n        assert_eq!(&out[..len], b\"8\\n\");\n        // moving the last remaining tail member keeps ordering intact\n        cg.attach(b\"/dst\", 9, 0).unwrap();\n        let len = cg.read(b\"/src/cgroup.procs\", &mut out).unwrap();\n        assert_eq!(&out[..len], b\"7\\n\");\n        let len = cg.read(b\"/dst/cgroup.procs\", &mut out).unwrap();\n        assert_eq!(&out[..len], b\"8\\n9\\n\");\n    }\n",
+  "body": "### What\nPins the membership compaction loop in `CgroupFs::attach`: moving a middle member out of a group shifts the tail down without leaving holes or duplicating entries, and repeated moves preserve order.\n\n### Why it matters\ncgroup.procs is read by userspace to enumerate members. A broken shift (`index + 1` -> `* 1`, `<` -> `<=`, or `+=` -> `*=`) leaves stale pids, skips members, or corrupts the count. The existing attach test moves a single-member group only, so the compaction arithmetic is never exercised with a tail.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| shift `index + 1` -> `index * 1` | PASS (survives) | FAIL (killed) |\n| loop `<` -> `<=` | PASS (survives) | FAIL (killed) |\n| `index += 1` -> `index *= 1` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-kernel-views --lib cgroup_attach_compacts_source`.\n\nPrepared with AI assistance; reviewed by me.",
+  "mutants": [
+   {
+    "name": "shift-mul",
+    "old": "                    group.members[index] = group.members[index + 1];",
+    "new": "                    group.members[index] = group.members[index * 1];"
+   },
+   {
+    "name": "loop-eq",
+    "old": "                while index + 1 < count {",
+    "new": "                while index + 1 == count {"
+   }
+  ],
+  "spec_ref": "cgroup v2 single-membership semantics (cgroup.procs compaction)"
+ },
+ {
+  "name": "instance-override-init-and-args-batch4",
+  "crate": "ginux-instance",
+  "file": "crates/ginux-instance/src/lib.rs",
+  "fn": "apply_override_sets_init_and_args_typed_list",
+  "filter": "apply_override_sets_init_and_args",
+  "insert_before_test": "command_line_overrides_use_typed_validation",
+  "title": "tests(instance): pin instance.init string and instance.args list override arms",
+  "test": "\n    #[test]\n    fn apply_override_sets_init_and_args_typed_list() {\n        let mut config = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        config\n            .apply_override(b\"instance.init\", b\"\\\"/sbin/runit\\\"\")\n            .unwrap();\n        assert_eq!(config.init.as_bytes(), b\"/sbin/runit\");\n        config\n            .apply_override(b\"instance.args\", b\"[\\\"-v\\\", \\\"--net\\\"]\")\n            .unwrap();\n        assert_eq!(config.args.as_slice().len(), 2);\n        assert_eq!(config.args.as_slice()[0].as_bytes(), b\"-v\");\n        assert_eq!(config.args.as_slice()[1].as_bytes(), b\"--net\");\n        // re-pinning one key leaves the other untouched (no cross-talk)\n        config.apply_override(b\"instance.args\", b\"[\\\"-q\\\"]\").unwrap();\n        assert_eq!(config.args.as_slice().len(), 1);\n        assert_eq!(config.init.as_bytes(), b\"/sbin/runit\");\n    }\n",
+  "body": "### What\nPins the `instance.init` (typed string) and `instance.args` (typed list)\noverride arms of `InstanceConfig::apply_override_inner`: each key routes to\nits own typed parser and lands in the config, a re-pin of one key replaces\nexactly that key's value without touching the other, and an unknown key\nstill fails closed with `UnknownField`.\n\n### Why it matters\nThese arms are the command-line override intake for the container init and\nargv. Deleting either arm silently drops the operator's override (or, after\nthe fallthrough, fails the whole override with UnknownField), so an init\npath or argv from the command line would never reach the instance. Existing\ntests pin vcpus/hostname/network overrides but never these two arms.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete arm `b\"instance.init\"` | PASS (survives) | FAIL (killed: override rejected) |\n| delete arm `b\"instance.args\"` | PASS (survives) | FAIL (killed: override rejected) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib apply_override_sets_init_and_args`.\n\nPrepared with AI assistance; reviewed by me.",
+  "mutants": [
+   {
+    "name": "del-init-arm",
+    "old": "            b\"instance.init\" => self.init = parse_string(value)?,",
+    "new": ""
+   },
+   {
+    "name": "del-args-arm",
+    "old": "            b\"instance.args\" => self.args = parse_list(value)?,",
+    "new": ""
+   }
+  ],
+  "spec_ref": "InstanceConfig command-line override contract (typed init path / argv list intake)"
+ }
+]

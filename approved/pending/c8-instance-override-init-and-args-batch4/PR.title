@@ -1,0 +1,1 @@
+tests(instance): pin instance.init string and instance.args list override arms

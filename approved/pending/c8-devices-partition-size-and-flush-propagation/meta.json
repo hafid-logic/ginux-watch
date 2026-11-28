@@ -1,0 +1,23 @@
+{
+ "crate": "ginux-devices",
+ "file": "crates/ginux-devices/src/lib.rs",
+ "filter": "partition_size_reports_len",
+ "mutants": [
+  {
+   "name": "size-0",
+   "old": "    pub fn size(&self) -> u64 {\n        self.len\n    }",
+   "new": "    pub fn size(&self) -> u64 {\n        0\n    }"
+  },
+  {
+   "name": "size-1",
+   "old": "    pub fn size(&self) -> u64 {\n        self.len\n    }",
+   "new": "    pub fn size(&self) -> u64 {\n        1\n    }"
+  },
+  {
+   "name": "flush-ok",
+   "old": "    pub fn flush(&mut self) -> Result<(), DeviceError> {\n        if self.closed {\n            return Err(DeviceError::Closed);\n        }\n        self.backend.flush()",
+   "new": "    pub fn flush(&mut self) -> Result<(), DeviceError> {\n        Ok(())"
+  }
+ ],
+ "insert_line": 968
+}

@@ -1,7 +1,7 @@
 {
- "generated_utc": "2026-11-28T13:19:52Z",
+ "generated_utc": "2026-11-28T15:52:46Z",
  "source": "mutation-scan artifacts (scan.log MISSED lines + missed.txt when present)",
- "total_survivors": 223,
+ "total_survivors": 244,
  "crates": {
   "ginux-core": {
    "total_missed": 10,
@@ -92,7 +92,7 @@
    ]
   },
   "ginux-devices": {
-   "total_missed": 15,
+   "total_missed": 7,
    "functions": {
     "DeviceRegistry<DEVICES, FDS>::views": 7,
     "IsolatedNetwork<FRAMES>::receive": 7,
@@ -204,24 +204,16 @@
    ],
    "survivors": [
     "crates/ginux-devices/src/lib.rs:149:40: replace == with != in DeviceRegistry<DEVICES, FDS>::assign",
-    "crates/ginux-devices/src/lib.rs:201:57: replace + with * in DeviceRegistry<DEVICES, FDS>::views",
-    "crates/ginux-devices/src/lib.rs:201:57: replace + with - in DeviceRegistry<DEVICES, FDS>::views",
     "crates/ginux-devices/src/lib.rs:232:24: replace | with ^ in DeviceRegistry<DEVICES, FDS>::open",
     "crates/ginux-devices/src/lib.rs:243:40: replace && with || in DeviceRegistry<DEVICES, FDS>::descriptor",
     "crates/ginux-devices/src/lib.rs:247:42: replace && with || in DeviceRegistry<DEVICES, FDS>::descriptor",
-    "crates/ginux-devices/src/lib.rs:333:20: replace == with != in BlockBackend::is_empty",
-    "crates/ginux-devices/src/lib.rs:333:9: replace BlockBackend::is_empty -> bool with false",
-    "crates/ginux-devices/src/lib.rs:333:9: replace BlockBackend::is_empty -> bool with true",
     "crates/ginux-devices/src/lib.rs:393:9: replace Partition<B>::size -> u64 with 0",
     "crates/ginux-devices/src/lib.rs:393:9: replace Partition<B>::size -> u64 with 1",
-    "crates/ginux-devices/src/lib.rs:397:9: replace Partition<B>::flush -> Result<(), DeviceError> with Ok(())",
-    "crates/ginux-devices/src/lib.rs:483:32: replace + with * in IsolatedNetwork<FRAMES>::receive",
-    "crates/ginux-devices/src/lib.rs:483:37: replace % with + in IsolatedNetwork<FRAMES>::receive",
-    "crates/ginux-devices/src/lib.rs:483:37: replace % with / in IsolatedNetwork<FRAMES>::receive"
+    "crates/ginux-devices/src/lib.rs:397:9: replace Partition<B>::flush -> Result<(), DeviceError> with Ok(())"
    ]
   },
   "ginux-fs-policy": {
-   "total_missed": 36,
+   "total_missed": 33,
    "functions": {
     "main": 5,
     "ObjectId::is_available": 2,
@@ -305,9 +297,6 @@
     "crates/ginux-fs-policy/src/lib.rs:331:9: replace Owner::name -> &'static str with \"\"",
     "crates/ginux-fs-policy/src/lib.rs:331:9: replace Owner::name -> &'static str with \"xyzzy\"",
     "crates/ginux-fs-policy/src/lib.rs:68:37: replace << with >>",
-    "crates/ginux-fs-policy/src/lib.rs:69:35: replace << with >>",
-    "crates/ginux-fs-policy/src/lib.rs:71:37: replace << with >>",
-    "crates/ginux-fs-policy/src/lib.rs:72:39: replace << with >>",
     "crates/ginux-fs-policy/src/namespace_commit.rs:17:9: delete ! in Lease::is_waiting",
     "crates/ginux-fs-policy/src/namespace_commit.rs:17:9: replace Lease::is_waiting -> bool with false",
     "crates/ginux-fs-policy/src/namespace_commit.rs:17:9: replace Lease::is_waiting -> bool with true",
@@ -774,7 +763,7 @@
    ]
   },
   "ginux-kernel-views": {
-   "total_missed": 33,
+   "total_missed": 30,
    "scan_run": 6,
    "functions": {
     "CgroupFs<GROUPS>::attach": 13,
@@ -916,14 +905,11 @@
     "crates/ginux-kernel-views/src/lib.rs:252:60: replace / with % in ProcFs<'a>::read",
     "crates/ginux-kernel-views/src/lib.rs:252:60: replace / with * in ProcFs<'a>::read",
     "crates/ginux-kernel-views/src/lib.rs:267:13: delete match arm b\"/proc/sys/kernel/hostname\" in ProcFs<'a>::read",
-    "crates/ginux-kernel-views/src/lib.rs:330:33: replace == with != in write_status",
-    "crates/ginux-kernel-views/src/lib.rs:66:13: delete match arm b\"/etc/hostname\" in IdentityFs<'a>::read",
-    "crates/ginux-kernel-views/src/lib.rs:80:13: delete match arm b\"ns/pid\" in IdentityFs<'a>::readlink",
-    "crates/ginux-kernel-views/src/lib.rs:81:13: delete match arm b\"ns/uts\" in IdentityFs<'a>::readlink"
+    "crates/ginux-kernel-views/src/lib.rs:330:33: replace == with != in write_status"
    ]
   },
   "ginux-oci": {
-   "total_missed": 60,
+   "total_missed": 44,
    "scan_run": 7,
    "functions": {
     "?": 19,
@@ -1056,15 +1042,11 @@
     "crates/ginux-oci/src/lib.rs:297:55: replace / with * in fetch_blob",
     "crates/ginux-oci/src/lib.rs:297:70: replace * with + in fetch_blob",
     "crates/ginux-oci/src/lib.rs:297:70: replace * with / in fetch_blob",
-    "crates/ginux-oci/src/lib.rs:339:32: replace && with || in select_manifest",
-    "crates/ginux-oci/src/lib.rs:339:65: replace && with || in select_manifest",
     "crates/ginux-oci/src/lib.rs:42:9: replace || with && in parse_reference",
     "crates/ginux-oci/src/lib.rs:469:35: replace match guard error.kind() == io::ErrorKind::NotFound with false in safe_whiteout_dir",
     "crates/ginux-oci/src/lib.rs:469:35: replace match guard error.kind() == io::ErrorKind::NotFound with true in safe_whiteout_dir",
     "crates/ginux-oci/src/lib.rs:469:48: replace == with != in safe_whiteout_dir",
-    "crates/ginux-oci/src/lib.rs:506:23: replace match guard error.kind() == io::ErrorKind::NotFound with false in remove_path",
     "crates/ginux-oci/src/lib.rs:506:23: replace match guard error.kind() == io::ErrorKind::NotFound with true in remove_path",
-    "crates/ginux-oci/src/lib.rs:506:36: replace == with != in remove_path",
     "crates/ginux-oci/src/lib.rs:521:13: delete match arm Component::CurDir in safe_tar_path",
     "crates/ginux-oci/src/lib.rs:535:5: replace manifest_url -> String with \"xyzzy\".into()",
     "crates/ginux-oci/src/lib.rs:535:5: replace manifest_url -> String with String::new()",
@@ -1074,20 +1056,8 @@
     "crates/ginux-oci/src/lib.rs:555:5: replace api_registry -> &str with \"\"",
     "crates/ginux-oci/src/lib.rs:555:5: replace api_registry -> &str with \"xyzzy\"",
     "crates/ginux-oci/src/lib.rs:575:31: replace * with + in digest_file",
-    "crates/ginux-oci/src/lib.rs:592:5: replace human_size -> String with \"xyzzy\".into()",
-    "crates/ginux-oci/src/lib.rs:592:5: replace human_size -> String with String::new()",
-    "crates/ginux-oci/src/lib.rs:595:17: replace >= with < in human_size",
-    "crates/ginux-oci/src/lib.rs:595:27: replace && with || in human_size",
     "crates/ginux-oci/src/lib.rs:595:35: replace + with * in human_size",
-    "crates/ginux-oci/src/lib.rs:595:35: replace + with - in human_size",
     "crates/ginux-oci/src/lib.rs:595:39: replace < with <= in human_size",
-    "crates/ginux-oci/src/lib.rs:595:39: replace < with == in human_size",
-    "crates/ginux-oci/src/lib.rs:595:39: replace < with > in human_size",
-    "crates/ginux-oci/src/lib.rs:596:15: replace /= with %= in human_size",
-    "crates/ginux-oci/src/lib.rs:596:15: replace /= with *= in human_size",
-    "crates/ginux-oci/src/lib.rs:597:14: replace += with *= in human_size",
-    "crates/ginux-oci/src/lib.rs:597:14: replace += with -= in human_size",
-    "crates/ginux-oci/src/lib.rs:599:13: replace == with != in human_size",
     "crates/ginux-oci/src/lib.rs:607:5: replace io_error -> String with \"xyzzy\".into()",
     "crates/ginux-oci/src/lib.rs:607:5: replace io_error -> String with String::new()",
     "crates/ginux-oci/src/main.rs:11:16: replace != with == in main",
@@ -1095,7 +1065,7 @@
    ]
   },
   "ginux-process": {
-   "total_missed": 95,
+   "total_missed": 91,
    "functions": {
     "PipeSpace<TASKS, FDS, PIPES>::release": 14,
     "PipeSpace<TASKS, FDS, PIPES>::retain": 8,
@@ -1375,15 +1345,11 @@
     "crates/ginux-process/src/lib.rs:802:19: replace += with -= in ProcessTable<TASKS>::views",
     "crates/ginux-process/src/lib.rs:845:40: replace - with + in VirtualClock::set_realtime_ns",
     "crates/ginux-process/src/lib.rs:922:40: replace && with || in TimerTable<TIMERS>::timer_mut",
-    "crates/ginux-process/src/lib.rs:947:30: replace || with && in TimerTable<TIMERS>::update",
-    "crates/ginux-process/src/lib.rs:947:56: replace || with && in TimerTable<TIMERS>::update",
-    "crates/ginux-process/src/lib.rs:947:66: replace < with <= in TimerTable<TIMERS>::update",
-    "crates/ginux-process/src/lib.rs:947:66: replace < with == in TimerTable<TIMERS>::update",
     "crates/ginux-process/src/lib.rs:977:9: replace TimerTable<TIMERS>::close -> Result<(), ProcessError> with Ok(())"
    ]
   },
   "ginux-vfs": {
-   "total_missed": 34,
+   "total_missed": 29,
    "functions": {
     "VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::open": 9,
     "encode_record": 7,
@@ -1557,12 +1523,7 @@
     "crates/ginux-vfs/src/lib.rs:653:19: replace < with <= in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::find_base_record",
     "crates/ginux-vfs/src/lib.rs:657:59: replace + with * in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::find_base_record",
     "crates/ginux-vfs/src/lib.rs:686:9: replace VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::require_parent -> Result<(), VfsError> with Ok(())",
-    "crates/ginux-vfs/src/lib.rs:690:31: replace == with != in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::require_parent",
-    "crates/ginux-vfs/src/lib.rs:89:9: replace Index<'a>::len -> usize with 0",
-    "crates/ginux-vfs/src/lib.rs:89:9: replace Index<'a>::len -> usize with 1",
-    "crates/ginux-vfs/src/lib.rs:93:20: replace == with != in Index<'a>::is_empty",
-    "crates/ginux-vfs/src/lib.rs:93:9: replace Index<'a>::is_empty -> bool with false",
-    "crates/ginux-vfs/src/lib.rs:93:9: replace Index<'a>::is_empty -> bool with true"
+    "crates/ginux-vfs/src/lib.rs:690:31: replace == with != in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::require_parent"
    ]
   }
  }

@@ -1,0 +1,18 @@
+{
+ "crate": "ginux-fs-policy",
+ "file": "crates/ginux-fs-policy/src/lib.rs",
+ "filter": "descriptor_rights_pin_mmap",
+ "mutants": [
+  {
+   "name": "guard-true",
+   "old": "        9 if context.arguments[2] & 2 != 0 && context.arguments[3] & 1 != 0 => {",
+   "new": "        9 if true => {"
+  },
+  {
+   "name": "guard-and-or",
+   "old": "        9 if context.arguments[2] & 2 != 0 && context.arguments[3] & 1 != 0 => {",
+   "new": "        9 if context.arguments[2] & 2 != 0 || context.arguments[3] & 1 != 0 => {"
+  }
+ ],
+ "insert_line": 2199
+}

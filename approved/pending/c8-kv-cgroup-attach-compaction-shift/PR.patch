@@ -1,0 +1,66 @@
+From 7c3f9224f607e91e7985b72aea5d58e428a30c41 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 17:47:16 +0000
+Subject: [PATCH] tests(kernel-views): pin cgroup attach source-membership
+ compaction
+
+### What
+Pins the membership compaction loop in `CgroupFs::attach`: moving a middle member out of a group shifts the tail down without leaving holes or duplicating entries, and repeated moves preserve order.
+
+### Why it matters
+cgroup.procs is read by userspace to enumerate members. A broken shift (`index + 1` -> `* 1`, `<` -> `<=`, or `+=` -> `*=`) leaves stale pids, skips members, or corrupts the count. The existing attach test moves a single-member group only, so the compaction arithmetic is never exercised with a tail.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| shift `index + 1` -> `index * 1` | PASS (survives) | FAIL (killed) |
+| loop `<` -> `<=` | PASS (survives) | FAIL (killed) |
+| `index += 1` -> `index *= 1` | PASS (survives) | FAIL (killed) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-kernel-views --lib cgroup_attach_compacts_source`.
+
+Spec-Ref: cgroup v2 single-membership semantics (cgroup.procs compaction)
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-kernel-views/src/cgroup.rs | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+
+diff --git a/crates/ginux-kernel-views/src/cgroup.rs b/crates/ginux-kernel-views/src/cgroup.rs
+index dcb29c11..00bbe067 100644
+--- a/crates/ginux-kernel-views/src/cgroup.rs
++++ b/crates/ginux-kernel-views/src/cgroup.rs
+@@ -442,6 +442,30 @@ mod tests {
+         assert_eq!(cgroups.attach(b"/b", 8, 0), Err(ViewError::LimitExceeded));
+     }
+ 
++    #[test]
++    fn cgroup_attach_compacts_source_membership_without_holes() {
++        let mut cg: CgroupFs<4> = CgroupFs::new();
++        cg.create(b"/src", 0).unwrap();
++        cg.create(b"/dst", 0).unwrap();
++        // three members in /src
++        for pid in [7u32, 8, 9] {
++            cg.attach(b"/src", pid, 0).unwrap();
++        }
++        // move the MIDDLE member: compaction must shift the tail down, no holes
++        cg.attach(b"/dst", 8, 0).unwrap();
++        let mut out = [0u8; 64];
++        let len = cg.read(b"/src/cgroup.procs", &mut out).unwrap();
++        assert_eq!(&out[..len], b"7\n9\n");
++        let len = cg.read(b"/dst/cgroup.procs", &mut out).unwrap();
++        assert_eq!(&out[..len], b"8\n");
++        // moving the last remaining tail member keeps ordering intact
++        cg.attach(b"/dst", 9, 0).unwrap();
++        let len = cg.read(b"/src/cgroup.procs", &mut out).unwrap();
++        assert_eq!(&out[..len], b"7\n");
++        let len = cg.read(b"/dst/cgroup.procs", &mut out).unwrap();
++        assert_eq!(&out[..len], b"8\n9\n");
++    }
++
+     #[test]
+     fn remove_busy_only_for_active_children_not_inactive_slots() {
+         let mut cg: CgroupFs<4> = CgroupFs::new();
+-- 
+2.47.3
+

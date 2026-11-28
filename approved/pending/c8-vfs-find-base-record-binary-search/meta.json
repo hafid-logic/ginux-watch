@@ -1,0 +1,23 @@
+{
+ "crate": "ginux-vfs",
+ "file": "crates/ginux-vfs/src/lib.rs",
+ "filter": "base_lookup_serves_content",
+ "mutants": [
+  {
+   "name": "stub-some1",
+   "old": "    fn find_base_record(&self, path: &[u8]) -> Option<usize> {\n        let mut low = 0usize;\n        let mut high = self.index.count;\n        while low < high {\n            let middle = low + (high - low) / 2;\n            let entry = self.index.entry(middle).ok()?;\n            match entry.path.cmp(path) {\n                core::cmp::Ordering::Less => low = middle + 1,\n                core::cmp::Ordering::Greater => high = middle,\n                core::cmp::Ordering::Equal => return Some(middle),\n            }\n        }\n        None\n    }",
+   "new": "    fn find_base_record(&self, path: &[u8]) -> Option<usize> {\n        Some(1)\n    }"
+  },
+  {
+   "name": "path-len-ge",
+   "old": "        || entry.path.len() > MAX_PATH",
+   "new": "        || entry.path.len() >= MAX_PATH"
+  },
+  {
+   "name": "link-len-ge",
+   "old": "        || entry.link.len() > MAX_LINK",
+   "new": "        || entry.link.len() >= MAX_LINK"
+  }
+ ],
+ "insert_line": 1261
+}
