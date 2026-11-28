@@ -8,7 +8,7 @@ Phase-4 (owner directive): Zero-Conflict Matrix. Each reserve carries its
 target_file (from meta.json). RESERVES.md groups reserves by target file and
 recommends a Conflict-Free Batch: at most ONE open PR per target file (and per
 crate) at a time, so simultaneous owner openings never self-conflict."""
-import json, os, subprocess, urllib.request, urllib.parse, datetime
+import json, os, re, subprocess, urllib.request, urllib.parse, datetime
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 def cfg():
@@ -44,15 +44,36 @@ def main():
         if not (tf.exists() and bf.exists()): continue
         title=tf.read_text().strip(); body=bf.read_text()
         meta=json.loads(mf.read_text()) if mf.exists() else {}
+        # Hunk-Disjoint: extract first @@ line from PR.patch for distance check
+        hl = None
+        pp = d/"PR.patch"
+        if pp.exists():
+            m = re.search(r"^@@ -(\d+)", pp.read_text(), re.M)
+            if m: hl = int(m.group(1))
         rows.append({"branch":b,"title":title,"url":proposal_url(up,fo,b,title,body),
-                     "crate":meta.get("crate","unknown"),"target_file":meta.get("file","unknown")})
-    # Zero-Conflict Matrix: group by target_file; conflict-free batch = first row per file AND per crate
+                     "crate":meta.get("crate","unknown"),"target_file":meta.get("file","unknown"),
+                     "hunk_line":hl})
+    # Hunk-Disjoint Conflict Check (phase 11): same-file reserves compatible
+    # when injection hunks >= 15 lines apart. Same-crate different-file always safe.
+    HUNK_MIN_DIST = 15
     by_file={}
     for r in rows: by_file.setdefault(r["target_file"],[]).append(r)
-    batch=[]; seen_crate=set(); seen_file=set()
+    batch=[]; seen_crate=set()
+    def _hunk_disjoint(cand, cur):
+        cl = cand.get("hunk_line"); cf = cand["target_file"]
+        if cl is None: return False
+        for b in cur:
+            if b["target_file"] != cf: continue
+            bl = b.get("hunk_line")
+            if bl is None: return False
+            if abs(cl - bl) < HUNK_MIN_DIST: return False
+        return True
     for r in rows:
-        if r["target_file"] in seen_file or r["crate"] in seen_crate: continue
-        batch.append(r); seen_file.add(r["target_file"]); seen_crate.add(r["crate"])
+        if r["crate"] in seen_crate: continue
+        if r["target_file"] not in {b["target_file"] for b in batch}:
+            batch.append(r); seen_crate.add(r["crate"])
+        elif _hunk_disjoint(r, batch):
+            batch.append(r); seen_crate.add(r["crate"])
     out={"generated_utc":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
          "reserves":rows,"conflict_free_batch":[r["branch"] for r in batch],
          "by_target_file":{f:[r["branch"] for r in rs] for f,rs in by_file.items()}}
@@ -60,7 +81,7 @@ def main():
     md=["# Reserves ready for owner to open (one click, pre-filled title+body)","",
         "Opening upstream is ALWAYS human. Each link opens GitHub's PR form pre-filled (English, GFM, AI footer). No manual copying.","",
         "## Zero-Conflict Matrix (phase 4)","",
-        "**Rule:** at most ONE open PR per target file and per crate at a time. Open the recommended batch together; hold same-file/same-crate reserves until the prior PR merges.","",
+        "**Rule (phase 11):** same-file reserves are batch-compatible when their injection hunks are ≥15 lines apart (Hunk-Disjoint). Same-crate different-file is always safe. Hold only when hunks overlap.","",
         "### Recommended Conflict-Free Batch (open these together)", ""]
     for r in batch:
         md += [f"- `{r['branch']}` ({r['crate']} → `{r['target_file']}`) — [Open]({r['url']})"]
@@ -68,7 +89,16 @@ def main():
     for f, rs in sorted(by_file.items()):
         md += [f"#### `{f}`" + ("  ⚠ same-file conflict: open sequentially" if len(rs)>1 else "")]
         for r in rs:
-            mark = " ✅ batch" if r in batch else " ⏸ hold"
+            if r in batch:
+                others = [b for b in batch if b["target_file"]==r["target_file"] and b["branch"]!=r["branch"]]
+                if others:
+                    ol = others[0].get("hunk_line"); rl = r.get("hunk_line")
+                    ds = f"L{rl} vs L{ol}" if rl and ol else "disjoint"
+                    mark = f" ✅ batch (Hunk-Disjoint: {ds})"
+                else:
+                    mark = " ✅ batch"
+            else:
+                mark = " ⏸ hold"
             md += [f"- `{r['branch']}`{mark} — [Open]({r['url']})"]
         md += [""]
     (ROOT/"outbox").mkdir(exist_ok=True)

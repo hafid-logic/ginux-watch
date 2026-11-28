@@ -138,7 +138,7 @@ def main():
         patch=subprocess.run(["git","-C",str(U),"format-patch","-1","--stdout"],capture_output=True,text=True).stdout
         d=ROOT/"approved/pending"/("c8-"+e["name"]); d.mkdir(parents=True,exist_ok=True)
         (d/"PR.patch").write_text(patch)   # fresh regeneration overwrites stale patches
-        (d/"meta.json").write_text(json.dumps({"crate":e["crate"],"file":e["file"],"filter":e["filter"],"mutants":e["mutants"]},indent=1))
+        (d/"meta.json").write_text(json.dumps({"crate":e["crate"],"file":e["file"],"filter":e["filter"],"mutants":e["mutants"],"insert_line":s[:i].count("\n")+1},indent=1))
         (d/"PR.title").write_text(e["title"]+"\n")
         (d/"PR.md").write_text(with_spec_ref(e["body"],e))
         made.append(e["name"])
