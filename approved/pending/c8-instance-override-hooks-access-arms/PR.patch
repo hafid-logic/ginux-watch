@@ -1,6 +1,6 @@
-From 7acbe8499e582e3d6eb0db450bfcf2c8dc953160 Mon Sep 17 00:00:00 2001
+From 89b2597a67dbf23f821b26c43869cd3b86e53835 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 19:49:15 +0000
+Date: Sat, 28 Nov 2026 19:51:46 +0000
 Subject: [PATCH] tests(instance): pin hooks and access command-line override
  arms
 
@@ -58,5 +58,5 @@ index 79280902..c5646139 100644
      fn accepts_mediated_network_without_host_authority() {
          let mediated = VALID
 -- 
-2.47.3
+2.56.1
 

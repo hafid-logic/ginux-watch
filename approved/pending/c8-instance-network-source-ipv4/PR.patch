@@ -1,6 +1,6 @@
-From 266601d50117ddfe4dcd6d6897ed62bec8a01c85 Mon Sep 17 00:00:00 2001
+From b3ad4a6a81c78a404b96dde89570eca4c4f77a6d Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 19:49:16 +0000
+Date: Sat, 28 Nov 2026 19:51:46 +0000
 Subject: [PATCH] tests(instance): pin network source IPv4 octet parsing bounds
 
 ### What
@@ -64,5 +64,5 @@ index 79280902..c213a71a 100644
      fn defaults_omitted_network_to_host_shared() {
          let without_network = VALID.replace("[network]\nbackend = \"none\"\n", "");
 -- 
-2.47.3
+2.56.1
 

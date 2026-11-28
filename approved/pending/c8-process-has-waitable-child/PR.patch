@@ -1,6 +1,6 @@
-From ffc71471fec43bd11c32ec0a0772c40c8359b484 Mon Sep 17 00:00:00 2001
+From f312d1cf2cdf4a5435a556c3d449820e7b3ef1cb Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 19:49:16 +0000
+Date: Sat, 28 Nov 2026 19:51:46 +0000
 Subject: [PATCH] tests(process): pin has_waitable_child child detection and
  parent liveness
 
@@ -65,5 +65,5 @@ index 88125542..53b4cbe0 100644
      fn a_zombie_keeps_its_reported_outcome_against_late_signals() {
          let mut table: ProcessTable<4> = ProcessTable::new();
 -- 
-2.47.3
+2.56.1
 

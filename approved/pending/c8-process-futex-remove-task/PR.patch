@@ -1,6 +1,6 @@
-From fe7575a2162395d1e7478022deed4385d9e20472 Mon Sep 17 00:00:00 2001
+From 1782eed923e093130f4dd31e716910b6db15d8a9 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 19:49:16 +0000
+Date: Sat, 28 Nov 2026 19:51:46 +0000
 Subject: [PATCH] tests(process): pin futex waiter cleanup scoped to one task
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -67,5 +67,5 @@ index 88125542..627d1f97 100644
      fn eventfd_and_futex_have_bounded_linux_style_results() {
          let mut event = EventFd::new(0, false);
 -- 
-2.47.3
+2.56.1
 

@@ -1,6 +1,6 @@
-From b696fa65e3d24bf249989418bcf1711db4234321 Mon Sep 17 00:00:00 2001
+From 75f7d762e4c55cca4eef95c81d2be650ae5d8e0b Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 19:49:16 +0000
+Date: Sat, 28 Nov 2026 19:51:46 +0000
 Subject: [PATCH] tests(instance): pin kernel view contract grant derivation
  families
 
@@ -63,5 +63,5 @@ index 79280902..1dfa29fb 100644
      fn dispatch_mode_is_strict_and_defaults_to_selective() {
          let defaulted = InstanceConfig::parse(VALID.as_bytes()).unwrap();
 -- 
-2.47.3
+2.56.1
 

@@ -1,6 +1,6 @@
-From 2cdb104cab5a2cb45fcad9b3a7b64b9c1afbd105 Mon Sep 17 00:00:00 2001
+From 763e07d00c58458e6537f977a0e2bb5d875d6991 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 19:49:16 +0000
+Date: Sat, 28 Nov 2026 19:51:46 +0000
 Subject: [PATCH] tests(instance): pin contract section default validation arms
 
 ### What
@@ -57,5 +57,5 @@ index 79280902..e616bc73 100644
      fn command_line_overrides_use_typed_validation() {
          let mut config = InstanceConfig::parse(VALID.as_bytes()).unwrap();
 -- 
-2.47.3
+2.56.1
 
