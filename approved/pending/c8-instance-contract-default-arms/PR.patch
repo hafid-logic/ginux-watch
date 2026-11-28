@@ -1,0 +1,61 @@
+From 2cdb104cab5a2cb45fcad9b3a7b64b9c1afbd105 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 19:49:16 +0000
+Subject: [PATCH] tests(instance): pin contract section default validation arms
+
+### What
+Pins the `contract.network.default` and `contract.kernel.default` override
+arms: both accept a valid default policy (validating the value through
+`parse_contract_default`) and reject an invalid one, without mutating state.
+
+### Why it matters
+Deleting either arm fails the override closed with `UnknownField`, so
+operators can no longer re-assert section defaults from the command line;
+the adjacent `contract.filesystem.default` and `contract.syscalls.default`
+arms are pinned by earlier packages but these two are not exercised anywhere.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| delete arm `contract.network.default` | PASS (survives) | FAIL (killed) |
+| delete arm `contract.kernel.default` | PASS (survives) | FAIL (killed) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib override_contract_default`.
+
+Spec-Ref: contract section default intake validation (network/kernel fail-closed arms)
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-instance/src/lib.rs | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
+index 79280902..e616bc73 100644
+--- a/crates/ginux-instance/src/lib.rs
++++ b/crates/ginux-instance/src/lib.rs
+@@ -2903,6 +2903,22 @@ failure = "stop"
+         assert_eq!(config.init.as_bytes(), b"/sbin/runit");
+     }
+ 
++    #[test]
++    fn override_contract_default_validation_arms_fail_closed() {
++        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();
++        c.apply_override(b"contract.network.default", b"\"deny\"")
++            .unwrap();
++        c.apply_override(b"contract.kernel.default", b"\"deny\"")
++            .unwrap();
++        // each section validates its default strictly
++        assert!(c
++            .apply_override(b"contract.network.default", b"\"maybe\"")
++            .is_err());
++        assert!(c
++            .apply_override(b"contract.kernel.default", b"\"maybe\"")
++            .is_err());
++    }
++
+     #[test]
+     fn command_line_overrides_use_typed_validation() {
+         let mut config = InstanceConfig::parse(VALID.as_bytes()).unwrap();
+-- 
+2.47.3
+

@@ -1,0 +1,76 @@
+From c19716b09fa535bc7b882b15c4451ca6e8dc38de Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 19:49:16 +0000
+Subject: [PATCH] tests(process): pin task view enumeration capacity and count
+
+### What
+Pins `ProcessTable::views`: occupied tasks are enumerated in slot order into
+the caller's buffer, the return value is the exact number written, a shorter
+buffer truncates at capacity, and a zero-length buffer yields 0 without
+touching anything.
+
+### Why it matters
+This is the procfs-style task enumeration path: stubbing the count to 0 or 1
+hides live tasks from supervisors, `==` -> `!=` breaks on the very first slot
+(always reporting an empty table), and `+=` -> `-=` underflows. No existing
+test calls `views`, so every mutation survives.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| scan filter -> `false` (count 0) | PASS (survives) | FAIL (killed) |
+| `count == output.len()` -> `!=` | PASS (survives) | FAIL (killed) |
+| `count += 1` -> `-=` | PASS (survives) | FAIL (killed: underflow) |
+| capacity break removed | PASS (survives) | FAIL (killed: 2-slot buffer) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-process --lib views_fills_capacity`.
+
+Spec-Ref: task enumeration contract (views capacity, exact count, slot order)
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-process/src/lib.rs | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+
+diff --git a/crates/ginux-process/src/lib.rs b/crates/ginux-process/src/lib.rs
+index 88125542..f8c1052b 100644
+--- a/crates/ginux-process/src/lib.rs
++++ b/crates/ginux-process/src/lib.rs
+@@ -2083,6 +2083,34 @@ mod tests {
+         assert_eq!(table.view(child), Err(ProcessError::InvalidTask));
+     }
+ 
++    #[test]
++    fn views_fills_capacity_and_reports_exact_count() {
++        let mut table: ProcessTable<8> = ProcessTable::new();
++        let init = table.create_init(Credentials::root()).unwrap();
++        let a = table.fork(init).unwrap();
++        let b = table.fork(init).unwrap();
++        let filler = TaskView {
++            id: init,
++            tgid: 0,
++            parent: 0,
++            process_group: 0,
++            session: 0,
++            state: TaskState::Running,
++            credentials: Credentials::root(),
++            exec_epoch: 0,
++        };
++        let mut out = [filler; 4];
++        assert_eq!(table.views(&mut out), 3);
++        assert_eq!(out[0].id, init);
++        assert_eq!(out[1].id, a);
++        assert_eq!(out[2].id, b);
++        assert_eq!(out[3].tgid, 0); // beyond count: filler untouched
++        let mut small = [filler; 2];
++        assert_eq!(table.views(&mut small), 2);
++        let mut none: [TaskView; 0] = [];
++        assert_eq!(table.views(&mut none), 0);
++    }
++
+     #[test]
+     fn virtual_clocks_timers_and_epoll_are_deterministic() {
+         let mut clock = VirtualClock::new();
+-- 
+2.47.3
+

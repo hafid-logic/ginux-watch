@@ -1,0 +1,71 @@
+From fe7575a2162395d1e7478022deed4385d9e20472 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 19:49:16 +0000
+Subject: [PATCH] tests(process): pin futex waiter cleanup scoped to one task
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+### What
+Pins `FutexTable::remove_task`: clearing a task's futex waiters on exec/exit
+removes exactly that task's wait entries — other tasks' waiters on other
+addresses stay armed and wakeable, and after both tasks are removed nothing
+wakes.
+
+### Why it matters
+`remove_task` runs on every task teardown: a stubbed body leaks armed waiters
+(zombies wake on stale addresses), `==` -> `!=` clears every OTHER task's
+waiter (lost wakeups for the whole system), and `&&` -> `||` wipes active
+slots indiscriminately. The existing futex test never calls `remove_task`,
+so all three mutations survive.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| clear branch -> `if false` | PASS (survives) | FAIL (killed: stale waiter wakes) |
+| `waiter.task == task` -> `!=` | PASS (survives) | FAIL (killed: t1 cleared instead) |
+| `&&` -> `||` in clear guard | PASS (survives) | FAIL (killed: both waiters wiped) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-process --lib futex_remove_task_clears`.
+
+Spec-Ref: futex waiter lifetime contract (per-task cleanup on teardown)
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-process/src/lib.rs | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/crates/ginux-process/src/lib.rs b/crates/ginux-process/src/lib.rs
+index 88125542..627d1f97 100644
+--- a/crates/ginux-process/src/lib.rs
++++ b/crates/ginux-process/src/lib.rs
+@@ -2049,6 +2049,26 @@ mod tests {
+         assert_eq!(table.active(), 3);
+     }
+ 
++    #[test]
++    fn futex_remove_task_clears_only_that_tasks_waiters() {
++        let mut table: ProcessTable<4> = ProcessTable::new();
++        let init = table.create_init(Credentials::root()).unwrap();
++        let t1 = table.fork(init).unwrap();
++        let t2 = table.fork(init).unwrap();
++        let mut futex: FutexTable<4> = FutexTable::new();
++        futex.wait(t1, 0x2000, 4, 4).unwrap();
++        futex.wait(t2, 0x2004, 4, 4).unwrap();
++        // removing t2 must clear t2's waiter and nothing else
++        futex.remove_task(t2);
++        let mut woken = [init; 2];
++        assert_eq!(futex.wake(0x2004, 2, &mut woken), Ok(0));
++        assert_eq!(futex.wake(0x2000, 2, &mut woken), Ok(1));
++        assert_eq!(woken[0], t1);
++        // removing t1 clears the last waiter
++        futex.remove_task(t1);
++        assert_eq!(futex.wake(0x2000, 2, &mut woken), Ok(0));
++    }
++
+     #[test]
+     fn eventfd_and_futex_have_bounded_linux_style_results() {
+         let mut event = EventFd::new(0, false);
+-- 
+2.47.3
+

@@ -1,0 +1,68 @@
+From 266601d50117ddfe4dcd6d6897ed62bec8a01c85 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 19:49:16 +0000
+Subject: [PATCH] tests(instance): pin network source IPv4 octet parsing bounds
+
+### What
+Pins `InstanceConfig::network_source_ipv4`: unset source yields `None`, a
+dotted quad yields its exact four octets (including 255 and 0 octets), and
+malformed shapes (octet > 255, too few/many parts, non-digits) yield `None`.
+
+### Why it matters
+The parser feeds firewall/source-address decisions: constant-folding the
+result (`Some([0;4])`) fabricates a source address, `*` -> `+` corrupts every
+multi-digit octet, and relaxing `value > 255` to `>=` rejects every valid
+zero octet. No existing test calls `network_source_ipv4` directly, so all
+these mutations survive today.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| body -> `Some([0; 4])` | PASS (survives) | FAIL (killed: None expected when unset) |
+| body -> `Some([1; 4])` | PASS (survives) | FAIL (killed) |
+| `value * 10` -> `value + 10` | PASS (survives) | FAIL (killed: exact octets 10.0.0.2) |
+| `value > 255` -> `>=` | PASS (survives) | FAIL (killed: zero octet rejected) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib network_source_ipv4_parses`.
+
+Spec-Ref: network source address parsing contract (dotted-quad IPv4 bounds)
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-instance/src/lib.rs | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
+index 79280902..c213a71a 100644
+--- a/crates/ginux-instance/src/lib.rs
++++ b/crates/ginux-instance/src/lib.rs
+@@ -2809,6 +2809,26 @@ failure = "stop"
+             .any(|window| window == b"backend = \"shared\""));
+     }
+ 
++    #[test]
++    fn network_source_ipv4_parses_exact_octets_and_rejects_bad_shapes() {
++        let c0 = InstanceConfig::parse(VALID.as_bytes()).unwrap();
++        assert!(c0.network_source_ipv4().is_none());
++        let mut c = c0;
++        c.network_source = Text::from_bytes(b"10.0.0.2").unwrap();
++        assert_eq!(c.network_source_ipv4(), Some([10, 0, 0, 2]));
++        c.network_source = Text::from_bytes(b"255.0.0.1").unwrap();
++        assert_eq!(c.network_source_ipv4(), Some([255, 0, 0, 1]));
++        for bad in [
++            &b"256.0.0.1"[..],
++            &b"1.2.3"[..],
++            &b"1.2.3.4.5"[..],
++            &b"a.b.c.d"[..],
++        ] {
++            c.network_source = Text::from_bytes(bad).unwrap();
++            assert_eq!(c.network_source_ipv4(), None);
++        }
++    }
++
+     #[test]
+     fn defaults_omitted_network_to_host_shared() {
+         let without_network = VALID.replace("[network]\nbackend = \"none\"\n", "");
+-- 
+2.47.3
+

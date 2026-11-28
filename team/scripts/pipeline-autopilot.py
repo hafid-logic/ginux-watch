@@ -66,7 +66,15 @@ def push_pkg(up, fork, tok, d, branch):
         g("am","--abort"); return False
     if g("diff","--quiet","FETCH_HEAD","HEAD").returncode==0:
         return False  # empty/stale
-    subprocess.run(["git","-C",str(work),"push","-f","https://x-access-token:"+tok+"@github.com/"+fork+".git",branch],check=True)
+    fork_url = "https://x-access-token:" + tok + "@github.com/" + fork + ".git"
+    ls = subprocess.run(["git", "-C", str(work), "ls-remote", fork_url, "refs/heads/" + branch],
+                        capture_output=True, text=True)
+    expected = ls.stdout.split()[0] if ls.stdout.strip() else None
+    if expected:  # existing branch: lease against its current head (phase-12)
+        subprocess.run(["git", "-C", str(work), "push", "--force-with-lease=refs/heads/" + branch + ":" + expected,
+                        fork_url, branch], check=True)
+    else:  # brand-new branch: plain push (nothing to clobber)
+        subprocess.run(["git", "-C", str(work), "push", fork_url, branch], check=True)
     return True
 
 def plan(open_count, reserves, stock, open_cap, pushed_tgt):
@@ -102,6 +110,37 @@ def trigger_harvest(repo):
         except Exception as e: print("harvest",crate,"err",e)
     lj.write_text(json.dumps({"ts":now,"fired":fired}))
     print("harvest dispatched:",fired)
+
+
+def maybe_dispatch_prover(repo):
+    """Phase-12: when author-registry.json changed since the last autopilot run,
+    dispatch package-prover.yml so new stock gets proven without manual waits."""
+    import hashlib
+    gt = os.environ.get("GITHUB_TOKEN")
+    if not gt:
+        return
+    reg = Path("team/scripts/author-registry.json")
+    if not reg.exists():
+        return
+    h = hashlib.sha256(reg.read_bytes()).hexdigest()
+    lj = Path("state/last-registry-sha.txt")
+    old = lj.read_text().strip() if lj.exists() else ""
+    if h == old:
+        return
+    body = json.dumps({"ref": "main"}).encode()
+    req = urllib.request.Request(
+        "https://api.github.com/repos/" + repo + "/actions/workflows/package-prover.yml/dispatches",
+        data=body, method="POST",
+        headers={"Authorization": "Bearer " + gt, "Accept": "application/vnd.github+json",
+                 "User-Agent": "pipeline-autopilot", "Content-Type": "application/json"})
+    try:
+        urllib.request.urlopen(req, timeout=30)
+        lj.parent.mkdir(exist_ok=True)
+        lj.write_text(h)
+        print("package-prover dispatched (registry changed)")
+    except Exception as e:
+        print("prover dispatch err", e)
+
 def main():
     global UP
     if "--selftest" in sys.argv: return selftest()
@@ -130,6 +169,7 @@ def main():
     subprocess.run([sys.executable, str(Path(__file__).parent/"ensure-pr-text.py")], check=False)
     if len(reserves) < pushed_tgt and not stk:
         trigger_harvest("hafid-logic/ginux-watch")
+    maybe_dispatch_prover("hafid-logic/ginux-watch")
     return 0
 
 if __name__=="__main__":

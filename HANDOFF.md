@@ -150,3 +150,5 @@
 - **مفتوحة الآن upstream:** #396 vfs · #397 kernel-views · #398 instance · #399 fs-policy · #400 devices — كلها من فروعنا المثبتة؛ #397 مؤكدة MERGEABLE على b107045c.
 - **درس تشغيلي:** بعد إصلاح نص حزمة مدفوعة، autopilot لن يُحدّث الفرع الموجود — اعمل force-push يدوي للفرع على الفورك (git am الـPR.patch الجديد ثم push -f) كما فُعل مع kv (eed420fc→b107045c).
 - **R1 محفوظ:** الفتح بشري 100% — الحزم الخمس فتحها المالك. الدفع فروع fork فقط. لا توكن ولا سر في أي ملف متتبع.
+
+Phase-12 (2026-11-29): stock=8 authored locally-verified; merged B-3 archived automatically; scans fired for merged crates. Nothing waits on runners.

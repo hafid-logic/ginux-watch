@@ -1,0 +1,22 @@
+== instance-override-hooks-access-arms baseline: OK
+    del-hooks-arm -> UNKNOWN:ariable to display a backtrace |  |  | failures: |     tests::override_hooks_and_access_arms_apply_exactly |  | test result: FAILED. 41 passed
+    del-access-uid-arm -> UNKNOWN:ariable to display a backtrace |  |  | failures: |     tests::override_hooks_and_access_arms_apply_exactly |  | test result: FAILED. 41 passed
+== instance-kernel-grants-derive baseline: FAIL:ive_read_and_write_families' (815768) panicked at crates/ginux-instance/src/lib.rs:2517:58: | called `Result::unwrap()` on an `Err` value: InvalidContract 
+    delnot-proc-read -> UNKNOWN:ariable to display a backtrace |  |  | failures: |     tests::kernel_grants_derive_read_and_write_families |  | test result: FAILED. 41 passed
+    delnot-proc-write -> UNKNOWN:s::validate_enforces_vcpu_and_memory_bounds |     tests::validate_pins_identifier_and_hostname_edges |  | test result: FAILED. 7 passed; 35 fa
+    delnot-sys-read -> UNKNOWN:ariable to display a backtrace |  |  | failures: |     tests::kernel_grants_derive_read_and_write_families |  | test result: FAILED. 41 passed
+    delnot-sys-write -> UNKNOWN:s::validate_enforces_vcpu_and_memory_bounds |     tests::validate_pins_identifier_and_hostname_edges |  | test result: FAILED. 7 passed; 35 fa
+== instance-network-source-ipv4 baseline: OK
+    stub-some0 -> UNKNOWN: a backtrace |  |  | failures: |     tests::network_source_ipv4_parses_exact_octets_and_rejects_bad_shapes |  | test result: FAILED. 41 passed
+    stub-some1 -> UNKNOWN: a backtrace |  |  | failures: |     tests::network_source_ipv4_parses_exact_octets_and_rejects_bad_shapes |  | test result: FAILED. 41 passed
+    mul-add -> UNKNOWN: a backtrace |  |  | failures: |     tests::network_source_ipv4_parses_exact_octets_and_rejects_bad_shapes |  | test result: FAILED. 41 passed
+    gt-ge -> UNKNOWN: a backtrace |  |  | failures: |     tests::network_source_ipv4_parses_exact_octets_and_rejects_bad_shapes |  | test result: FAILED. 41 passed
+== instance-privilege-setid-allowlist baseline: OK
+    stub-true -> UNKNOWN: display a backtrace |  |  | failures: |     tests::privilege_setid_denial_follows_path_allowlists_exactly |  | test result: FAILED. 41 passed
+    stub-false -> UNKNOWN: display a backtrace |  |  | failures: |     tests::privilege_setid_denial_follows_path_allowlists_exactly |  | test result: FAILED. 41 passed
+    and-or-su -> UNKNOWN: display a backtrace |  |  | failures: |     tests::privilege_setid_denial_follows_path_allowlists_exactly |  | test result: FAILED. 41 passed
+    or-and-clauses -> UNKNOWN: display a backtrace |  |  | failures: |     tests::privilege_setid_denial_follows_path_allowlists_exactly |  | test result: FAILED. 41 passed
+    delnot-su -> UNKNOWN: display a backtrace |  |  | failures: |     tests::privilege_setid_denial_follows_path_allowlists_exactly |  | test result: FAILED. 41 passed
+== instance-contract-default-arms baseline: OK
+    del-network-default-arm -> UNKNOWN:o display a backtrace |  |  | failures: |     tests::override_contract_default_validation_arms_fail_closed |  | test result: FAILED. 41 passed
+    del-kernel-default-arm -> UNKNOWN:o display a backtrace |  |  | failures: |     tests::override_contract_default_validation_arms_fail_closed |  | test result: FAILED. 41 passed

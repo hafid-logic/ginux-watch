@@ -1,0 +1,18 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "override_hooks_and_access",
+ "mutants": [
+  {
+   "name": "del-hooks-arm",
+   "old": "            b\"hooks.pre_boot\" => self.pre_boot_hooks = parse_list(value)?,",
+   "new": ""
+  },
+  {
+   "name": "del-access-uid-arm",
+   "old": "            b\"access.uid\" => self.access_uid = parse_u64(value)?,",
+   "new": ""
+  }
+ ],
+ "insert_line": 2785
+}

@@ -1,0 +1,69 @@
+From ffc71471fec43bd11c32ec0a0772c40c8359b484 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 19:49:16 +0000
+Subject: [PATCH] tests(process): pin has_waitable_child child detection and
+ parent liveness
+
+### What
+Pins `ProcessTable::has_waitable_child`: a live parent reports `true` only
+when a direct leader child matching the target exists, `false` for a target
+naming no child, and `Err(InvalidState)` once the parent itself is no longer
+running.
+
+### Why it matters
+The supervision loop maps `false` to `ECHILD`; constant `true` makes every
+non-blocking wait spin on phantom children and constant `false` hides real
+ones, while losing the parent-liveness guard lets a reaped parent keep
+"waiting". No existing test calls this API (wait-by-group exercises `wait`
+only), so stubbing and the liveness-guard mutation all survive.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| body -> `Ok(true)` | PASS (survives) | FAIL (killed: missing child reported) |
+| body -> `Ok(false)` | PASS (survives) | FAIL (killed: real child hidden) |
+| parent guard `!=` -> `==` | PASS (survives) | FAIL (killed: dead parent accepted) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-process --lib has_waitable_child_reports`.
+
+Spec-Ref: wait supervision contract (has_waitable_child ECHILD mapping, parent liveness)
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-process/src/lib.rs | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/crates/ginux-process/src/lib.rs b/crates/ginux-process/src/lib.rs
+index 88125542..53b4cbe0 100644
+--- a/crates/ginux-process/src/lib.rs
++++ b/crates/ginux-process/src/lib.rs
+@@ -1672,6 +1672,26 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn has_waitable_child_reports_children_and_rejects_dead_parent() {
++        let mut table: ProcessTable<4> = ProcessTable::new();
++        let init = table.create_init(Credentials::root()).unwrap();
++        let child = table.fork(init).unwrap();
++        assert_eq!(
++            table.has_waitable_child(init, WaitTarget::Specific(child.pid)),
++            Ok(true)
++        );
++        assert_eq!(
++            table.has_waitable_child(init, WaitTarget::Specific(999)),
++            Ok(false)
++        );
++        table.exit(init, 0).unwrap();
++        assert_eq!(
++            table.has_waitable_child(init, WaitTarget::Specific(child.pid)),
++            Err(ProcessError::InvalidState)
++        );
++    }
++
+     #[test]
+     fn a_zombie_keeps_its_reported_outcome_against_late_signals() {
+         let mut table: ProcessTable<4> = ProcessTable::new();
+-- 
+2.47.3
+

@@ -1,0 +1,18 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "override_contract_default",
+ "mutants": [
+  {
+   "name": "del-network-default-arm",
+   "old": "            b\"contract.network.default\" => {\n                parse_contract_default(value)?;\n            }",
+   "new": ""
+  },
+  {
+   "name": "del-kernel-default-arm",
+   "old": "            b\"contract.kernel.default\" => {\n                parse_contract_default(value)?;\n            }",
+   "new": ""
+  }
+ ],
+ "insert_line": 2905
+}

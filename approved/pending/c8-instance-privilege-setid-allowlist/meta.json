@@ -1,0 +1,33 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "privilege_setid_denial",
+ "mutants": [
+  {
+   "name": "stub-true",
+   "old": "    pub fn privilege_setid_denied(&self, path: &[u8], setuid: bool, setgid: bool) -> bool {\n        (setuid && !policy_path_matches(&self.privilege_setuid, path))\n            || (setgid && !policy_path_matches(&self.privilege_setgid, path))\n    }",
+   "new": "    pub fn privilege_setid_denied(&self, path: &[u8], setuid: bool, setgid: bool) -> bool {\n        let _ = (path, setuid, setgid);\n        true\n    }"
+  },
+  {
+   "name": "stub-false",
+   "old": "    pub fn privilege_setid_denied(&self, path: &[u8], setuid: bool, setgid: bool) -> bool {\n        (setuid && !policy_path_matches(&self.privilege_setuid, path))\n            || (setgid && !policy_path_matches(&self.privilege_setgid, path))\n    }",
+   "new": "    pub fn privilege_setid_denied(&self, path: &[u8], setuid: bool, setgid: bool) -> bool {\n        let _ = (path, setuid, setgid);\n        false\n    }"
+  },
+  {
+   "name": "and-or-su",
+   "old": "        (setuid && !policy_path_matches(&self.privilege_setuid, path))",
+   "new": "        (setuid || !policy_path_matches(&self.privilege_setuid, path))"
+  },
+  {
+   "name": "or-and-clauses",
+   "old": "            || (setgid && !policy_path_matches(&self.privilege_setgid, path))",
+   "new": "            && (setgid && !policy_path_matches(&self.privilege_setgid, path))"
+  },
+  {
+   "name": "delnot-su",
+   "old": "        (setuid && !policy_path_matches(&self.privilege_setuid, path))",
+   "new": "        (setuid && policy_path_matches(&self.privilege_setuid, path))"
+  }
+ ],
+ "insert_line": 3017
+}

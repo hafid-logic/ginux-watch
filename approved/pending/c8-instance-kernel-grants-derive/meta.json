@@ -1,0 +1,18 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "kernel_grants_derive",
+ "mutants": [
+  {
+   "name": "delnot-proc-read",
+   "old": "        if !self.kernel_proc_read.as_slice().is_empty() {",
+   "new": "        if self.kernel_proc_read.as_slice().is_empty() {"
+  },
+  {
+   "name": "delnot-sys-read",
+   "old": "        if !self.kernel_sys_read.as_slice().is_empty() {",
+   "new": "        if self.kernel_sys_read.as_slice().is_empty() {"
+  }
+ ],
+ "insert_line": 2509
+}

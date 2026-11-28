@@ -1,0 +1,13 @@
+== process-views-capacity-count baseline: OK
+    filter-false -> UNKNOWN:ariable to display a backtrace |  |  | failures: |     tests::views_fills_capacity_and_reports_exact_count |  | test result: FAILED. 33 passed
+    eq-ne -> UNKNOWN:ariable to display a backtrace |  |  | failures: |     tests::views_fills_capacity_and_reports_exact_count |  | test result: FAILED. 33 passed
+    add-sub -> UNKNOWN:ariable to display a backtrace |  |  | failures: |     tests::views_fills_capacity_and_reports_exact_count |  | test result: FAILED. 33 passed
+    break-off -> UNKNOWN:ariable to display a backtrace |  |  | failures: |     tests::views_fills_capacity_and_reports_exact_count |  | test result: FAILED. 33 passed
+== process-futex-remove-task baseline: OK
+    clear-off -> UNKNOWN:ble to display a backtrace |  |  | failures: |     tests::futex_remove_task_clears_only_that_tasks_waiters |  | test result: FAILED. 33 passed
+    eq-ne -> UNKNOWN:ble to display a backtrace |  |  | failures: |     tests::futex_remove_task_clears_only_that_tasks_waiters |  | test result: FAILED. 33 passed
+    and-or -> UNKNOWN:ble to display a backtrace |  |  | failures: |     tests::futex_remove_task_clears_only_that_tasks_waiters |  | test result: FAILED. 33 passed
+== process-has-waitable-child baseline: OK
+    stub-true -> UNKNOWN:lay a backtrace |  |  | failures: |     tests::has_waitable_child_reports_children_and_rejects_dead_parent |  | test result: FAILED. 33 passed
+    stub-false -> UNKNOWN:lay a backtrace |  |  | failures: |     tests::has_waitable_child_reports_children_and_rejects_dead_parent |  | test result: FAILED. 33 passed
+    guard-eq -> UNKNOWN:lay a backtrace |  |  | failures: |     tests::has_waitable_child_reports_children_and_rejects_dead_parent |  | test result: FAILED. 33 passed

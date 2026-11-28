@@ -1,129 +1,240 @@
 [
  {
-  "name": "vfs-find-base-record-binary-search",
-  "crate": "ginux-vfs",
-  "file": "crates/ginux-vfs/src/lib.rs",
-  "fn": "base_lookup_serves_content_and_encode_bounds_hold",
-  "filter": "base_lookup_serves_content",
-  "title": "tests(vfs): pin base lookup served bytes and encode_record max bounds",
-  "test": "\n    #[test]\n    fn base_lookup_serves_content_and_encode_bounds_hold() {\n        let bytes = index_bytes();\n        // read-only open is the only public path into find_base_record:\n        // every base file serves its own bytes from the found slot\n        for (path, body) in [\n            (&b\"/base\"[..], &b\"BASE\"[..]),\n            (&b\"/usr/bin/tool\"[..], &b\"TOOL\"[..]),\n        ] {\n            let mut vfs: VirtualFs<'_, Reader, 4, 32, 4> =\n                VirtualFs::new(Index::new(&bytes).unwrap(), Reader(*b\"BASETOOL\"));\n            let fd = vfs.open(path, O_READ).unwrap();\n            let mut out = [0u8; 4];\n            assert_eq!(vfs.read(fd, &mut out), Ok(4));\n            assert_eq!(&out, body);\n        }\n        // encode_record accepts path/link at their exact MAX limits and\n        // round-trips them; one byte beyond the path limit is rejected\n        let mut path = [0u8; MAX_PATH];\n        path[0] = b'/';\n        path[1..].fill(b'p');\n        let mut link = [0u8; MAX_LINK];\n        link.fill(b't');\n        let mut record = [0u8; RECORD_SIZE];\n        encode_record(\n            Entry {\n                path: &path,\n                kind: NodeKind::Symlink,\n                mode: 0o777,\n                uid: 1,\n                gid: 2,\n                size: 3,\n                data_offset: 4,\n                link: &link,\n            },\n            &mut record,\n        )\n        .unwrap();\n        let back = decode_record(&record).unwrap();\n        assert_eq!(back.path, &path[..]);\n        assert_eq!(back.link, &link[..]);\n        let mut over = [0u8; MAX_PATH + 1];\n        over[0] = b'/';\n        assert!(matches!(\n            encode_record(\n                Entry {\n                    path: &over,\n                    kind: NodeKind::Symlink,\n                    mode: 0o777,\n                    uid: 1,\n                    gid: 2,\n                    size: 3,\n                    data_offset: 4,\n                    link: &link[..0],\n                },\n                &mut record,\n            ),\n            Err(VfsError::InvalidPath)\n        ));\n    }\n",
-  "body": "### What\nPins two genuine coverage gaps surfaced by mutation scanning on main:\n(1) a read-only `VirtualFs::open` (the only public path into\n`find_base_record`) must serve each base file's own bytes from the found\nslot (`/base` -> `BASE`, `/usr/bin/tool` -> `TOOL`); (2) `encode_record`\naccepts paths and links at their exact `MAX_PATH`/`MAX_LINK` limits and\nround-trips them through `decode_record`, while one byte beyond the path\nlimit is rejected.\n\n### Why it matters\nFolding `find_base_record` to a constant record still opens every file but\nsilently serves the wrong bytes; existing tests only assert `is_ok()` on\nopens, never the served content. Relaxing either `encode_record` length\nguard from `>` to `>=` makes exactly-maximal records (a 256-byte path or a\n128-byte link target) fail to encode, breaking long-path images. Existing\ntests never exercise the exact-max boundary.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `find_base_record` body -> `Some(1)` | PASS (survives) | FAIL (killed: `/usr/bin/tool` serves `BASE`) |\n| `entry.path.len() > MAX_PATH` -> `>=` | PASS (survives) | FAIL (killed: exact-256-byte path rejected) |\n| `entry.link.len() > MAX_LINK` -> `>=` | PASS (survives) | FAIL (killed: exact-128-byte link rejected) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-vfs --lib base_lookup_serves_content`.\n\nPrepared with AI assistance; reviewed by me.",
-  "mutants": [
-   {
-    "name": "stub-some1",
-    "old": "    fn find_base_record(&self, path: &[u8]) -> Option<usize> {\n        let mut low = 0usize;\n        let mut high = self.index.count;\n        while low < high {\n            let middle = low + (high - low) / 2;\n            let entry = self.index.entry(middle).ok()?;\n            match entry.path.cmp(path) {\n                core::cmp::Ordering::Less => low = middle + 1,\n                core::cmp::Ordering::Greater => high = middle,\n                core::cmp::Ordering::Equal => return Some(middle),\n            }\n        }\n        None\n    }",
-    "new": "    fn find_base_record(&self, path: &[u8]) -> Option<usize> {\n        Some(1)\n    }"
-   },
-   {
-    "name": "path-len-ge",
-    "old": "        || entry.path.len() > MAX_PATH",
-    "new": "        || entry.path.len() >= MAX_PATH"
-   },
-   {
-    "name": "link-len-ge",
-    "old": "        || entry.link.len() > MAX_LINK",
-    "new": "        || entry.link.len() >= MAX_LINK"
-   }
-  ],
-  "spec_ref": "VFS index encode limits (MAX_PATH/MAX_LINK) and base-image record lookup contract"
- },
- {
-  "name": "fs-policy-descriptor-mmap-wx-rights",
-  "crate": "ginux-fs-policy",
-  "file": "crates/ginux-fs-policy/src/lib.rs",
-  "fn": "descriptor_rights_pin_mmap_prot_flags_guard",
-  "filter": "descriptor_rights_pin_mmap",
-  "title": "tests(fs-policy): pin descriptor_required_rights mmap PROT_WRITE|PROT_PRIVATE guard",
-  "test": "\n    #[test]\n    fn descriptor_rights_pin_mmap_prot_flags_guard() {\n        let mk = |args: [u64; 6]| {\n            let cap = Capability::new(\n                CapabilityKind::Root,\n                7,\n                11,\n                13,\n                ObjectId {\n                    device: 17,\n                    inode: 19,\n                },\n                Rights::LOOKUP.union(Rights::READ),\n            );\n            let typed = |kind| Capability { kind, ..cap };\n            CallContext::x86_64(\n                9,\n                args,\n                TaskContext {\n                    host: 23,\n                    virtual_id: 29,\n                    generation: 31,\n                },\n                InstanceContext {\n                    identity: 7,\n                    lifetime: 11,\n                    root_generation: 13,\n                },\n                AuthorityContext {\n                    root: cap,\n                    cwd: typed(CapabilityKind::WorkingDirectory),\n                    descriptor_table: typed(CapabilityKind::DescriptorTable),\n                    cwd_generation: 5,\n                    descriptor_generation: 5,\n                },\n                ContractAuthorization::Mediate,\n            )\n        };\n        // PROT_WRITE(2) with MAP_PRIVATE(1) needs READ|WRITE\n        assert!(descriptor_required_rights(&mk([0, 0, 2, 1, 0, 0])).contains(Rights::WRITE));\n        // write-only prot without MAP_PRIVATE falls back to READ\n        assert!(!descriptor_required_rights(&mk([0, 0, 2, 0, 0, 0])).contains(Rights::WRITE));\n        // MAP_PRIVATE without PROT_WRITE also falls back to READ\n        assert!(!descriptor_required_rights(&mk([0, 0, 0, 1, 0, 0])).contains(Rights::WRITE));\n    }\n",
-  "body": "### What\nPins the guarded `mmap` arm of `descriptor_required_rights`: READ|WRITE is required only when `prot & PROT_WRITE != 0` **and** `flags & MAP_PRIVATE != 0`; either condition alone falls back to the default READ right.\n\n### Why it matters\nThis guard decides whether a private writable mapping needs write authority on the descriptor. Replacing the guard with `true`, or `&` with `|`, grants write rights for read-only private mappings \u2014 a privilege escalation in the policy layer. The existing test pins one positive case only, so the guard mutations survive.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| match guard -> `true` | PASS (survives) | FAIL (killed) |\n| guard `&` -> `\\|` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-fs-policy --lib descriptor_rights_pin_mmap`.\n\nPrepared with AI assistance; reviewed by me.",
-  "mutants": [
-   {
-    "name": "guard-true",
-    "old": "        9 if context.arguments[2] & 2 != 0 && context.arguments[3] & 1 != 0 => {",
-    "new": "        9 if true => {"
-   },
-   {
-    "name": "guard-and-or",
-    "old": "        9 if context.arguments[2] & 2 != 0 && context.arguments[3] & 1 != 0 => {",
-    "new": "        9 if context.arguments[2] & 2 != 0 || context.arguments[3] & 1 != 0 => {"
-   }
-  ],
-  "spec_ref": "mmap(2) PROT_WRITE / MAP_PRIVATE semantics in descriptor authority policy"
- },
- {
-  "name": "devices-partition-size-and-flush-propagation",
-  "crate": "ginux-devices",
-  "file": "crates/ginux-devices/src/lib.rs",
-  "fn": "partition_size_reports_len_and_flush_reaches_backend",
-  "filter": "partition_size_reports_len",
-  "title": "tests(devices): pin Partition::size and flush propagation to the backend",
-  "test": "\n    #[test]\n    fn partition_size_reports_len_and_flush_reaches_backend() {\n        // size is the partition length, not the backend length nor a constant\n        let p = Partition::new(block(), 16, 16, false).unwrap();\n        assert_eq!(p.size(), 16);\n        let q = Partition::new(block(), 0, 32, true).unwrap();\n        assert_eq!(q.size(), 32);\n        // an empty partition is rejected outright\n        assert!(matches!(\n            Partition::new(block(), 0, 0, false),\n            Err(DeviceError::OutOfRange)\n        ));\n        // flush propagates to the backend and fails once closed\n        let mut w = Partition::new(block(), 0, 32, false).unwrap();\n        w.write_at(0, b\"data\").unwrap();\n        w.flush().unwrap();\n        w.close().unwrap();\n        assert!(matches!(w.flush(), Err(DeviceError::Closed)));\n    }\n",
-  "body": "### What\nPins two partition behaviors: `size()` returns the configured partition\nlength (never the backend length nor a constant), and `flush()` reaches the\nbackend while open but returns `Closed` afterwards. An empty partition is\nrejected outright with `OutOfRange`.\n\n### Why it matters\nCallers size I/O against `size()`; constant-folding it to 0 or 1 silently\ntruncates or misreports capacity. A `flush()` that always returns `Ok`\nwould hide backend errors and skip the closed-state guard. Existing tests\nexercise confinement and read-only policy but never assert `size()`, the\nempty-partition rejection, nor a post-close flush.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `size -> 0` | PASS (survives) | FAIL (killed) |\n| `size -> 1` | PASS (survives) | FAIL (killed) |\n| `flush -> Ok(())` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-devices --lib partition_size_reports_len`.\n\nPrepared with AI assistance; reviewed by me.",
-  "mutants": [
-   {
-    "name": "size-0",
-    "old": "    pub fn size(&self) -> u64 {\n        self.len\n    }",
-    "new": "    pub fn size(&self) -> u64 {\n        0\n    }"
-   },
-   {
-    "name": "size-1",
-    "old": "    pub fn size(&self) -> u64 {\n        self.len\n    }",
-    "new": "    pub fn size(&self) -> u64 {\n        1\n    }"
-   },
-   {
-    "name": "flush-ok",
-    "old": "    pub fn flush(&mut self) -> Result<(), DeviceError> {\n        if self.closed {\n            return Err(DeviceError::Closed);\n        }\n        self.backend.flush()",
-    "new": "    pub fn flush(&mut self) -> Result<(), DeviceError> {\n        Ok(())"
-   }
-  ],
-  "spec_ref": "block partition contract (capacity reporting, flush durability semantics)"
- },
- {
-  "name": "kv-cgroup-attach-compaction-shift",
-  "crate": "ginux-kernel-views",
-  "file": "crates/ginux-kernel-views/src/cgroup.rs",
-  "fn": "cgroup_attach_compacts_source_membership_without_holes",
-  "filter": "cgroup_attach_compacts_source",
-  "title": "tests(kernel-views): pin cgroup attach source-membership compaction",
-  "insert_before_test": "remove_busy_only_for_active_children_not_inactive_slots",
-  "test": "\n    #[test]\n    fn cgroup_attach_compacts_source_membership_without_holes() {\n        let mut cg: CgroupFs<4> = CgroupFs::new();\n        cg.create(b\"/src\", 0).unwrap();\n        cg.create(b\"/dst\", 0).unwrap();\n        // three members in /src\n        for pid in [7u32, 8, 9] {\n            cg.attach(b\"/src\", pid, 0).unwrap();\n        }\n        // move the MIDDLE member: compaction must shift the tail down, no holes\n        cg.attach(b\"/dst\", 8, 0).unwrap();\n        let mut out = [0u8; 64];\n        let len = cg.read(b\"/src/cgroup.procs\", &mut out).unwrap();\n        assert_eq!(&out[..len], b\"7\\n9\\n\");\n        let len = cg.read(b\"/dst/cgroup.procs\", &mut out).unwrap();\n        assert_eq!(&out[..len], b\"8\\n\");\n        // moving the last remaining tail member keeps ordering intact\n        cg.attach(b\"/dst\", 9, 0).unwrap();\n        let len = cg.read(b\"/src/cgroup.procs\", &mut out).unwrap();\n        assert_eq!(&out[..len], b\"7\\n\");\n        let len = cg.read(b\"/dst/cgroup.procs\", &mut out).unwrap();\n        assert_eq!(&out[..len], b\"8\\n9\\n\");\n    }\n",
-  "body": "### What\nPins the membership compaction loop in `CgroupFs::attach`: moving a middle\nmember out of a group shifts the tail down without leaving holes or\nduplicating entries, and repeated moves preserve order.\n\n### Why it matters\ncgroup.procs is read by userspace to enumerate members. A broken shift\n(`members[index + 1]` -> `members[index * 1]` self-copies the stale slot)\nor a broken loop bound (`<` -> `==` skips the shift entirely) leaves stale\npids in the source group. The existing attach test moves a single-member\ngroup only, so the compaction arithmetic with a tail is never exercised.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| shift `index + 1` -> `index * 1` | PASS (survives) | FAIL (killed) |\n| loop `<` -> `==` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-kernel-views --lib cgroup_attach_compacts_source`.\n\nPrepared with AI assistance; reviewed by me.",
-  "mutants": [
-   {
-    "name": "shift-mul",
-    "old": "                    group.members[index] = group.members[index + 1];",
-    "new": "                    group.members[index] = group.members[index * 1];"
-   },
-   {
-    "name": "loop-eq",
-    "old": "                while index + 1 < count {",
-    "new": "                while index + 1 == count {"
-   }
-  ],
-  "spec_ref": "cgroup v2 single-membership semantics (cgroup.procs compaction)"
- },
- {
-  "name": "instance-override-init-and-args-batch4",
+  "name": "instance-override-hooks-access-arms",
   "crate": "ginux-instance",
   "file": "crates/ginux-instance/src/lib.rs",
-  "fn": "apply_override_sets_init_and_args_typed_list",
-  "filter": "apply_override_sets_init_and_args",
-  "insert_before_test": "command_line_overrides_use_typed_validation",
-  "title": "tests(instance): pin instance.init string and instance.args list override arms",
-  "test": "\n    #[test]\n    fn apply_override_sets_init_and_args_typed_list() {\n        let mut config = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        config\n            .apply_override(b\"instance.init\", b\"\\\"/sbin/runit\\\"\")\n            .unwrap();\n        assert_eq!(config.init.as_bytes(), b\"/sbin/runit\");\n        config\n            .apply_override(b\"instance.args\", b\"[\\\"-v\\\", \\\"--net\\\"]\")\n            .unwrap();\n        assert_eq!(config.args.as_slice().len(), 2);\n        assert_eq!(config.args.as_slice()[0].as_bytes(), b\"-v\");\n        assert_eq!(config.args.as_slice()[1].as_bytes(), b\"--net\");\n        // re-pinning one key leaves the other untouched (no cross-talk)\n        config.apply_override(b\"instance.args\", b\"[\\\"-q\\\"]\").unwrap();\n        assert_eq!(config.args.as_slice().len(), 1);\n        assert_eq!(config.init.as_bytes(), b\"/sbin/runit\");\n    }\n",
-  "body": "### What\nPins the `instance.init` (typed string) and `instance.args` (typed list)\noverride arms of `InstanceConfig::apply_override_inner`: each key routes to\nits own typed parser and lands in the config, a re-pin of one key replaces\nexactly that key's value without touching the other, and an unknown key\nstill fails closed with `UnknownField`.\n\n### Why it matters\nThese arms are the command-line override intake for the container init and\nargv. Deleting either arm silently drops the operator's override (or, after\nthe fallthrough, fails the whole override with UnknownField), so an init\npath or argv from the command line would never reach the instance. Existing\ntests pin vcpus/hostname/network overrides but never these two arms.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete arm `b\"instance.init\"` | PASS (survives) | FAIL (killed: override rejected) |\n| delete arm `b\"instance.args\"` | PASS (survives) | FAIL (killed: override rejected) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib apply_override_sets_init_and_args`.\n\nPrepared with AI assistance; reviewed by me.",
+  "fn": "override_hooks_and_access_arms_apply_exactly",
+  "filter": "override_hooks_and_access",
+  "insert_before_test": "accepts_mediated_network_without_host_authority",
+  "title": "tests(instance): pin hooks and access command-line override arms",
+  "test": "\n    #[test]\n    fn override_hooks_and_access_arms_apply_exactly() {\n        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        c.apply_override(b\"hooks.pre_boot\", b\"[\\\"/usr/bin/true\\\"]\").unwrap();\n        assert_eq!(c.pre_boot_hooks.as_slice().len(), 1);\n        assert_eq!(c.pre_boot_hooks.as_slice()[0].as_bytes(), b\"/usr/bin/true\");\n        c.apply_override(b\"access.uid\", b\"1000\").unwrap();\n        assert_eq!(c.access_uid, 1000);\n        // re-pinning hooks must not touch the pinned access uid\n        c.apply_override(b\"hooks.pre_boot\", b\"[\\\"/usr/bin/false\\\"]\").unwrap();\n        assert_eq!(c.pre_boot_hooks.as_slice()[0].as_bytes(), b\"/usr/bin/false\");\n        assert_eq!(c.access_uid, 1000);\n    }\n",
+  "body": "### What\nPins the `hooks.pre_boot` (list) and `access.uid` (u64) arms of\n`InstanceConfig::apply_override_inner`: each routes to its own typed parser,\nlands exactly, and re-pinning one leaves the other untouched.\n\n### Why it matters\nDeleting either arm drops the operator's override into the `_ =>` fallthrough\nand fails closed with `UnknownField`, so pre-boot hooks or a run-as uid from\nthe command line would silently never apply. Existing override tests pin\nid/workdir/environment/backend/interface/port_forwards but never these arms.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete arm `hooks.pre_boot` | PASS (survives) | FAIL (killed: override rejected) |\n| delete arm `access.uid` | PASS (survives) | FAIL (killed: override rejected) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib override_hooks_and_access`.\n\nPrepared with AI assistance; reviewed by me.",
   "mutants": [
    {
-    "name": "del-init-arm",
-    "old": "            b\"instance.init\" => self.init = parse_string(value)?,",
+    "name": "del-hooks-arm",
+    "old": "            b\"hooks.pre_boot\" => self.pre_boot_hooks = parse_list(value)?,",
     "new": ""
    },
    {
-    "name": "del-args-arm",
-    "old": "            b\"instance.args\" => self.args = parse_list(value)?,",
+    "name": "del-access-uid-arm",
+    "old": "            b\"access.uid\" => self.access_uid = parse_u64(value)?,",
     "new": ""
    }
   ],
-  "spec_ref": "InstanceConfig command-line override contract (typed init path / argv list intake)"
+  "spec_ref": "InstanceConfig command-line override contract (pre-boot hook list / access uid intake)"
+ },
+ {
+  "name": "instance-kernel-grants-derive",
+  "crate": "ginux-instance",
+  "file": "crates/ginux-instance/src/lib.rs",
+  "fn": "kernel_grants_derive_read_and_write_families",
+  "filter": "kernel_grants_derive",
+  "insert_before_test": "dispatch_mode_is_strict_and_defaults_to_selective",
+  "title": "tests(instance): pin kernel view contract grant derivation families",
+  "test": "\n    #[test]\n    fn kernel_grants_derive_read_and_write_families() {\n        let recipe = VALID.replace(\n            \"[storage]\",\n            \"[contract.kernel]\\ndefault = \\\"deny\\\"\\nproc_read = [\\\"/\\\"]\\nproc_write = []\\nsys_read = [\\\"/\\\"]\\nsys_write = []\\n[storage]\",\n        );\n        let c = InstanceConfig::parse(recipe.as_bytes()).unwrap();\n        let read_has = |t: &[u8]| {\n            c.contract_read.as_slice().iter().any(|x| x.as_bytes() == t)\n        };\n        let write_has = |t: &[u8]| {\n            c.contract_write.as_slice().iter().any(|x| x.as_bytes() == t)\n        };\n        assert!(read_has(b\"proc.**\"));\n        assert!(read_has(b\"sys.**\"));\n        assert!(!write_has(b\"proc.**\"));\n        assert!(!write_has(b\"sys.**\"));\n    }\n",
+  "body": "### What\nPins the four kernel-view arms of `InstanceConfig::derive_contract_grants`:\nnon-empty `kernel.proc_read` derives the `proc.**` read grant and non-empty\n`kernel.sys_read` derives the `sys.**` read grant, while empty kernel write\nlists derive no kernel write grants.\n\n### Why it matters\nInverting or dropping any of these guards silently widens or narrows the\nkernel-view contract. The existing self-contained recipe test only asserts\n`contract_read[0] == \"filesystem.**\"`, so the proc/sys grant families and the\nempty-list negative case are unpinned and the guard mutations survive.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `!kernel_proc_read...is_empty()` -> `is_empty()` | PASS (survives) | FAIL (killed: proc.** read grant missing) |\n| `!kernel_sys_read...is_empty()` -> `is_empty()` | PASS (survives) | FAIL (killed: sys.** read grant missing) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib kernel_grants_derive`.\n\nPrepared with AI assistance; reviewed by me.",
+  "mutants": [
+   {
+    "name": "delnot-proc-read",
+    "old": "        if !self.kernel_proc_read.as_slice().is_empty() {",
+    "new": "        if self.kernel_proc_read.as_slice().is_empty() {"
+   },
+   {
+    "name": "delnot-sys-read",
+    "old": "        if !self.kernel_sys_read.as_slice().is_empty() {",
+    "new": "        if self.kernel_sys_read.as_slice().is_empty() {"
+   }
+  ],
+  "spec_ref": "contract grant derivation from kernel view policies (proc/sys read-write families)"
+ },
+ {
+  "name": "instance-network-source-ipv4",
+  "crate": "ginux-instance",
+  "file": "crates/ginux-instance/src/lib.rs",
+  "fn": "network_source_ipv4_parses_exact_octets_and_rejects_bad_shapes",
+  "filter": "network_source_ipv4_parses",
+  "insert_before_test": "defaults_omitted_network_to_host_shared",
+  "title": "tests(instance): pin network source IPv4 octet parsing bounds",
+  "test": "\n    #[test]\n    fn network_source_ipv4_parses_exact_octets_and_rejects_bad_shapes() {\n        let c0 = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        assert!(c0.network_source_ipv4().is_none());\n        let mut c = c0;\n        c.network_source = Text::from_bytes(b\"10.0.0.2\").unwrap();\n        assert_eq!(c.network_source_ipv4(), Some([10, 0, 0, 2]));\n        c.network_source = Text::from_bytes(b\"255.0.0.1\").unwrap();\n        assert_eq!(c.network_source_ipv4(), Some([255, 0, 0, 1]));\n        for bad in [\n            &b\"256.0.0.1\"[..],\n            &b\"1.2.3\"[..],\n            &b\"1.2.3.4.5\"[..],\n            &b\"a.b.c.d\"[..],\n        ] {\n            c.network_source = Text::from_bytes(bad).unwrap();\n            assert_eq!(c.network_source_ipv4(), None);\n        }\n    }\n",
+  "body": "### What\nPins `InstanceConfig::network_source_ipv4`: unset source yields `None`, a\ndotted quad yields its exact four octets (including 255 and 0 octets), and\nmalformed shapes (octet > 255, too few/many parts, non-digits) yield `None`.\n\n### Why it matters\nThe parser feeds firewall/source-address decisions: constant-folding the\nresult (`Some([0;4])`) fabricates a source address, `*` -> `+` corrupts every\nmulti-digit octet, and relaxing `value > 255` to `>=` rejects every valid\nzero octet. No existing test calls `network_source_ipv4` directly, so all\nthese mutations survive today.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| body -> `Some([0; 4])` | PASS (survives) | FAIL (killed: None expected when unset) |\n| body -> `Some([1; 4])` | PASS (survives) | FAIL (killed) |\n| `value * 10` -> `value + 10` | PASS (survives) | FAIL (killed: exact octets 10.0.0.2) |\n| `value > 255` -> `>=` | PASS (survives) | FAIL (killed: zero octet rejected) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib network_source_ipv4_parses`.\n\nPrepared with AI assistance; reviewed by me.",
+  "mutants": [
+   {
+    "name": "stub-some0",
+    "old": "    pub fn network_source_ipv4(&self) -> Option<[u8; 4]> {\n        let bytes = self.network_source.as_bytes();\n        if bytes.is_empty() {\n            return None;\n        }\n        let mut output = [0u8; 4];\n        let mut parts = bytes.split(|byte| *byte == b'.');\n        for octet in &mut output {\n            let part = parts.next()?;\n            if part.is_empty() || part.len() > 3 || !part.iter().all(u8::is_ascii_digit) {\n                return None;\n            }\n            let mut value = 0u16;\n            for byte in part {\n                value = value * 10 + u16::from(*byte - b'0');\n            }\n            if value > 255 {\n                return None;\n            }\n            *octet = value as u8;\n        }\n        if parts.next().is_some() {\n            return None;\n        }\n        Some(output)\n    }",
+    "new": "    pub fn network_source_ipv4(&self) -> Option<[u8; 4]> {\n        Some([0; 4])\n    }"
+   },
+   {
+    "name": "stub-some1",
+    "old": "    pub fn network_source_ipv4(&self) -> Option<[u8; 4]> {\n        let bytes = self.network_source.as_bytes();\n        if bytes.is_empty() {\n            return None;\n        }\n        let mut output = [0u8; 4];\n        let mut parts = bytes.split(|byte| *byte == b'.');\n        for octet in &mut output {\n            let part = parts.next()?;\n            if part.is_empty() || part.len() > 3 || !part.iter().all(u8::is_ascii_digit) {\n                return None;\n            }\n            let mut value = 0u16;\n            for byte in part {\n                value = value * 10 + u16::from(*byte - b'0');\n            }\n            if value > 255 {\n                return None;\n            }\n            *octet = value as u8;\n        }\n        if parts.next().is_some() {\n            return None;\n        }\n        Some(output)\n    }",
+    "new": "    pub fn network_source_ipv4(&self) -> Option<[u8; 4]> {\n        Some([1; 4])\n    }"
+   },
+   {
+    "name": "mul-add",
+    "old": "                value = value * 10 + u16::from(*byte - b'0');",
+    "new": "                value = value + 10 + u16::from(*byte - b'0');"
+   },
+   {
+    "name": "gt-ge",
+    "old": "            if value > 255 {",
+    "new": "            if value >= 255 {"
+   }
+  ],
+  "spec_ref": "network source address parsing contract (dotted-quad IPv4 bounds)"
+ },
+ {
+  "name": "instance-privilege-setid-allowlist",
+  "crate": "ginux-instance",
+  "file": "crates/ginux-instance/src/lib.rs",
+  "fn": "privilege_setid_denial_follows_path_allowlists_exactly",
+  "filter": "privilege_setid_denial",
+  "insert_before_test": "filesystem_policy_is_recursive_and_boundary_aware",
+  "title": "tests(instance): pin privilege setid denial path allowlist semantics",
+  "test": "\n    #[test]\n    fn privilege_setid_denial_follows_path_allowlists_exactly() {\n        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        c.apply_override(b\"contract.privileges.setuid\", b\"[\\\"/bin/su\\\"]\")\n            .unwrap();\n        c.apply_override(b\"contract.privileges.setgid\", b\"[\\\"/usr/bin/chsh\\\"]\")\n            .unwrap();\n        // allowed paths pass; boundary siblings and everything else denied\n        assert!(!c.privilege_setid_denied(b\"/bin/su\", true, false));\n        assert!(c.privilege_setid_denied(b\"/bin/su-x\", true, false));\n        assert!(c.privilege_setid_denied(b\"/bin/other\", true, false));\n        assert!(!c.privilege_setid_denied(b\"/usr/bin/chsh\", false, true));\n        assert!(c.privilege_setid_denied(b\"/usr/bin/chsh-x\", false, true));\n        // setuid checks consult the setuid list, never the setgid list\n        assert!(c.privilege_setid_denied(b\"/usr/bin/chsh\", true, true));\n        // nothing requested is never denied\n        assert!(!c.privilege_setid_denied(b\"/bin/other\", false, false));\n    }\n",
+  "body": "### What\nPins `InstanceConfig::privilege_setid_denied` as a path allowlist: setuid is\ndenied unless the path is on `privileges.setuid`, setgid unless on\n`privileges.setgid`, boundaries are component-aware (`/bin/su-x` != `/bin/su`),\nand denying requires that the operation was actually requested.\n\n### Why it matters\nThis predicate gates every setuid/setgid syscall: constant `true` locks down\nall setid, constant `false` opens every path, `&&` -> `||` inside a clause\ndenies unset operations, and `||` -> `&&` between clauses lets a setgid\nallowed-path bypass a setuid denial. Existing tests only round-trip empty\nprivilege lists, so every mutation in this predicate survives.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| body -> `true` | PASS (survives) | FAIL (killed: allowed path denied) |\n| body -> `false` | PASS (survives) | FAIL (killed: denied path allowed) |\n| clause `&&` -> `||` (setuid) | PASS (survives) | FAIL (killed) |\n| clauses `||` -> `&&` | PASS (survives) | FAIL (killed) |\n| delete `!` (setuid clause) | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib privilege_setid_denial`.\n\nPrepared with AI assistance; reviewed by me.",
+  "mutants": [
+   {
+    "name": "stub-true",
+    "old": "    pub fn privilege_setid_denied(&self, path: &[u8], setuid: bool, setgid: bool) -> bool {\n        (setuid && !policy_path_matches(&self.privilege_setuid, path))\n            || (setgid && !policy_path_matches(&self.privilege_setgid, path))\n    }",
+    "new": "    pub fn privilege_setid_denied(&self, path: &[u8], setuid: bool, setgid: bool) -> bool {\n        let _ = (path, setuid, setgid);\n        true\n    }"
+   },
+   {
+    "name": "stub-false",
+    "old": "    pub fn privilege_setid_denied(&self, path: &[u8], setuid: bool, setgid: bool) -> bool {\n        (setuid && !policy_path_matches(&self.privilege_setuid, path))\n            || (setgid && !policy_path_matches(&self.privilege_setgid, path))\n    }",
+    "new": "    pub fn privilege_setid_denied(&self, path: &[u8], setuid: bool, setgid: bool) -> bool {\n        let _ = (path, setuid, setgid);\n        false\n    }"
+   },
+   {
+    "name": "and-or-su",
+    "old": "        (setuid && !policy_path_matches(&self.privilege_setuid, path))",
+    "new": "        (setuid || !policy_path_matches(&self.privilege_setuid, path))"
+   },
+   {
+    "name": "or-and-clauses",
+    "old": "            || (setgid && !policy_path_matches(&self.privilege_setgid, path))",
+    "new": "            && (setgid && !policy_path_matches(&self.privilege_setgid, path))"
+   },
+   {
+    "name": "delnot-su",
+    "old": "        (setuid && !policy_path_matches(&self.privilege_setuid, path))",
+    "new": "        (setuid && policy_path_matches(&self.privilege_setuid, path))"
+   }
+  ],
+  "spec_ref": "privilege setuid/setgid path allowlist denial semantics"
+ },
+ {
+  "name": "process-views-capacity-count",
+  "crate": "ginux-process",
+  "file": "crates/ginux-process/src/lib.rs",
+  "fn": "views_fills_capacity_and_reports_exact_count",
+  "filter": "views_fills_capacity",
+  "insert_before_test": "virtual_clocks_timers_and_epoll_are_deterministic",
+  "title": "tests(process): pin task view enumeration capacity and count",
+  "test": "\n    #[test]\n    fn views_fills_capacity_and_reports_exact_count() {\n        let mut table: ProcessTable<8> = ProcessTable::new();\n        let init = table.create_init(Credentials::root()).unwrap();\n        let a = table.fork(init).unwrap();\n        let b = table.fork(init).unwrap();\n        let filler = TaskView {\n            id: init,\n            tgid: 0,\n            parent: 0,\n            process_group: 0,\n            session: 0,\n            state: TaskState::Running,\n            credentials: Credentials::root(),\n            exec_epoch: 0,\n        };\n        let mut out = [filler; 4];\n        assert_eq!(table.views(&mut out), 3);\n        assert_eq!(out[0].id, init);\n        assert_eq!(out[1].id, a);\n        assert_eq!(out[2].id, b);\n        assert_eq!(out[3].tgid, 0); // beyond count: filler untouched\n        let mut small = [filler; 2];\n        assert_eq!(table.views(&mut small), 2);\n        let mut none: [TaskView; 0] = [];\n        assert_eq!(table.views(&mut none), 0);\n    }\n",
+  "body": "### What\nPins `ProcessTable::views`: occupied tasks are enumerated in slot order into\nthe caller's buffer, the return value is the exact number written, a shorter\nbuffer truncates at capacity, and a zero-length buffer yields 0 without\ntouching anything.\n\n### Why it matters\nThis is the procfs-style task enumeration path: stubbing the count to 0 or 1\nhides live tasks from supervisors, `==` -> `!=` breaks on the very first slot\n(always reporting an empty table), and `+=` -> `-=` underflows. No existing\ntest calls `views`, so every mutation survives.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| scan filter -> `false` (count 0) | PASS (survives) | FAIL (killed) |\n| `count == output.len()` -> `!=` | PASS (survives) | FAIL (killed) |\n| `count += 1` -> `-=` | PASS (survives) | FAIL (killed: underflow) |\n| capacity break removed | PASS (survives) | FAIL (killed: 2-slot buffer) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-process --lib views_fills_capacity`.\n\nPrepared with AI assistance; reviewed by me.",
+  "mutants": [
+   {
+    "name": "filter-false",
+    "old": "        for task in self.tasks.iter().filter(|task| task.occupied) {\n            if count == output.len() {",
+    "new": "        for task in self.tasks.iter().filter(|task| false) {\n            if count == output.len() {"
+   },
+   {
+    "name": "eq-ne",
+    "old": "            if count == output.len() {",
+    "new": "            if count != output.len() {"
+   },
+   {
+    "name": "add-sub",
+    "old": "            };\n            count += 1;\n        }\n        count",
+    "new": "            };\n            count -= 1;\n        }\n        count"
+   },
+   {
+    "name": "break-off",
+    "old": "            if count == output.len() {\n                break;\n            }",
+    "new": "            if false {\n                break;\n            }"
+   }
+  ],
+  "spec_ref": "task enumeration contract (views capacity, exact count, slot order)"
+ },
+ {
+  "name": "process-futex-remove-task",
+  "crate": "ginux-process",
+  "file": "crates/ginux-process/src/lib.rs",
+  "fn": "futex_remove_task_clears_only_that_tasks_waiters",
+  "filter": "futex_remove_task_clears",
+  "insert_before_test": "eventfd_and_futex_have_bounded_linux_style_results",
+  "title": "tests(process): pin futex waiter cleanup scoped to one task",
+  "test": "\n    #[test]\n    fn futex_remove_task_clears_only_that_tasks_waiters() {\n        let mut table: ProcessTable<4> = ProcessTable::new();\n        let init = table.create_init(Credentials::root()).unwrap();\n        let t1 = table.fork(init).unwrap();\n        let t2 = table.fork(init).unwrap();\n        let mut futex: FutexTable<4> = FutexTable::new();\n        futex.wait(t1, 0x2000, 4, 4).unwrap();\n        futex.wait(t2, 0x2004, 4, 4).unwrap();\n        // removing t2 must clear t2's waiter and nothing else\n        futex.remove_task(t2);\n        let mut woken = [init; 2];\n        assert_eq!(futex.wake(0x2004, 2, &mut woken), Ok(0));\n        assert_eq!(futex.wake(0x2000, 2, &mut woken), Ok(1));\n        assert_eq!(woken[0], t1);\n        // removing t1 clears the last waiter\n        futex.remove_task(t1);\n        assert_eq!(futex.wake(0x2000, 2, &mut woken), Ok(0));\n    }\n",
+  "body": "### What\nPins `FutexTable::remove_task`: clearing a task's futex waiters on exec/exit\nremoves exactly that task's wait entries \u2014 other tasks' waiters on other\naddresses stay armed and wakeable, and after both tasks are removed nothing\nwakes.\n\n### Why it matters\n`remove_task` runs on every task teardown: a stubbed body leaks armed waiters\n(zombies wake on stale addresses), `==` -> `!=` clears every OTHER task's\nwaiter (lost wakeups for the whole system), and `&&` -> `||` wipes active\nslots indiscriminately. The existing futex test never calls `remove_task`,\nso all three mutations survive.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| clear branch -> `if false` | PASS (survives) | FAIL (killed: stale waiter wakes) |\n| `waiter.task == task` -> `!=` | PASS (survives) | FAIL (killed: t1 cleared instead) |\n| `&&` -> `||` in clear guard | PASS (survives) | FAIL (killed: both waiters wiped) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-process --lib futex_remove_task_clears`.\n\nPrepared with AI assistance; reviewed by me.",
+  "mutants": [
+   {
+    "name": "clear-off",
+    "old": "            if waiter.active && waiter.task == task {",
+    "new": "            if false {"
+   },
+   {
+    "name": "eq-ne",
+    "old": "            if waiter.active && waiter.task == task {",
+    "new": "            if waiter.active && waiter.task != task {"
+   },
+   {
+    "name": "and-or",
+    "old": "            if waiter.active && waiter.task == task {",
+    "new": "            if waiter.active || waiter.task == task {"
+   }
+  ],
+  "spec_ref": "futex waiter lifetime contract (per-task cleanup on teardown)"
+ },
+ {
+  "name": "instance-contract-default-arms",
+  "crate": "ginux-instance",
+  "file": "crates/ginux-instance/src/lib.rs",
+  "fn": "override_contract_default_validation_arms_fail_closed",
+  "filter": "override_contract_default",
+  "insert_before_test": "command_line_overrides_use_typed_validation",
+  "title": "tests(instance): pin contract section default validation arms",
+  "test": "\n    #[test]\n    fn override_contract_default_validation_arms_fail_closed() {\n        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        c.apply_override(b\"contract.network.default\", b\"\\\"deny\\\"\").unwrap();\n        c.apply_override(b\"contract.kernel.default\", b\"\\\"deny\\\"\").unwrap();\n        // each section validates its default strictly\n        assert!(c.apply_override(b\"contract.network.default\", b\"\\\"maybe\\\"\").is_err());\n        assert!(c.apply_override(b\"contract.kernel.default\", b\"\\\"maybe\\\"\").is_err());\n    }\n",
+  "body": "### What\nPins the `contract.network.default` and `contract.kernel.default` override\narms: both accept a valid default policy (validating the value through\n`parse_contract_default`) and reject an invalid one, without mutating state.\n\n### Why it matters\nDeleting either arm fails the override closed with `UnknownField`, so\noperators can no longer re-assert section defaults from the command line;\nthe adjacent `contract.filesystem.default` and `contract.syscalls.default`\narms are pinned by earlier packages but these two are not exercised anywhere.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete arm `contract.network.default` | PASS (survives) | FAIL (killed) |\n| delete arm `contract.kernel.default` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib override_contract_default`.\n\nPrepared with AI assistance; reviewed by me.",
+  "mutants": [
+   {
+    "name": "del-network-default-arm",
+    "old": "            b\"contract.network.default\" => {\n                parse_contract_default(value)?;\n            }",
+    "new": ""
+   },
+   {
+    "name": "del-kernel-default-arm",
+    "old": "            b\"contract.kernel.default\" => {\n                parse_contract_default(value)?;\n            }",
+    "new": ""
+   }
+  ],
+  "spec_ref": "contract section default intake validation (network/kernel fail-closed arms)"
+ },
+ {
+  "name": "process-has-waitable-child",
+  "crate": "ginux-process",
+  "file": "crates/ginux-process/src/lib.rs",
+  "fn": "has_waitable_child_reports_children_and_rejects_dead_parent",
+  "filter": "has_waitable_child_reports",
+  "insert_before_test": "a_zombie_keeps_its_reported_outcome_against_late_signals",
+  "title": "tests(process): pin has_waitable_child child detection and parent liveness",
+  "test": "\n    #[test]\n    fn has_waitable_child_reports_children_and_rejects_dead_parent() {\n        let mut table: ProcessTable<4> = ProcessTable::new();\n        let init = table.create_init(Credentials::root()).unwrap();\n        let child = table.fork(init).unwrap();\n        assert_eq!(\n            table.has_waitable_child(init, WaitTarget::Specific(child.pid)),\n            Ok(true)\n        );\n        assert_eq!(\n            table.has_waitable_child(init, WaitTarget::Specific(999)),\n            Ok(false)\n        );\n        table.exit(init, 0).unwrap();\n        assert_eq!(\n            table.has_waitable_child(init, WaitTarget::Specific(child.pid)),\n            Err(ProcessError::InvalidState)\n        );\n    }\n",
+  "body": "### What\nPins `ProcessTable::has_waitable_child`: a live parent reports `true` only\nwhen a direct leader child matching the target exists, `false` for a target\nnaming no child, and `Err(InvalidState)` once the parent itself is no longer\nrunning.\n\n### Why it matters\nThe supervision loop maps `false` to `ECHILD`; constant `true` makes every\nnon-blocking wait spin on phantom children and constant `false` hides real\nones, while losing the parent-liveness guard lets a reaped parent keep\n\"waiting\". No existing test calls this API (wait-by-group exercises `wait`\nonly), so stubbing and the liveness-guard mutation all survive.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| body -> `Ok(true)` | PASS (survives) | FAIL (killed: missing child reported) |\n| body -> `Ok(false)` | PASS (survives) | FAIL (killed: real child hidden) |\n| parent guard `!=` -> `==` | PASS (survives) | FAIL (killed: dead parent accepted) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-process --lib has_waitable_child_reports`.\n\nPrepared with AI assistance; reviewed by me.",
+  "mutants": [
+   {
+    "name": "stub-true",
+    "old": "    pub fn has_waitable_child(\n        &self,\n        parent: TaskId,\n        target: WaitTarget,\n    ) -> Result<bool, ProcessError> {\n        let parent_index = self.index(parent)?;\n        if self.tasks[parent_index].state != TaskState::Running {\n            return Err(ProcessError::InvalidState);\n        }\n        let parent_pid = self.tasks[parent_index].tgid;\n        Ok(self\n            .tasks\n            .iter()\n            .any(|task| self.is_waitable_child(task, parent_pid, target)))\n    }",
+    "new": "    pub fn has_waitable_child(\n        &self,\n        parent: TaskId,\n        target: WaitTarget,\n    ) -> Result<bool, ProcessError> {\n        let _ = (parent, target);\n        Ok(true)\n    }"
+   },
+   {
+    "name": "stub-false",
+    "old": "    pub fn has_waitable_child(\n        &self,\n        parent: TaskId,\n        target: WaitTarget,\n    ) -> Result<bool, ProcessError> {\n        let parent_index = self.index(parent)?;\n        if self.tasks[parent_index].state != TaskState::Running {\n            return Err(ProcessError::InvalidState);\n        }\n        let parent_pid = self.tasks[parent_index].tgid;\n        Ok(self\n            .tasks\n            .iter()\n            .any(|task| self.is_waitable_child(task, parent_pid, target)))\n    }",
+    "new": "    pub fn has_waitable_child(\n        &self,\n        parent: TaskId,\n        target: WaitTarget,\n    ) -> Result<bool, ProcessError> {\n        let _ = (parent, target);\n        Ok(false)\n    }"
+   },
+   {
+    "name": "guard-eq",
+    "old": "        let parent_index = self.index(parent)?;\n        if self.tasks[parent_index].state != TaskState::Running {\n            return Err(ProcessError::InvalidState);\n        }\n        let parent_pid = self.tasks[parent_index].tgid;\n        Ok(self\n            .tasks\n            .iter()\n            .any(|task| self.is_waitable_child(task, parent_pid, target)))",
+    "new": "        let parent_index = self.index(parent)?;\n        if self.tasks[parent_index].state == TaskState::Running {\n            return Err(ProcessError::InvalidState);\n        }\n        let parent_pid = self.tasks[parent_index].tgid;\n        Ok(self\n            .tasks\n            .iter()\n            .any(|task| self.is_waitable_child(task, parent_pid, target)))",
+    "context": "    pub fn has_waitable_child(\n        &self,\n        parent: TaskId,\n        target: WaitTarget,\n    ) -> Result<bool, ProcessError> {\n        let parent_index = self.index(parent)?;\n        if self.tasks[parent_index].state != TaskState::Running {\n            return Err(ProcessError::InvalidState);\n        }\n        let parent_pid = self.tasks[parent_index].tgid;\n        Ok(self\n            .tasks\n            .iter()\n            .any(|task| self.is_waitable_child(task, parent_pid, target)))\n    }"
+   }
+  ],
+  "spec_ref": "wait supervision contract (has_waitable_child ECHILD mapping, parent liveness)"
  }
 ]

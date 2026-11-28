@@ -1,0 +1,28 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "network_source_ipv4_parses",
+ "mutants": [
+  {
+   "name": "stub-some0",
+   "old": "    pub fn network_source_ipv4(&self) -> Option<[u8; 4]> {\n        let bytes = self.network_source.as_bytes();\n        if bytes.is_empty() {\n            return None;\n        }\n        let mut output = [0u8; 4];\n        let mut parts = bytes.split(|byte| *byte == b'.');\n        for octet in &mut output {\n            let part = parts.next()?;\n            if part.is_empty() || part.len() > 3 || !part.iter().all(u8::is_ascii_digit) {\n                return None;\n            }\n            let mut value = 0u16;\n            for byte in part {\n                value = value * 10 + u16::from(*byte - b'0');\n            }\n            if value > 255 {\n                return None;\n            }\n            *octet = value as u8;\n        }\n        if parts.next().is_some() {\n            return None;\n        }\n        Some(output)\n    }",
+   "new": "    pub fn network_source_ipv4(&self) -> Option<[u8; 4]> {\n        Some([0; 4])\n    }"
+  },
+  {
+   "name": "stub-some1",
+   "old": "    pub fn network_source_ipv4(&self) -> Option<[u8; 4]> {\n        let bytes = self.network_source.as_bytes();\n        if bytes.is_empty() {\n            return None;\n        }\n        let mut output = [0u8; 4];\n        let mut parts = bytes.split(|byte| *byte == b'.');\n        for octet in &mut output {\n            let part = parts.next()?;\n            if part.is_empty() || part.len() > 3 || !part.iter().all(u8::is_ascii_digit) {\n                return None;\n            }\n            let mut value = 0u16;\n            for byte in part {\n                value = value * 10 + u16::from(*byte - b'0');\n            }\n            if value > 255 {\n                return None;\n            }\n            *octet = value as u8;\n        }\n        if parts.next().is_some() {\n            return None;\n        }\n        Some(output)\n    }",
+   "new": "    pub fn network_source_ipv4(&self) -> Option<[u8; 4]> {\n        Some([1; 4])\n    }"
+  },
+  {
+   "name": "mul-add",
+   "old": "                value = value * 10 + u16::from(*byte - b'0');",
+   "new": "                value = value + 10 + u16::from(*byte - b'0');"
+  },
+  {
+   "name": "gt-ge",
+   "old": "            if value > 255 {",
+   "new": "            if value >= 255 {"
+  }
+ ],
+ "insert_line": 2811
+}

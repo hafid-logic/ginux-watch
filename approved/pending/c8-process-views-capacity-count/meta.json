@@ -1,0 +1,28 @@
+{
+ "crate": "ginux-process",
+ "file": "crates/ginux-process/src/lib.rs",
+ "filter": "views_fills_capacity",
+ "mutants": [
+  {
+   "name": "filter-false",
+   "old": "        for task in self.tasks.iter().filter(|task| task.occupied) {\n            if count == output.len() {",
+   "new": "        for task in self.tasks.iter().filter(|task| false) {\n            if count == output.len() {"
+  },
+  {
+   "name": "eq-ne",
+   "old": "            if count == output.len() {",
+   "new": "            if count != output.len() {"
+  },
+  {
+   "name": "add-sub",
+   "old": "            };\n            count += 1;\n        }\n        count",
+   "new": "            };\n            count -= 1;\n        }\n        count"
+  },
+  {
+   "name": "break-off",
+   "old": "            if count == output.len() {\n                break;\n            }",
+   "new": "            if false {\n                break;\n            }"
+  }
+ ],
+ "insert_line": 2085
+}

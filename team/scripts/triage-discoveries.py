@@ -1,3 +1,55 @@
+
+
+def update_task_index():
+    """Phase-12: regenerate team/tasks/INDEX.md pipeline cards from live state so
+    the board never drifts: stock/reserves/proven counts + top author candidates."""
+    root = ROOT
+    out = ["# Task index — contribution pipeline (phase-12, auto-refreshed)",
+           "",
+           "Read `docs/PIPELINE-PLAYBOOK.md` first. Cap: 5 open upstream PRs; preparation uncapped.",
+           "Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait: no runner polling in sessions.",
+           ""]
+    reserves, stock, proven, candidates = [], [], 0, []
+    try:
+        r = json.loads((root / "state/reserves.json").read_text())
+        reserves = [b.get("branch") for b in r.get("reserves", [])]
+    except Exception:
+        pass
+    try:
+        pf = root / "approved/pending"
+        stock = sorted(d.name for d in pf.iterdir() if d.name.startswith("c8-"))
+    except Exception:
+        pass
+    try:
+        p = json.loads((root / "state/proven.json").read_text())
+        proven = sum(1 for v in p.values() if isinstance(v, dict) and v.get("proven"))
+    except Exception:
+        pass
+    try:
+        c = json.loads((root / "state/author-candidates.json").read_text())
+        candidates = c.get("candidates", [])[:8]
+    except Exception:
+        pass
+    out += ["## STOCK (auto-authored, awaiting proof)",
+            "- packages: %s" % (", ".join(stock) if stock else "(empty)"), ""]
+    out += ["## RESERVES (pushed to fork, ready for owner to open)",
+            "- branches: %s" % (", ".join(reserves) if reserves else "(empty)"), ""]
+    out += ["## PROVEN", "- proven total: %d" % proven, ""]
+    out += ["## READY TO BUILD (measured survivors, screened for value)"]
+    if candidates:
+        for c in candidates:
+            out.append("- T-live-%s  (%s:%s, %d live mutants, score %d)"
+                       % (c["function"], c["crate"], c["function"], c["live_mutants"], c["score"]))
+    else:
+        out.append("- (launch a mutation-scan to refill candidates)")
+    out += ["", "## REJECTED (do not retry)",
+            "- display/format mutants (init name rendering, human_size) — out of scope by policy",
+            "- allocator c_char — fixed upstream; also overlaps contributor PR #313",
+            "- blanket `RUSTFLAGS=''` in Makefile — breaks freestanding builds", ""]
+    (root / "team/tasks/INDEX.md").write_text("\n".join(out) + "\n")
+    print("INDEX.md refreshed: stock=%d reserves=%d proven=%d candidates=%d"
+          % (len(stock), len(reserves), proven, len(candidates)))
+
 #!/usr/bin/env python3
 """triage-discoveries v2 — screening bridge + EXACT MUTANT SYNTHESIS (phase 3).
 Reads state/discoveries.json (surviving cargo-mutants lines) + CURRENT
@@ -364,3 +416,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    update_task_index()

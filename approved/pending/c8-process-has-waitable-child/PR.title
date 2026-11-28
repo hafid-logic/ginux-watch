@@ -1,0 +1,1 @@
+tests(process): pin has_waitable_child child detection and parent liveness

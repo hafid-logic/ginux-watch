@@ -1,0 +1,62 @@
+From 7acbe8499e582e3d6eb0db450bfcf2c8dc953160 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 19:49:15 +0000
+Subject: [PATCH] tests(instance): pin hooks and access command-line override
+ arms
+
+### What
+Pins the `hooks.pre_boot` (list) and `access.uid` (u64) arms of
+`InstanceConfig::apply_override_inner`: each routes to its own typed parser,
+lands exactly, and re-pinning one leaves the other untouched.
+
+### Why it matters
+Deleting either arm drops the operator's override into the `_ =>` fallthrough
+and fails closed with `UnknownField`, so pre-boot hooks or a run-as uid from
+the command line would silently never apply. Existing override tests pin
+id/workdir/environment/backend/interface/port_forwards but never these arms.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| delete arm `hooks.pre_boot` | PASS (survives) | FAIL (killed: override rejected) |
+| delete arm `access.uid` | PASS (survives) | FAIL (killed: override rejected) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib override_hooks_and_access`.
+
+Spec-Ref: InstanceConfig command-line override contract (pre-boot hook list / access uid intake)
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-instance/src/lib.rs | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
+index 79280902..c5646139 100644
+--- a/crates/ginux-instance/src/lib.rs
++++ b/crates/ginux-instance/src/lib.rs
+@@ -2783,6 +2783,22 @@ failure = "stop"
+         assert_eq!(config.execution_backend, ExecutionBackend::PtraceNative);
+     }
+ 
++    #[test]
++    fn override_hooks_and_access_arms_apply_exactly() {
++        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();
++        c.apply_override(b"hooks.pre_boot", b"[\"/usr/bin/true\"]")
++            .unwrap();
++        assert_eq!(c.pre_boot_hooks.as_slice().len(), 1);
++        assert_eq!(c.pre_boot_hooks.as_slice()[0].as_bytes(), b"/usr/bin/true");
++        c.apply_override(b"access.uid", b"1000").unwrap();
++        assert_eq!(c.access_uid, 1000);
++        // re-pinning hooks must not touch the pinned access uid
++        c.apply_override(b"hooks.pre_boot", b"[\"/usr/bin/false\"]")
++            .unwrap();
++        assert_eq!(c.pre_boot_hooks.as_slice()[0].as_bytes(), b"/usr/bin/false");
++        assert_eq!(c.access_uid, 1000);
++    }
++
+     #[test]
+     fn accepts_mediated_network_without_host_authority() {
+         let mediated = VALID
+-- 
+2.47.3
+

@@ -1,0 +1,23 @@
+{
+ "crate": "ginux-process",
+ "file": "crates/ginux-process/src/lib.rs",
+ "filter": "futex_remove_task_clears",
+ "mutants": [
+  {
+   "name": "clear-off",
+   "old": "            if waiter.active && waiter.task == task {",
+   "new": "            if false {"
+  },
+  {
+   "name": "eq-ne",
+   "old": "            if waiter.active && waiter.task == task {",
+   "new": "            if waiter.active && waiter.task != task {"
+  },
+  {
+   "name": "and-or",
+   "old": "            if waiter.active && waiter.task == task {",
+   "new": "            if waiter.active || waiter.task == task {"
+  }
+ ],
+ "insert_line": 2051
+}

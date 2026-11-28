@@ -1,32 +1,29 @@
-# Task index — contribution pipeline (v9.2)
+# Task index — contribution pipeline (phase-12, auto-refreshed)
 
-Read `docs/PIPELINE-PLAYBOOK.md` first. Cap: 3 open upstream PRs; preparation uncapped.
-Target inventory: 3 pushed + 3 nominated.
-Harvest 2026-11-25: mutation-scan #1-#5 -> 176 survivors (state/discoveries.json); 3 new cards promoted.
+Read `docs/PIPELINE-PLAYBOOK.md` first. Cap: 5 open upstream PRs; preparation uncapped.
+Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait: no runner polling in sessions.
 
-## DONE
-- 7 upstream PRs merged: #227 #295 #296 #310 #317 #319 #320
-- open-PR cap raised 2 -> 3 (POLICY/AGENTS/authorization, commit 21322ab)
-- `mutation-scan.yml` dispatchable cargo-mutants workflow merged (PR #72)
-- `docs/PIPELINE-PLAYBOOK.md` — method, quality gate, 12 operational discoveries
-- T-20261125-dispatch-permission DONE: App actions:write + installation approval + fresh token; API dispatch runs #6-#9
+## STOCK (auto-authored, awaiting proof)
+- packages: c8-instance-contract-default-arms, c8-instance-kernel-grants-derive, c8-instance-network-source-ipv4, c8-instance-override-hooks-access-arms, c8-instance-privilege-setid-allowlist, c8-process-futex-remove-task, c8-process-has-waitable-child, c8-process-views-capacity-count
 
-## IN FLIGHT
-- `tests/kernel-views-procfs-identity @ 73320a50` — pushed, opened upstream (21 lines, 3 mutants)
-- T-20261125-scan-artifacts — runs green, harvest pending
+## RESERVES (pushed to fork, ready for owner to open)
+- branches: (empty)
+
+## PROVEN
+- proven total: 5
 
 ## READY TO BUILD (measured survivors, screened for value)
-- T-20261125-sysfs-device-kind      (isolation: cross-kind device data)
-- T-20261125-cgroup-limits          (confinement: resource limit parsing)
-- T-20261125-cgroup-controllers     (confinement: subtree_control parsing)
-- T-20261125-identityfs-ns-pid      (identity: namespace pid link)
-- T-20261125-devices-views-read-isolation (isolation: cross-instance device data)
-- T-20261125-process-pipespace-lifecycle  (confinement: pipe end lifecycle)
-- T-20261125-vfs-overlay-open-isolation   (access: overlay layer serving)
+- T-live-apply_override_inner  (ginux-instance:apply_override_inner, 76 live mutants, score 242)
+- T-live-parse_field  (ginux-instance:parse_field, 58 live mutants, score 189)
+- T-live-finish  (ginux-instance:finish, 9 live mutants, score 42)
+- T-live-derive_contract_grants  (ginux-instance:derive_contract_grants, 12 live mutants, score 41)
+- T-live-exec_group  (ginux-process:exec_group, 4 live mutants, score 37)
+- T-live-privilege_setid_denied  (ginux-instance:privilege_setid_denied, 7 live mutants, score 34)
+- T-live-retain  (ginux-process:retain, 2 live mutants, score 32)
+- T-live-network_source_ipv4  (ginux-instance:network_source_ipv4, 10 live mutants, score 31)
 
 ## REJECTED (do not retry)
-- allocator c_char — fixed upstream; also overlaps contributor PR #313
-- blanket `RUSTFLAGS=''` in Makefile — breaks freestanding builds (rc=101 vs rc=0)
-- `make check` / `test-contract` local failures — environment, owner CI is green
-- `test-devices` / `test-kernel-views` / `test-vfs` full targets — require Rocky VM
 - display/format mutants (init name rendering, human_size) — out of scope by policy
+- allocator c_char — fixed upstream; also overlaps contributor PR #313
+- blanket `RUSTFLAGS=''` in Makefile — breaks freestanding builds
+

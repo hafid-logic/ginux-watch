@@ -1,0 +1,67 @@
+From b696fa65e3d24bf249989418bcf1711db4234321 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 19:49:16 +0000
+Subject: [PATCH] tests(instance): pin kernel view contract grant derivation
+ families
+
+### What
+Pins the four kernel-view arms of `InstanceConfig::derive_contract_grants`:
+non-empty `kernel.proc_read` derives the `proc.**` read grant and non-empty
+`kernel.sys_read` derives the `sys.**` read grant, while empty kernel write
+lists derive no kernel write grants.
+
+### Why it matters
+Inverting or dropping any of these guards silently widens or narrows the
+kernel-view contract. The existing self-contained recipe test only asserts
+`contract_read[0] == "filesystem.**"`, so the proc/sys grant families and the
+empty-list negative case are unpinned and the guard mutations survive.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| `!kernel_proc_read...is_empty()` -> `is_empty()` | PASS (survives) | FAIL (killed: proc.** read grant missing) |
+| `!kernel_sys_read...is_empty()` -> `is_empty()` | PASS (survives) | FAIL (killed: sys.** read grant missing) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib kernel_grants_derive`.
+
+Spec-Ref: contract grant derivation from kernel view policies (proc/sys read-write families)
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-instance/src/lib.rs | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
+index 79280902..1dfa29fb 100644
+--- a/crates/ginux-instance/src/lib.rs
++++ b/crates/ginux-instance/src/lib.rs
+@@ -2507,6 +2507,26 @@ failure = "stop"
+         }
+     }
+ 
++    #[test]
++    fn kernel_grants_derive_read_and_write_families() {
++        let recipe = VALID.replace(
++            "[storage]",
++            "[contract.kernel]\ndefault = \"deny\"\nproc_read = [\"/\"]\nproc_write = []\nsys_read = [\"/\"]\nsys_write = []\n[storage]",
++        );
++        let c = InstanceConfig::parse(recipe.as_bytes()).unwrap();
++        let read_has = |t: &[u8]| c.contract_read.as_slice().iter().any(|x| x.as_bytes() == t);
++        let write_has = |t: &[u8]| {
++            c.contract_write
++                .as_slice()
++                .iter()
++                .any(|x| x.as_bytes() == t)
++        };
++        assert!(read_has(b"proc.**"));
++        assert!(read_has(b"sys.**"));
++        assert!(!write_has(b"proc.**"));
++        assert!(!write_has(b"sys.**"));
++    }
++
+     #[test]
+     fn dispatch_mode_is_strict_and_defaults_to_selective() {
+         let defaulted = InstanceConfig::parse(VALID.as_bytes()).unwrap();
+-- 
+2.47.3
+

@@ -1,0 +1,24 @@
+{
+ "crate": "ginux-process",
+ "file": "crates/ginux-process/src/lib.rs",
+ "filter": "has_waitable_child_reports",
+ "mutants": [
+  {
+   "name": "stub-true",
+   "old": "    pub fn has_waitable_child(\n        &self,\n        parent: TaskId,\n        target: WaitTarget,\n    ) -> Result<bool, ProcessError> {\n        let parent_index = self.index(parent)?;\n        if self.tasks[parent_index].state != TaskState::Running {\n            return Err(ProcessError::InvalidState);\n        }\n        let parent_pid = self.tasks[parent_index].tgid;\n        Ok(self\n            .tasks\n            .iter()\n            .any(|task| self.is_waitable_child(task, parent_pid, target)))\n    }",
+   "new": "    pub fn has_waitable_child(\n        &self,\n        parent: TaskId,\n        target: WaitTarget,\n    ) -> Result<bool, ProcessError> {\n        let _ = (parent, target);\n        Ok(true)\n    }"
+  },
+  {
+   "name": "stub-false",
+   "old": "    pub fn has_waitable_child(\n        &self,\n        parent: TaskId,\n        target: WaitTarget,\n    ) -> Result<bool, ProcessError> {\n        let parent_index = self.index(parent)?;\n        if self.tasks[parent_index].state != TaskState::Running {\n            return Err(ProcessError::InvalidState);\n        }\n        let parent_pid = self.tasks[parent_index].tgid;\n        Ok(self\n            .tasks\n            .iter()\n            .any(|task| self.is_waitable_child(task, parent_pid, target)))\n    }",
+   "new": "    pub fn has_waitable_child(\n        &self,\n        parent: TaskId,\n        target: WaitTarget,\n    ) -> Result<bool, ProcessError> {\n        let _ = (parent, target);\n        Ok(false)\n    }"
+  },
+  {
+   "name": "guard-eq",
+   "old": "        let parent_index = self.index(parent)?;\n        if self.tasks[parent_index].state != TaskState::Running {\n            return Err(ProcessError::InvalidState);\n        }\n        let parent_pid = self.tasks[parent_index].tgid;\n        Ok(self\n            .tasks\n            .iter()\n            .any(|task| self.is_waitable_child(task, parent_pid, target)))",
+   "new": "        let parent_index = self.index(parent)?;\n        if self.tasks[parent_index].state == TaskState::Running {\n            return Err(ProcessError::InvalidState);\n        }\n        let parent_pid = self.tasks[parent_index].tgid;\n        Ok(self\n            .tasks\n            .iter()\n            .any(|task| self.is_waitable_child(task, parent_pid, target)))",
+   "context": "    pub fn has_waitable_child(\n        &self,\n        parent: TaskId,\n        target: WaitTarget,\n    ) -> Result<bool, ProcessError> {\n        let parent_index = self.index(parent)?;\n        if self.tasks[parent_index].state != TaskState::Running {\n            return Err(ProcessError::InvalidState);\n        }\n        let parent_pid = self.tasks[parent_index].tgid;\n        Ok(self\n            .tasks\n            .iter()\n            .any(|task| self.is_waitable_child(task, parent_pid, target)))\n    }"
+  }
+ ],
+ "insert_line": 1674
+}

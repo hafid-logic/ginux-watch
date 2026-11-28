@@ -1,0 +1,70 @@
+From 6ebe8a1134d8c063c04f61d259a06894f9d25cb0 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 19:49:16 +0000
+Subject: [PATCH] tests(instance): pin privilege setid denial path allowlist
+ semantics
+
+### What
+Pins `InstanceConfig::privilege_setid_denied` as a path allowlist: setuid is
+denied unless the path is on `privileges.setuid`, setgid unless on
+`privileges.setgid`, boundaries are component-aware (`/bin/su-x` != `/bin/su`),
+and denying requires that the operation was actually requested.
+
+### Why it matters
+This predicate gates every setuid/setgid syscall: constant `true` locks down
+all setid, constant `false` opens every path, `&&` -> `||` inside a clause
+denies unset operations, and `||` -> `&&` between clauses lets a setgid
+allowed-path bypass a setuid denial. Existing tests only round-trip empty
+privilege lists, so every mutation in this predicate survives.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| body -> `true` | PASS (survives) | FAIL (killed: allowed path denied) |
+| body -> `false` | PASS (survives) | FAIL (killed: denied path allowed) |
+| clause `&&` -> `||` (setuid) | PASS (survives) | FAIL (killed) |
+| clauses `||` -> `&&` | PASS (survives) | FAIL (killed) |
+| delete `!` (setuid clause) | PASS (survives) | FAIL (killed) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib privilege_setid_denial`.
+
+Spec-Ref: privilege setuid/setgid path allowlist denial semantics
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-instance/src/lib.rs | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
+index 79280902..9faf97c5 100644
+--- a/crates/ginux-instance/src/lib.rs
++++ b/crates/ginux-instance/src/lib.rs
+@@ -3015,6 +3015,25 @@ failure = "stop"
+         );
+     }
+ 
++    #[test]
++    fn privilege_setid_denial_follows_path_allowlists_exactly() {
++        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();
++        c.apply_override(b"contract.privileges.setuid", b"[\"/bin/su\"]")
++            .unwrap();
++        c.apply_override(b"contract.privileges.setgid", b"[\"/usr/bin/chsh\"]")
++            .unwrap();
++        // allowed paths pass; boundary siblings and everything else denied
++        assert!(!c.privilege_setid_denied(b"/bin/su", true, false));
++        assert!(c.privilege_setid_denied(b"/bin/su-x", true, false));
++        assert!(c.privilege_setid_denied(b"/bin/other", true, false));
++        assert!(!c.privilege_setid_denied(b"/usr/bin/chsh", false, true));
++        assert!(c.privilege_setid_denied(b"/usr/bin/chsh-x", false, true));
++        // setuid checks consult the setuid list, never the setgid list
++        assert!(c.privilege_setid_denied(b"/usr/bin/chsh", true, true));
++        // nothing requested is never denied
++        assert!(!c.privilege_setid_denied(b"/bin/other", false, false));
++    }
++
+     #[test]
+     fn filesystem_policy_is_recursive_and_boundary_aware() {
+         use std::format;
+-- 
+2.47.3
+

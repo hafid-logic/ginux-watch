@@ -1,0 +1,63 @@
+[
+ {
+  "name": "process-views-capacity-count",
+  "crate": "ginux-process",
+  "baseline": "OK",
+  "mutants": [
+   {
+    "name": "filter-false",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "eq-ne",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "add-sub",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "break-off",
+    "verdict": "LIVE+KILLED"
+   }
+  ]
+ },
+ {
+  "name": "process-futex-remove-task",
+  "crate": "ginux-process",
+  "baseline": "OK",
+  "mutants": [
+   {
+    "name": "clear-off",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "eq-ne",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "and-or",
+    "verdict": "LIVE+KILLED"
+   }
+  ]
+ },
+ {
+  "name": "process-has-waitable-child",
+  "crate": "ginux-process",
+  "baseline": "OK",
+  "mutants": [
+   {
+    "name": "stub-true",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "stub-false",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "guard-eq",
+    "verdict": "LIVE+KILLED"
+   }
+  ]
+ }
+]

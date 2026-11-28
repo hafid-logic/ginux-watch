@@ -148,3 +148,4 @@
 - **إصلاح جودة:** جدول أدلة kv في نص PR لم يطابق الطفرات المثبتة ⇒ نص corrected وأُعيد دفع الفرع b107045c (كان eed420fc) ⇒ PR #397 MERGEABLE على الرأس الصحيح. (وصف PR #397 الذي فتحه المالك ما زال يحمل الجدول القديم — تعديله بيد المالك.)
 - **الدروس:** (1) ناجيات discoveries.json من الماسح هي مصدر المرشحين الموثوق؛ الطفرات المخترعة يدويًا كثيرًا ما تكون مكافئة (parse_syscall_list ||→&&) أو مغطاة سلفًا. (2) autopilot لا يُحدّث فرعًا مدفوعًا موجودًا — الإصلاحات تحتاج force-push يدوي على الفورك. (3) جدول Mutation evidence في نص PR يجب أن يطابق مجموعة الطفرات النهائية حرفيًا.
 - **R1/R2/R3 سارية.** لم يفتح الوكيل أي طلب upstream؛ كل الفتحات بيد المالك؛ الدفع فروع fork فقط.
+| 2026-11-29 | Phase-12 zero-wait: 8-generator stock batch authored (25 mutants verified live+killed locally), automation upgraded (lease pushes, registry auto-archive, prover auto-dispatch) |

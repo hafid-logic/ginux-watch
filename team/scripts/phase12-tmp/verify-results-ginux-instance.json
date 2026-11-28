@@ -1,0 +1,97 @@
+[
+ {
+  "name": "instance-override-hooks-access-arms",
+  "crate": "ginux-instance",
+  "baseline": "OK",
+  "mutants": [
+   {
+    "name": "del-hooks-arm",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "del-access-uid-arm",
+    "verdict": "LIVE+KILLED"
+   }
+  ]
+ },
+ {
+  "name": "instance-kernel-grants-derive",
+  "crate": "ginux-instance",
+  "baseline": "OK",
+  "mutants": [
+   {
+    "name": "delnot-proc-read",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "delnot-sys-read",
+    "verdict": "LIVE+KILLED"
+   }
+  ]
+ },
+ {
+  "name": "instance-network-source-ipv4",
+  "crate": "ginux-instance",
+  "baseline": "OK",
+  "mutants": [
+   {
+    "name": "stub-some0",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "stub-some1",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "mul-add",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "gt-ge",
+    "verdict": "LIVE+KILLED"
+   }
+  ]
+ },
+ {
+  "name": "instance-privilege-setid-allowlist",
+  "crate": "ginux-instance",
+  "baseline": "OK",
+  "mutants": [
+   {
+    "name": "stub-true",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "stub-false",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "and-or-su",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "or-and-clauses",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "delnot-su",
+    "verdict": "LIVE+KILLED"
+   }
+  ]
+ },
+ {
+  "name": "instance-contract-default-arms",
+  "crate": "ginux-instance",
+  "baseline": "OK",
+  "mutants": [
+   {
+    "name": "del-network-default-arm",
+    "verdict": "LIVE+KILLED"
+   },
+   {
+    "name": "del-kernel-default-arm",
+    "verdict": "LIVE+KILLED"
+   }
+  ]
+ }
+]
