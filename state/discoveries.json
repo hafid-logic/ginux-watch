@@ -1,7 +1,7 @@
 {
- "generated_utc": "2026-11-28T19:51:38Z",
+ "generated_utc": "2026-11-28T19:52:55Z",
  "source": "mutation-scan artifacts (scan.log MISSED lines + missed.txt when present)",
- "total_survivors": 520,
+ "total_survivors": 510,
  "crates": {
   "ginux-core": {
    "total_missed": 10,
@@ -210,7 +210,7 @@
    ]
   },
   "ginux-fs-policy": {
-   "total_missed": 33,
+   "total_missed": 29,
    "functions": {
     "main": 5,
     "ObjectId::is_available": 2,
@@ -281,10 +281,6 @@
     "crates/ginux-fs-policy/src/lib.rs:1775:37: replace | with ^ in path_snapshot_arguments",
     "crates/ginux-fs-policy/src/lib.rs:1776:19: replace << with >> in path_snapshot_arguments",
     "crates/ginux-fs-policy/src/lib.rs:1776:25: replace | with ^ in path_snapshot_arguments",
-    "crates/ginux-fs-policy/src/lib.rs:1872:14: replace match guard context.arguments[2] & 2 != 0 && context.arguments[3] & 1 != 0 with true in descriptor_required_rights",
-    "crates/ginux-fs-policy/src/lib.rs:1872:35: replace & with | in descriptor_required_rights",
-    "crates/ginux-fs-policy/src/lib.rs:1872:44: replace && with || in descriptor_required_rights",
-    "crates/ginux-fs-policy/src/lib.rs:1872:68: replace & with | in descriptor_required_rights",
     "crates/ginux-fs-policy/src/lib.rs:1875:9: delete match arm 22 | 32 | 33 | 213 | 232 | 233 | 291 | 292 | 293 | 294 | 319 | 435 | 436 in descriptor_required_rights",
     "crates/ginux-fs-policy/src/lib.rs:1876:9: delete match arm 5 | 8 | 16 | 72 | 73 | 138 | 221 | 451 in descriptor_required_rights",
     "crates/ginux-fs-policy/src/lib.rs:288:9: replace OperationFamily::name -> &'static str with \"\"",
@@ -725,7 +721,7 @@
    ]
   },
   "ginux-kernel-views": {
-   "total_missed": 30,
+   "total_missed": 24,
    "scan_run": 6,
    "functions": {
     "CgroupFs<GROUPS>::attach": 13,
@@ -840,12 +836,6 @@
    "survivors": [
     "crates/ginux-kernel-views/src/cgroup.rs:117:29: replace + with * in CgroupFs<GROUPS>::attach",
     "crates/ginux-kernel-views/src/cgroup.rs:117:33: replace < with <= in CgroupFs<GROUPS>::attach",
-    "crates/ginux-kernel-views/src/cgroup.rs:117:33: replace < with == in CgroupFs<GROUPS>::attach",
-    "crates/ginux-kernel-views/src/cgroup.rs:117:33: replace < with > in CgroupFs<GROUPS>::attach",
-    "crates/ginux-kernel-views/src/cgroup.rs:118:64: replace + with * in CgroupFs<GROUPS>::attach",
-    "crates/ginux-kernel-views/src/cgroup.rs:118:64: replace + with - in CgroupFs<GROUPS>::attach",
-    "crates/ginux-kernel-views/src/cgroup.rs:119:27: replace += with *= in CgroupFs<GROUPS>::attach",
-    "crates/ginux-kernel-views/src/cgroup.rs:119:27: replace += with -= in CgroupFs<GROUPS>::attach",
     "crates/ginux-kernel-views/src/cgroup.rs:160:13: delete match arm b\"cgroup.controllers\" in CgroupFs<GROUPS>::read",
     "crates/ginux-kernel-views/src/cgroup.rs:161:13: delete match arm b\"cgroup.subtree_control\" in CgroupFs<GROUPS>::read",
     "crates/ginux-kernel-views/src/cgroup.rs:162:38: replace & with ^ in CgroupFs<GROUPS>::read",

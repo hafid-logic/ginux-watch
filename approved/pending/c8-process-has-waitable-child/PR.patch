@@ -1,6 +1,6 @@
-From f312d1cf2cdf4a5435a556c3d449820e7b3ef1cb Mon Sep 17 00:00:00 2001
+From 4c459fe6f50022380ab1b2e509000fa04ee1146c Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 19:51:46 +0000
+Date: Sat, 28 Nov 2026 19:53:02 +0000
 Subject: [PATCH] tests(process): pin has_waitable_child child detection and
  parent liveness
 
