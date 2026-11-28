@@ -1,6 +1,6 @@
-From 65d41648f5a6adbdb3fdbed8e4718b260ed6ec65 Mon Sep 17 00:00:00 2001
+From 10673f9268253409acf29059a9700385e49dbdbf Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 17:47:16 +0000
+Date: Sat, 28 Nov 2026 18:04:50 +0000
 Subject: [PATCH] tests(devices): pin Partition::size and flush propagation to
  the backend
 

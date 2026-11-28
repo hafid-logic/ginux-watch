@@ -1,6 +1,6 @@
-From 0e37ebf30305a86b57d7c8158e44aae93f966788 Mon Sep 17 00:00:00 2001
+From d3490235f2e12c81f8ff892c3de9fa6c5170a806 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 17:47:15 +0000
+Date: Sat, 28 Nov 2026 18:04:49 +0000
 Subject: [PATCH] tests(fs-policy): pin descriptor_required_rights mmap
  PROT_WRITE|PROT_PRIVATE guard
 MIME-Version: 1.0
