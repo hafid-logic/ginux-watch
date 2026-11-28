@@ -1,6 +1,6 @@
-From 949ea61013d8009fe95824ae7f57190972173d04 Mon Sep 17 00:00:00 2001
+From 888991a3b8e859cee6ad7375351f1978de9cc1bb Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 19:55:24 +0000
+Date: Sat, 28 Nov 2026 19:58:05 +0000
 Subject: [PATCH] tests(instance): pin kernel view contract grant derivation
  families
 

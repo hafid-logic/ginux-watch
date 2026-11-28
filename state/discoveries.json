@@ -1,7 +1,7 @@
 {
- "generated_utc": "2026-11-28T19:55:16Z",
+ "generated_utc": "2026-11-28T19:57:57Z",
  "source": "mutation-scan artifacts (scan.log MISSED lines + missed.txt when present)",
- "total_survivors": 507,
+ "total_survivors": 505,
  "crates": {
   "ginux-core": {
    "total_missed": 10,
@@ -297,7 +297,7 @@
    ]
   },
   "ginux-instance": {
-   "total_missed": 289,
+   "total_missed": 287,
    "scan_run": 9,
    "functions": {
     "InstanceConfig::apply_override_inner": 76,
@@ -639,8 +639,6 @@
     "crates/ginux-instance/src/lib.rs:646:51: replace || with && in InstanceConfig::parse",
     "crates/ginux-instance/src/lib.rs:650:36: replace << with >> in InstanceConfig::parse",
     "crates/ginux-instance/src/lib.rs:680:13: delete match arm b\"instance.root\" in InstanceConfig::apply_override_inner",
-    "crates/ginux-instance/src/lib.rs:681:13: delete match arm b\"instance.init\" in InstanceConfig::apply_override_inner",
-    "crates/ginux-instance/src/lib.rs:682:13: delete match arm b\"instance.args\" in InstanceConfig::apply_override_inner",
     "crates/ginux-instance/src/lib.rs:688:13: delete match arm b\"execution.profile\" in InstanceConfig::apply_override_inner",
     "crates/ginux-instance/src/lib.rs:690:21: delete match arm b\"security\" in InstanceConfig::apply_override_inner",
     "crates/ginux-instance/src/lib.rs:691:21: delete match arm b\"balanced\" in InstanceConfig::apply_override_inner",
