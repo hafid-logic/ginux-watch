@@ -1,6 +1,6 @@
-From 12cb3c8edc94f019d4f110c0debae95b173e3b6e Mon Sep 17 00:00:00 2001
+From 0070f1dbdbb510b16ec6438685a1990423386d6d Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 18:04:49 +0000
+Date: Sat, 28 Nov 2026 18:25:34 +0000
 Subject: [PATCH] tests(vfs): pin base lookup served bytes and encode_record
  max bounds
 
@@ -110,5 +110,5 @@ index d50f83e4..0ea03aa3 100644
      fn index_header_rejects_bad_magic_version_and_record_size() {
          let good = index_bytes();
 -- 
-2.47.3
+2.56.1
 

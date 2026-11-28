@@ -1,6 +1,6 @@
-From 21bfc0ba368bd22706372d59749997bdf8ce25b9 Mon Sep 17 00:00:00 2001
+From be2636621fc103abbef57735f709581eb28bc7d9 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 18:04:50 +0000
+Date: Sat, 28 Nov 2026 18:25:34 +0000
 Subject: [PATCH] tests(instance): pin instance.init string and instance.args
  list override arms
 
@@ -66,5 +66,5 @@ index 84b5abd3..79280902 100644
      fn command_line_overrides_use_typed_validation() {
          let mut config = InstanceConfig::parse(VALID.as_bytes()).unwrap();
 -- 
-2.47.3
+2.56.1
 

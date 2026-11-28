@@ -1,6 +1,6 @@
-From 10673f9268253409acf29059a9700385e49dbdbf Mon Sep 17 00:00:00 2001
+From 8f8db9fda0fc688cdd701ca3aed90c672739ed06 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 18:04:50 +0000
+Date: Sat, 28 Nov 2026 18:25:34 +0000
 Subject: [PATCH] tests(devices): pin Partition::size and flush propagation to
  the backend
 
@@ -65,5 +65,5 @@ index 479c6e88..03a21592 100644
      fn block_backend_is_empty_tracks_length_exactly() {
          let empty = MemoryBlock {
 -- 
-2.47.3
+2.56.1
 

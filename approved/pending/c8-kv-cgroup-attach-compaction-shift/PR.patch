@@ -1,6 +1,6 @@
-From fbd1bd88e588b16fb62721a735f7d93b62a72235 Mon Sep 17 00:00:00 2001
+From 47adde8d35e4463691c7df93b34ccc00f20d1684 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 18:04:50 +0000
+Date: Sat, 28 Nov 2026 18:25:34 +0000
 Subject: [PATCH] tests(kernel-views): pin cgroup attach source-membership
  compaction
 
@@ -67,5 +67,5 @@ index dcb29c11..00bbe067 100644
      fn remove_busy_only_for_active_children_not_inactive_slots() {
          let mut cg: CgroupFs<4> = CgroupFs::new();
 -- 
-2.47.3
+2.56.1
 

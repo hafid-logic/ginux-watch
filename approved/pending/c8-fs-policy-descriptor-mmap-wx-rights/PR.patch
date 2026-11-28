@@ -1,6 +1,6 @@
-From d3490235f2e12c81f8ff892c3de9fa6c5170a806 Mon Sep 17 00:00:00 2001
+From 879cf47bf52cca8cb3e46f583734858f628a1c27 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 18:04:49 +0000
+Date: Sat, 28 Nov 2026 18:25:34 +0000
 Subject: [PATCH] tests(fs-policy): pin descriptor_required_rights mmap
  PROT_WRITE|PROT_PRIVATE guard
 MIME-Version: 1.0
@@ -86,5 +86,5 @@ index 9dfeac50..8c33a676 100644
      fn path_admission_requires_complete_identity_and_capability_kinds() {
          let base = path_admission_context();
 -- 
-2.47.3
+2.56.1
 
