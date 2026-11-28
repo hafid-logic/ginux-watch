@@ -1,6 +1,6 @@
-From 631363dd24dd968c7bd138e572b36570d17230c3 Mon Sep 17 00:00:00 2001
+From abae475c74864c6096fbcda63e1da15ca2992f27 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 19:53:02 +0000
+Date: Sat, 28 Nov 2026 19:53:37 +0000
 Subject: [PATCH] tests(instance): pin contract section default validation arms
 
 ### What
