@@ -1,0 +1,155 @@
+# Phase-14 (2026-11-29): diffs on deploy-side/protected files, presented to owner.
+# package-prover.yml: +gen-index step, +state/leases in commit add (build-side plumbing).
+# pipeline-autopilot.yml: +workflow_dispatch inputs (correlation, proof_run_id),
+#   workflow_run trigger fixed from 'arvest-scans]' -> [package-prover], env passthrough.
+# pipeline-autopilot.py: patch-hash staleness guard (refuse deploying a patch whose
+#   proof does not match), correlation in push records, affected-crate-only harvest.
+# Push authority unchanged: still only this trusted deploy workflow pushes to fork.
+
+diff --git a/.github/workflows/package-prover.yml b/.github/workflows/package-prover.yml
+index b67b3fe..77048bd 100644
+--- a/.github/workflows/package-prover.yml
++++ b/.github/workflows/package-prover.yml
+@@ -30,11 +30,13 @@ jobs:
+           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+           PIPELINE_PAT: ${{ secrets.PIPELINE_PAT }}
+         run: python3 team/scripts/prove-package.py
++      - name: Regenerate task index (generated view)
++        run: python3 team/scripts/gen-index.py
+       - name: Commit proof + screening results
+         run: |
+           git config user.name "package-prover"
+           git config user.email "actions@users.noreply.github.com"
+-          git add -A state/proven.json approved/
++          git add -A state/ approved/ team/tasks/
+           if ! git diff --cached --quiet; then
+             git commit -m "prover: runner proof + stock screening [skip ci]"
+             for i in 1 2 3; do
+diff --git a/.github/workflows/pipeline-autopilot.yml b/.github/workflows/pipeline-autopilot.yml
+index 828723a..818e67e 100644
+--- a/.github/workflows/pipeline-autopilot.yml
++++ b/.github/workflows/pipeline-autopilot.yml
+@@ -25,12 +25,17 @@ jobs:
+         env:
+           PIPELINE_PAT: ${{ secrets.PIPELINE_PAT }}
+           GITHUB_TOKEN: ${{ github.token }}
++          CORRELATION: ${{ inputs.correlation }}
++          PROOF_RUN_ID: ${{ inputs.proof_run_id }}
+         run: python3 team/scripts/pipeline-autopilot.py
++      - name: Regenerate task index (generated view)
++        run: python3 team/scripts/gen-index.py
+       - name: Commit reserve proposals (v9.2)
+         run: |
+           git config user.name "pipeline-autopilot"
+           git config user.email "actions@users.noreply.github.com"
+           git add outbox/RESERVES.md state/reserves.json
++          git add state/pipeline-log.jsonl state/pipeline-log.json team/tasks/ 2>/dev/null || true
+           if ! git diff --cached --quiet; then
+             git commit -m "reserves: refresh pre-filled PR proposals [skip ci]"
+             for i in 1 2 3; do
+diff --git a/team/scripts/pipeline-autopilot.py b/team/scripts/pipeline-autopilot.py
+index a7162b0..71545fe 100644
+--- a/team/scripts/pipeline-autopilot.py
++++ b/team/scripts/pipeline-autopilot.py
+@@ -6,7 +6,7 @@ It monitors hafid-logic open PRs only to report which reserves are ready to open
+ Heavy mutation scanning lives on runners (mutation-scan.yml); this is light.
+ Token: PIPELINE_PAT (contents:write on fork). Modes: --dry-run, --selftest.
+ """
+-import json, os, subprocess, sys, datetime
++import datetime, hashlib, json, os, subprocess, sys
+ import dedup
+ from pathlib import Path
+ import urllib.request
+@@ -31,6 +31,17 @@ def open_refs(tok, up, author):
+ def fork_branches(tok, fork, prefix):
+     return [b["name"] for b in api(tok,f"/repos/{fork}/branches?per_page=100") if b["name"].startswith(prefix)]
+ 
++
++def patch_hash_ok(expected, patch_bytes):
++    """Phase-14: a proof authorizes only the exact patch that was proven.
++    Legacy entries without a hash pass through; any mismatch must not deploy."""
++    if not expected:
++        return True, "no-hash-legacy"
++    if hashlib.sha256(patch_bytes).hexdigest() == expected:
++        return True, "patch-match"
++    return False, "stale-proof"
++
++
+ def is_reserve(tok, up, fork, b):
+     try:
+         c=api(tok,f"/repos/{up}/compare/main...{fork.split('/')[0]}:{b}")
+@@ -47,7 +58,11 @@ def stock_packages(stock_dir, prefix, pushed):
+     out=[]
+     for d in sorted(Path(stock_dir).iterdir()):
+         if not (d/"PR.patch").exists(): continue
+-        if proven and not proven.get(d.name,{}).get("proven"): continue
++        entry = proven.get(d.name, {}) if proven else {}
++        if not entry.get("proven"): continue
++        ok, why = patch_hash_ok(entry.get("patch_sha256"), (d/"PR.patch").read_bytes())
++        if not ok:
++            print("STALE_PROOF_SKIP", d.name, why); continue
+         branch=prefix+d.name.replace("c8-","")
+         if branch not in pushed: out.append((d,branch))
+     return out
+@@ -89,11 +104,17 @@ def selftest():
+     assert plan(3,["a","b","c"],[("d","x")],3,3)["to_push"]==[]
+     assert plan(2,["a","b"],[],3,3)["to_push"]==[]
+     assert plan(1,["a"],[],3,3)["ready_for_owner_to_open"]==["a"]
+-    print("pipeline-autopilot selftest: PASS (4 cases)")
++    import hashlib as _h
++    assert patch_hash_ok(None, b"x")[0] is True
++    assert patch_hash_ok(_h.sha256(b"x").hexdigest(), b"x") == (True, "patch-match")
++    assert patch_hash_ok("deadbeef", b"x") == (False, "stale-proof")
++    print("pipeline-autopilot selftest: PASS (7 cases)")
+     return 0
+ 
+ UP=""
+ def trigger_harvest(repo):
++    """Phase-14: harvest staleness rescans ONLY the affected crate — the crate
++    of the top unproven candidate — instead of a fixed three-crate blast."""
+     gt=os.environ.get("GITHUB_TOKEN")
+     if not gt: print("no GITHUB_TOKEN for harvest"); return
+     import time
+@@ -102,14 +123,23 @@ def trigger_harvest(repo):
+         try:
+             if now-json.loads(lj.read_text()).get("ts",0) < 1800: print("harvest cooldown"); return
+         except Exception: pass
++    crates=[]
++    try:
++        cands=json.loads(Path("state/author-candidates.json").read_text())
++        cands=cands.get("candidates", cands)
++        cands=[c for c in cands if c.get("ready_count",0)>=2]
++        cands.sort(key=lambda c: c.get("score",0), reverse=True)
++        if cands: crates=[cands[0].get("crate")]
++    except Exception: pass
++    if not crates: crates=["ginux-core"]
+     fired=[]
+-    for crate in ["ginux-core","ginux-process","ginux-vfs"]:
++    for crate in crates:
+         body=json.dumps({"ref":"main","inputs":{"crate":crate}}).encode()
+         req=urllib.request.Request("https://api.github.com/repos/"+repo+"/actions/workflows/mutation-scan.yml/dispatches",data=body,method="POST",headers={"Authorization":"Bearer "+gt,"Accept":"application/vnd.github+json","User-Agent":"autopilot","Content-Type":"application/json"})
+         try: urllib.request.urlopen(req,timeout=30); fired.append(crate)
+         except Exception as e: print("harvest",crate,"err",e)
+     lj.write_text(json.dumps({"ts":now,"fired":fired}))
+-    print("harvest dispatched:",fired)
++    print("harvest dispatched (affected-crate-only):",fired)
+ 
+ 
+ def maybe_dispatch_prover(repo):
+@@ -144,6 +174,7 @@ def maybe_dispatch_prover(repo):
+ def main():
+     global UP
+     if "--selftest" in sys.argv: return selftest()
++    correlation = os.environ.get("CORRELATION") or os.environ.get("GITHUB_RUN_ID", "")
+     c=cfg(); UP=c["upstream"]; fork=c["fork"]; author=c["author"]; prefix=c["branch_prefix"]
+     open_cap=int(c["open_cap"]); pushed_tgt=int(c["pushed_target"])
+     tok=os.environ.get("PIPELINE_PAT") or os.environ.get("GH_TOKEN")
+@@ -160,7 +191,7 @@ def main():
+     if "--dry-run" in sys.argv: return 0
+     for d,b in stk[:len(p["to_push"])]:
+         ok=push_pkg(UP,fork,tok,d,b)
+-        rec={"ts":datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),"pushed":b,"pkg":d.name,"ok":ok}
++        rec={"ts":datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),"event":"push","pushed":b,"pkg":d.name,"ok":ok,"correlation":correlation}
+         with open("state/pipeline-log.jsonl","a") as f: f.write(json.dumps(rec)+"\n")
+         print("PUSHED" if ok else "SKIP_STALE", b)
+     subprocess.run([sys.executable, str(Path(__file__).parent/"reserve-proposals.py")], check=False)

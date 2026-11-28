@@ -1,0 +1,30 @@
+{
+ "c8-fs-policy-descriptor-rights-create-metadata-classes": {
+  "agent": "hafid-agent",
+  "behavior": "",
+  "crate": "ginux-fs-policy",
+  "leased_utc": "2026-11-28T22:36:26Z",
+  "status": "active"
+ },
+ "c8-kernel-views-cgroup-read-arms-and-path-limit": {
+  "agent": "hafid-agent",
+  "behavior": "",
+  "crate": "ginux-kernel-views",
+  "leased_utc": "2026-11-28T22:36:26Z",
+  "status": "active"
+ },
+ "c8-vfs-resolve-components-dot-and-anchor-guards": {
+  "agent": "hafid-agent",
+  "behavior": "",
+  "crate": "ginux-vfs",
+  "leased_utc": "2026-11-28T22:36:26Z",
+  "status": "active"
+ },
+ "c8-vfs-write-file-size-boundary": {
+  "agent": "hafid-agent",
+  "behavior": "",
+  "crate": "ginux-vfs",
+  "leased_utc": "2026-11-28T22:36:26Z",
+  "status": "active"
+ }
+}

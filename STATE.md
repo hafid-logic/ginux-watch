@@ -2,7 +2,7 @@
 
 > v9.1 (2026-11-24): كل حزمنا المعتمدة السبعة دُمجت في upstream؛ لا حزمة معلّقة للنشر.
 > القواعد الدائمة في AGENTS.md / POLICY.md / METHODOLOGY.md؛ التاريخ في الأرشيف append-only.
-
+## المرحلة 14 (2026-11-29): قياس c9 — تعطل العدّاء مرتين قبل الإثبات (NameError: datetime في screen-stock عند أرشفة الدمجات، مُصلح)؛ الحزم الثماني المثبتة دُمجت كلها في upstream (#401–#408، لا مفتوح)؛ حارس patch_sha256 يمنع نشر رقعة غير المثبتة وcorrelation يربط proof→deploy؛ leases بمستوى المهمة + INDEX.md عرض مولَّد؛ oci انسحبت (سلوكان مستقلان 1+1) إلى followups؛ vfs-resolve أُلفت (3 طفرات بنفس العقد، kills محلي 3/3)؛ devices مؤجلة.
 ## المرحلة 13 (2026-11-29): دفعة c9 — 4 حزم Local-Verified (vfs-write-boundary، oci-tar+api-registry، fs-policy-descriptor-rights، kernel-views-cgroup-reads؛ 11 طفرة مقتولة) في approved/pending؛ ربط prover→autopilot آليًا (workflow_dispatch عبر GITHUB_TOKEN) + إصلاح workflow_run trigger؛ devices محجوبة (طفراتها مغطاة بالاختبارات الحالية أو أحادية القتل = R2)؛ #406–#408 دُمجت (المجموع 46)؛ المراجع المفتوحة تُدار آليًا.
 ## تحديث المرحلة 7 (2026-11-28) — triage v3 + الموجة ب + دمج الموجة أ الشامل
 - **triage v3 [MEASURED]:** unsynth 164→140 (-24 محررة). apply_override_inner r60→r76، parse_field r54→r58.机会 جديدة: oci remove_path(r3). harvest-scans يستبدل قائمة كل كرارة بالكامل عند مسح جديد (لا دمج قديم).

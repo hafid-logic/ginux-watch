@@ -2,7 +2,7 @@
 """screen-stock — archive merged/stale/duplicate stock so reserves never repeat
 main or go stale. A package is archived when its fork branch is gone or
 ahead_by==0 (merged), or its test fn already exists on upstream main."""
-import json, os, shutil, subprocess, urllib.request
+import datetime, json, os, shutil, subprocess, urllib.request
 import dedup
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]

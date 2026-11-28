@@ -262,30 +262,6 @@
   ]
  },
  {
-  "name": "oci-tar-path-and-api-registry-guards",
-  "crate": "ginux-oci",
-  "file": "crates/ginux-oci/src/lib.rs",
-  "fn": "tar_paths_allow_curdir_and_api_registry_maps_docker_io",
-  "filter": "tar_paths_allow_curdir_and_api_registry",
-  "insert_before_test": "human_size_scales_units_and_caps_at_gib",
-  "title": "tests(oci): pin layer path CurDir tolerance and docker.io API mapping",
-  "test": "\n    #[test]\n    fn tar_paths_allow_curdir_and_api_registry_maps_docker_io() {\n        // a leading \"./\" component is dropped, not rejected\n        let safe = safe_tar_path(Path::new(\"./cfg/normal.txt\")).unwrap();\n        assert_eq!(safe.to_str(), Some(\"cfg/normal.txt\"));\n        // parent components are still rejected outright\n        assert!(safe_tar_path(Path::new(\"../cfg/normal.txt\")).is_err());\n        // docker.io maps to the API endpoint, every other registry passes through\n        let hex = \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\";\n        let image = parse_reference(&format!(\"docker.io/library/redis@sha256:{hex}\")).unwrap();\n        assert_eq!(\n            manifest_url(&image, &image.digest),\n            format!(\"https://registry-1.docker.io/v2/library/redis/manifests/sha256:{hex}\")\n        );\n        let image = parse_reference(&format!(\"ghcr.io/org/app@sha256:{hex}\")).unwrap();\n        assert_eq!(\n            manifest_url(&image, &image.digest),\n            format!(\"https://ghcr.io/v2/org/app/manifests/sha256:{hex}\")\n        );\n    }\n",
-  "body": "### What\nPins two OCI intake guards: `safe_tar_path` silently drops `.` components\nwhile still rejecting parent components, and `api_registry` maps `docker.io`\nto `registry-1.docker.io` while passing every other registry through.\n\n### Why it matters\nDeleting the CurDir arm makes every dot-prefixed layer entry an extraction\nerror, and inverting the docker.io comparison points every Docker Hub pull\naway from the API endpoint. No existing test covers either edge.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete arm `Component::CurDir` | PASS (survives) | FAIL (killed) |\n| `api_registry` `==` -> `!=` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-oci --lib tar_paths_allow_curdir_and_api_registry`.\n",
-  "spec_ref": "OCI layer extraction path rules (CurDir dropped, ParentDir rejected); docker.io API endpoint mapping",
-  "mutants": [
-   {
-    "name": "del-curdir-arm",
-    "old": "            Component::CurDir => {}\n",
-    "new": ""
-   },
-   {
-    "name": "neq-api-registry",
-    "old": "    if registry == \"docker.io\" {",
-    "new": "    if registry != \"docker.io\" {"
-   }
-  ]
- },
- {
   "name": "fs-policy-descriptor-rights-create-metadata-classes",
   "crate": "ginux-fs-policy",
   "file": "crates/ginux-fs-policy/src/lib.rs",
@@ -337,5 +313,35 @@
     "new": "        || path.len() >= MAX_PATH\n"
    }
   ]
+ },
+ {
+  "name": "vfs-resolve-components-dot-and-anchor-guards",
+  "crate": "ginux-vfs",
+  "file": "crates/ginux-vfs/src/lib.rs",
+  "fn": "resolve_components_walks_dots_and_root_exactly",
+  "filter": "resolve_components_walks_dots_and_root_exactly",
+  "insert_before_test": "validates_lookup_and_symlink_components",
+  "mutants": [
+   {
+    "name": "del-dot-skip",
+    "old": "        if component.is_empty() || component == b\".\" {",
+    "new": "        if component.is_empty() {"
+   },
+   {
+    "name": "gt-ge-root-anchor",
+    "old": "        if current.len > 1 {",
+    "new": "        if current.len >= 1 {",
+    "context": "        let parent_len = current.len;\n        if current.len > 1 {"
+   },
+   {
+    "name": "del-nul-guard",
+    "old": "    if input.first() != Some(&b'/') || input.contains(&0) {",
+    "new": "    if input.first() != Some(&b'/') {"
+   }
+  ],
+  "test": "    #[test]\n    fn resolve_components_walks_dots_and_root_exactly() {\n        fn table_lookup(\n            path: &[u8],\n            _link: &mut [u8; MAX_PATH],\n        ) -> Result<(NodeKind, usize), VfsError> {\n            let table: [(&[u8], NodeKind); 3] = [\n                (b\"/a\", NodeKind::Directory),\n                (b\"/a/b\", NodeKind::Directory),\n                (b\"/a/link\", NodeKind::Directory),\n            ];\n            for (known, kind) in table.iter() {\n                if *known == path {\n                    return Ok((*kind, 0));\n                }\n            }\n            Err(VfsError::NotFound)\n        }\n        // dot segments are skipped without a lookup; every component stays\n        // anchored behind exactly one root slash\n        let resolved = resolve_components(&b\"/a/./b\"[..], false, false, table_lookup).unwrap();\n        assert_eq!(resolved.as_bytes(), &b\"/a/b\"[..]);\n        // a NUL byte anywhere fails closed with InvalidPath\n        if let Err(err) = resolve_components(&b\"/a/\\x00b\"[..], false, false, table_lookup) {\n            assert_eq!(err, VfsError::InvalidPath);\n        } else {\n            panic!(\"NUL byte path must fail closed\");\n        }\n    }",
+  "title": "tests(vfs): pin resolve_components dot skipping and root anchoring",
+  "body": "### What\nPins the path-walking contract of `resolve_components`: dot segments are\nskipped without a lookup, every component is anchored behind exactly one\nroot slash, and a NUL byte anywhere fails closed with `InvalidPath`.\n\n### Why it matters\nDropping the dot-skip arm or widening the root-anchor comparison makes\nevery ordinary path miss the directory lookup (or double the root slash),\nand removing the NUL guard lets invalid paths reach the node walk. The\nexisting suite never drives these guards.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete dot-skip arm | PASS (survives) | FAIL (killed) |\n| root anchor `> 1` -> `>= 1` | PASS (survives) | FAIL (killed) |\n| delete NUL guard | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-vfs --lib resolve_components_walks_dots_and_root_exactly`.",
+  "spec_ref": "crates/ginux-vfs/src/lib.rs resolve_components - harvest T-live score 24, 4 live mutants; single walking contract, 3 same-behavior guards"
  }
 ]

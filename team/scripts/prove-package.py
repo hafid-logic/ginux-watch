@@ -13,7 +13,7 @@ Phase-2 hardening (owner directive 2026-11-28):
   early — a broken test must never yield killed=true false positives.
 - timeout=120 on every cargo test invocation; timeouts are reported as
   why=timeout, distinct from FAIL."""
-import json, os, re, subprocess, sys, urllib.request
+import datetime, hashlib, json, os, re, subprocess, sys, urllib.request
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 U = Path("/tmp/prover-upstream")
@@ -108,26 +108,48 @@ def main():
             muts.append(entry)
         good = (hard_fail is None) and base_ok and len(muts)>=2 and all(
             x.get("anchor_ok") and x["survives"] and x["killed"] for x in muts)
-        rec={"proven":good,"baseline":True,"mutants":muts}
+        rec={"proven":good,"baseline":True,"mutants":muts,
+             "patch_sha256": hashlib.sha256((d/"PR.patch").read_bytes()).hexdigest()}
         if hard_fail: rec["why"]=hard_fail
         out[d.name]=rec
         print(d.name,"PROVEN" if good else "NOT-PROVEN")
     (ROOT/"state/proven.json").write_text(json.dumps(out,indent=1))
     print("proven:",sum(1 for v in out.values() if v["proven"]))
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for k, v in out.items():
+        if isinstance(v, dict) and v.get("proven"):
+            with (ROOT/"state/pipeline-log.jsonl").open("a") as f:
+                f.write(json.dumps({"ts": now, "event": "proof-approved", "pkg": k}) + "\n")
+            try:
+                from task_lease import release as _release
+                _release(k, "delivered")
+            except Exception as _e:
+                print("lease-release err", _e)
     dispatch_autopilot(out)
 
+def _log_pipeline(rec):
+    rec.setdefault("ts", datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    with (ROOT / "state/pipeline-log.jsonl").open("a") as f:
+        f.write(json.dumps(rec) + "\n")
+
 def dispatch_autopilot(out):
-    """Phase-13: fire pipeline-autopilot the moment new packages prove,
-    instead of waiting for the 30-min schedule tick. GITHUB_TOKEN works for
-    workflow_dispatch (documented exception); PIPELINE_PAT preferred when
-    present. Strictly non-fatal: a dispatch failure never fails a proof."""
+    """Phase-13/14: fire pipeline-autopilot the moment new packages prove.
+    Carries a correlation id so the proof run and the deploy run are linkable;
+    dispatch failures are LOGGED to state/pipeline-log.jsonl (never silently
+    swallowed) and the cron schedule stays as recovery. Strictly non-fatal for
+    the proof itself; push approval remains in the trusted deploy workflow."""
+    correlation = "proof-%s-%s" % (
+        os.environ.get("GITHUB_RUN_ID", "local"),
+        datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ"))
     try:
         new = [k for k, v in out.items() if isinstance(v, dict) and v.get("proven")]
         if not new:
+            _log_pipeline({"event": "autopilot-dispatch", "ok": False, "why": "nothing-proven", "correlation": correlation})
             print("autopilot-dispatch: nothing proven, skip")
             return
         token = os.environ.get("PIPELINE_PAT") or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
         if not token:
+            _log_pipeline({"event": "autopilot-dispatch", "ok": False, "why": "no-token", "correlation": correlation})
             print("autopilot-dispatch: no PIPELINE_PAT/GITHUB_TOKEN, skip")
             return
         repo = os.environ.get("GITHUB_REPOSITORY")
@@ -137,19 +159,25 @@ def dispatch_autopilot(out):
             m = re.search(r"github\.com[:/](.+?)(?:\.git)?/?$", rem)
             repo = m.group(1) if m else None
         if not repo:
+            _log_pipeline({"event": "autopilot-dispatch", "ok": False, "why": "no-repo", "correlation": correlation})
             print("autopilot-dispatch: cannot resolve repository, skip")
             return
         url = "https://api.github.com/repos/%s/actions/workflows/pipeline-autopilot.yml/dispatches" % repo
-        req = urllib.request.Request(url, data=json.dumps({"ref": "main"}).encode(), method="POST", headers={
+        body = {"ref": "main", "inputs": {"correlation": correlation,
+                                          "proof_run_id": os.environ.get("GITHUB_RUN_ID", "")}}
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers={
             "Authorization": "Bearer %s" % token,
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
             "User-Agent": "prove-package",
         })
         with urllib.request.urlopen(req, timeout=20) as resp:
-            print("autopilot-dispatch: HTTP %s (%d proven: %s) -> %s/pipeline-autopilot.yml"
-                  % (resp.status, len(new), ",".join(sorted(new)[:6]), repo))
+            _log_pipeline({"event": "autopilot-dispatch", "ok": True, "correlation": correlation,
+                           "proven": sorted(new), "http": resp.status})
+            print("autopilot-dispatch: HTTP %s correlation=%s proven=%d -> %s/pipeline-autopilot.yml"
+                  % (resp.status, correlation, len(new), repo))
     except Exception as error:
-        print("autopilot-dispatch: non-fatal failure: %s" % error)
+        _log_pipeline({"event": "autopilot-dispatch", "ok": False, "why": str(error)[:200], "correlation": correlation})
+        print("autopilot-dispatch: non-fatal failure (logged): %s" % error)
 
 if __name__=="__main__": main()

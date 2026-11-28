@@ -8,3 +8,8 @@
 {"ts": "2026-11-28T13:59:44Z", "pushed": "tests/oci-whiteout-parent-component-guards", "pkg": "c8-oci-whiteout-parent-component-guards", "ok": true}
 {"ts": "2026-11-28T13:59:46Z", "pushed": "tests/process-exec-group-leader-replacement", "pkg": "c8-process-exec-group-leader-replacement", "ok": true}
 {"ts": "2026-11-28T13:59:48Z", "pushed": "tests/process-shell-code-signal-offset", "pkg": "c8-process-shell-code-signal-offset", "ok": true}
+{"event": "lease", "task": "c8-fs-policy-descriptor-rights-create-metadata-classes", "agent": "hafid-agent", "crate": "ginux-fs-policy", "ts": "2026-11-28T22:36:26Z"}
+{"event": "lease", "task": "c8-kernel-views-cgroup-read-arms-and-path-limit", "agent": "hafid-agent", "crate": "ginux-kernel-views", "ts": "2026-11-28T22:36:26Z"}
+{"event": "lease", "task": "c8-vfs-write-file-size-boundary", "agent": "hafid-agent", "crate": "ginux-vfs", "ts": "2026-11-28T22:36:26Z"}
+{"event": "lease", "task": "c8-vfs-resolve-components-dot-and-anchor-guards", "agent": "hafid-agent", "crate": "ginux-vfs", "ts": "2026-11-28T22:36:26Z"}
+{"ts": "2026-11-28T22:36:28Z", "event": "measure", "batch": "c9", "runs_measured": ["autopilot_last_1958", "prover_dispatch_push_2115", "prover_schedule_2149", "prover_success_2001"], "unmeasured": ["proof_s", "proof_to_fork_s", "agent_lease_to_delivery_s"]}

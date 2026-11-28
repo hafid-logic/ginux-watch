@@ -1,0 +1,67 @@
+{
+ "generated_utc": "2026-11-28T22:36:28Z",
+ "batch": "c9",
+ "classification": {
+  "c8-fs-policy-descriptor-rights-create-metadata-classes": "قيد الإثبات",
+  "c8-kernel-views-cgroup-read-arms-and-path-limit": "قيد الإثبات",
+  "c8-vfs-write-file-size-boundary": "قيد الإثبات",
+  "c8-vfs-resolve-components-dot-and-anchor-guards": "قيد الإثبات (حزمة جديدة)",
+  "c8-oci-tar-path-and-api-registry-guards": "منسحبة (سلوكان مستقلان) — approved/followups"
+ },
+ "runs": {
+  "prover_dispatch_push_2115": {
+   "id": 46190649636,
+   "conclusion": "failure",
+   "created": "2026-11-28T21:15:28Z",
+   "event": "push",
+   "started": "2026-11-28T21:15:28Z",
+   "updated": "2026-11-28T21:15:56Z",
+   "proof_approved_utc": "غير مقاس",
+   "push_confirmed_utc": "غير مقاس",
+   "dispatch_to_runner_start_s": "غير مقاس"
+  },
+  "prover_schedule_2149": {
+   "id": 46193495841,
+   "conclusion": "failure",
+   "created": "2026-11-28T21:49:01Z",
+   "event": "schedule",
+   "started": "2026-11-28T21:49:01Z",
+   "updated": "2026-11-28T21:49:22Z",
+   "proof_approved_utc": "غير مقاس",
+   "push_confirmed_utc": "غير مقاس",
+   "dispatch_to_runner_start_s": "غير مقاس"
+  },
+  "prover_success_2001": {
+   "id": 46184162307,
+   "conclusion": "success",
+   "created": "2026-11-28T20:01:14Z",
+   "event": "workflow_dispatch",
+   "started": "2026-11-28T20:01:14Z",
+   "updated": "2026-11-28T20:02:12Z",
+   "proof_approved_utc": "غير مقاس",
+   "push_confirmed_utc": "غير مقاس",
+   "dispatch_to_runner_start_s": "غير مقاس"
+  },
+  "autopilot_last_1958": {
+   "id": 46183899627,
+   "conclusion": "success",
+   "created": "2026-11-28T19:58:16Z",
+   "event": "workflow_run",
+   "started": "2026-11-28T19:58:16Z",
+   "updated": "2026-11-28T20:01:19Z",
+   "proof_approved_utc": "غير مقاس",
+   "push_confirmed_utc": "غير مقاس",
+   "dispatch_to_runner_start_s": "غير مقاس"
+  }
+ },
+ "timings": {
+  "dispatch_to_runner_start_s": "غير مقاس",
+  "runner_wait_s": "غير مقاس (الإثبات لم يبدأ: تعطل خط فرز المخزون قبل الإثبات، مُصلح)",
+  "proof_s": "غير مقاس",
+  "proof_to_fork_s": "غير مقاس (دفاتر سابقة دُفعت بلا تسجيل زمني في pipeline-log)",
+  "agent_lease_to_delivery_s": "غير مقاس — السجل بدأ في هذه المرحلة؛ أول قياس فعلي عند تسجيل الإثبات القادم"
+ },
+ "merged_total_upstream_prs": 0,
+ "upstream_head": "غير مقاس",
+ "root_cause": "screen-stock.py used datetime.datetime.now(datetime.UTC) without importing datetime; archive path first exercised when #401-#405 merged at 20:07Z; both 21:15Z (push) and 21:49Z (schedule) prover runs crashed at ~20s before any proof; fixed by import + measurement instrumentation added"
+}

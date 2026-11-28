@@ -30,11 +30,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PIPELINE_PAT: ${{ secrets.PIPELINE_PAT }}
         run: python3 team/scripts/prove-package.py
+      - name: Regenerate task index (generated view)
+        run: python3 team/scripts/gen-index.py
       - name: Commit proof + screening results
         run: |
           git config user.name "package-prover"
           git config user.email "actions@users.noreply.github.com"
-          git add -A state/proven.json approved/
+          git add -A state/ approved/ team/tasks/
           if ! git diff --cached --quiet; then
             git commit -m "prover: runner proof + stock screening [skip ci]"
             for i in 1 2 3; do

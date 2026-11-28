@@ -1,0 +1,24 @@
+{
+ "crate": "ginux-vfs",
+ "file": "crates/ginux-vfs/src/lib.rs",
+ "filter": "resolve_components_walks_dots_and_root_exactly",
+ "mutants": [
+  {
+   "name": "del-dot-skip",
+   "old": "        if component.is_empty() || component == b\".\" {",
+   "new": "        if component.is_empty() {"
+  },
+  {
+   "name": "gt-ge-root-anchor",
+   "old": "        if current.len > 1 {",
+   "new": "        if current.len >= 1 {",
+   "context": "        let parent_len = current.len;\n        if current.len > 1 {"
+  },
+  {
+   "name": "del-nul-guard",
+   "old": "    if input.first() != Some(&b'/') || input.contains(&0) {",
+   "new": "    if input.first() != Some(&b'/') {"
+  }
+ ],
+ "insert_line": 862
+}

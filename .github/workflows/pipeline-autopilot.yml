@@ -4,11 +4,20 @@ name: pipeline-autopilot
 on:
   schedule:
     - cron: "*/30 * * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      correlation:
+        description: "Proof->deploy correlation id"
+        required: false
+        default: ""
+      proof_run_id:
+        description: "package-prover run id"
+        required: false
+        default: ""
   repository_dispatch:
     types: [pipeline-tick]
   workflow_run:
-    workflows: [harvest-scans]
+    workflows: [package-prover]
     types: [completed]
 permissions:
   contents: write
@@ -25,12 +34,17 @@ jobs:
         env:
           PIPELINE_PAT: ${{ secrets.PIPELINE_PAT }}
           GITHUB_TOKEN: ${{ github.token }}
+          CORRELATION: ${{ inputs.correlation }}
+          PROOF_RUN_ID: ${{ inputs.proof_run_id }}
         run: python3 team/scripts/pipeline-autopilot.py
+      - name: Regenerate task index (generated view)
+        run: python3 team/scripts/gen-index.py
       - name: Commit reserve proposals (v9.2)
         run: |
           git config user.name "pipeline-autopilot"
           git config user.email "actions@users.noreply.github.com"
           git add outbox/RESERVES.md state/reserves.json
+          git add state/pipeline-log.jsonl state/pipeline-log.json team/tasks/ 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "reserves: refresh pre-filled PR proposals [skip ci]"
             for i in 1 2 3; do

@@ -1,6 +1,6 @@
-From 6da2e949a61114cb35ab8a81eab7d502f37ebaf4 Mon Sep 17 00:00:00 2001
+From 1c77a47382bd70da082db55e2620416091f625cc Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 21:09:24 +0000
+Date: Sat, 28 Nov 2026 22:34:05 +0000
 Subject: [PATCH] tests(kernel-views): pin cgroup.controllers/subtree_control
  reads and path length cap
 

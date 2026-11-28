@@ -1,29 +1,38 @@
-# Task index — contribution pipeline (phase-12, auto-refreshed)
+# Task index — contribution pipeline (phase-14, GENERATED — do not edit)
 
-Read `docs/PIPELINE-PLAYBOOK.md` first. Cap: 5 open upstream PRs; preparation uncapped.
-Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait: no runner polling in sessions.
+Rendered 2026-11-28T22:36:28Z by team/scripts/gen-index.py. Cap: 5 open upstream PRs.
+Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait sessions.
 
-## STOCK (auto-authored, awaiting proof)
-- packages: c8-instance-contract-default-arms, c8-instance-kernel-grants-derive, c8-instance-network-source-ipv4, c8-instance-override-hooks-access-arms, c8-instance-privilege-setid-allowlist, c8-process-futex-remove-task, c8-process-has-waitable-child, c8-process-views-capacity-count
+## QUEUE (top harvest candidates, task-level)
+- ginux-instance:apply_override_inner (score 183, 56 ready mutants)
+- ginux-instance:parse_field (score 177, 54 ready mutants)
+- ginux-instance:derive_contract_grants (score 36, 10 ready mutants)
+- ginux-process:retain (score 32, 2 ready mutants)
+- ginux-process:remove_task (score 31, 2 ready mutants)
 
-## RESERVES (pushed to fork, ready for owner to open)
-- branches: tests/instance-contract-default-arms, tests/process-futex-remove-task, tests/process-views-capacity-count
+## ACTIVE TASK LEASES
+- c8-fs-policy-descriptor-rights-create-metadata-classes [ginux-fs-policy] leased 2026-11-28T22:36:26Z by hafid-agent
+- c8-kernel-views-cgroup-read-arms-and-path-limit [ginux-kernel-views] leased 2026-11-28T22:36:26Z by hafid-agent
+- c8-vfs-resolve-components-dot-and-anchor-guards [ginux-vfs] leased 2026-11-28T22:36:26Z by hafid-agent
+- c8-vfs-write-file-size-boundary [ginux-vfs] leased 2026-11-28T22:36:26Z by hafid-agent
 
-## PROVEN
-- proven total: 8
+## STOCK (approved/pending, awaiting runner proof)
+- c8-fs-policy-descriptor-rights-create-metadata-classes
+- c8-instance-contract-default-arms (proven locally)
+- c8-instance-kernel-grants-derive (proven locally)
+- c8-instance-network-source-ipv4 (proven locally)
+- c8-instance-override-hooks-access-arms (proven locally)
+- c8-instance-privilege-setid-allowlist (proven locally)
+- c8-kernel-views-cgroup-read-arms-and-path-limit
+- c8-process-futex-remove-task (proven locally)
+- c8-process-has-waitable-child (proven locally)
+- c8-process-views-capacity-count (proven locally)
+- c8-vfs-resolve-components-dot-and-anchor-guards
+- c8-vfs-write-file-size-boundary
 
-## READY TO BUILD (measured survivors, screened for value)
-- T-live-apply_override_inner  (ginux-instance:apply_override_inner, 56 live mutants, score 183)
-- T-live-parse_field  (ginux-instance:parse_field, 54 live mutants, score 177)
-- T-live-derive_contract_grants  (ginux-instance:derive_contract_grants, 10 live mutants, score 36)
-- T-live-retain  (ginux-process:retain, 2 live mutants, score 32)
-- T-live-remove_task  (ginux-process:remove_task, 3 live mutants, score 31)
-- T-live-finish  (ginux-instance:finish, 5 live mutants, score 30)
-- T-live-views  (ginux-process:views, 5 live mutants, score 30)
-- T-live-reap_thread  (ginux-process:reap_thread, 2 live mutants, score 29)
+## PROVEN (runner-approved)
+- total: 8
 
-## REJECTED (do not retry)
-- display/format mutants (init name rendering, human_size) — out of scope by policy
-- allocator c_char — fixed upstream; also overlaps contributor PR #313
-- blanket `RUSTFLAGS=''` in Makefile — breaks freestanding builds
+## PUSHED RESERVES (fork branches, ready for owner to open)
+- fork tests/* branches: 66 | our open upstream PRs: 0 | logged pushes: 10
 

@@ -1,6 +1,6 @@
-From 3f08e6264b360edb677ddfe2f56a9fa87ef1939b Mon Sep 17 00:00:00 2001
+From 66f6dbf17d31e02492487d6f67c3bf0d6f5edc64 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sat, 28 Nov 2026 21:09:24 +0000
+Date: Sat, 28 Nov 2026 22:34:05 +0000
 Subject: [PATCH] tests(oci): pin layer path CurDir tolerance and docker.io API
  mapping
 
