@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-28T19:55:43Z",
+ "generated_utc": "2026-11-28T20:01:00Z",
  "reserves": [
   {
    "branch": "tests/instance-contract-default-arms",
@@ -10,42 +10,34 @@
    "hunk_line": 2903
   },
   {
-   "branch": "tests/instance-kernel-grants-derive",
-   "title": "tests(instance): pin kernel view contract grant derivation families",
-   "url": "https://github.com/gmkurtzer/ginux/compare/main...hafid-logic:tests/instance-kernel-grants-derive?quick_pull=1&title=tests%28instance%29%3A+pin+kernel+view+contract+grant+derivation+families&body=%23%23%23+What%0APins+the+four+kernel-view+arms+of+%60InstanceConfig%3A%3Aderive_contract_grants%60%3A%0Anon-empty+%60kernel.proc_read%60+derives+the+%60proc.%2A%2A%60+read+grant+and+non-empty%0A%60kernel.sys_read%60+derives+the+%60sys.%2A%2A%60+read+grant%2C+while+empty+kernel+write%0Alists+derive+no+kernel+write+grants.%0A%0A%23%23%23+Why+it+matters%0AInverting+or+dropping+any+of+these+guards+silently+widens+or+narrows+the%0Akernel-view+contract.+The+existing+self-contained+recipe+test+only+asserts%0A%60contract_read%5B0%5D+%3D%3D+%22filesystem.%2A%2A%22%60%2C+so+the+proc%2Fsys+grant+families+and+the%0Aempty-list+negative+case+are+unpinned+and+the+guard+mutations+survive.%0A%0A%23%23%23+Mutation+evidence+%28fail-then-pass%29%0A%7C+Mutant+%7C+Existing+suite+%7C+New+test+%7C%0A%7C---%7C---%7C---%7C%0A%7C+%60%21kernel_proc_read...is_empty%28%29%60+-%3E+%60is_empty%28%29%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%3A+proc.%2A%2A+read+grant+missing%29+%7C%0A%7C+%60%21kernel_sys_read...is_empty%28%29%60+-%3E+%60is_empty%28%29%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%3A+sys.%2A%2A+read+grant+missing%29+%7C%0A%0ABaseline+%28clean+tree+%2B+new+test%29%3A+PASS.+Reproduce%3A+%60cargo+test+-p+ginux-instance+--lib+kernel_grants_derive%60.%0A%0ASpec-Ref%3A+contract+grant+derivation+from+kernel+view+policies+%28proc%2Fsys+read-write+families%29%0A%0APrepared+with+AI+assistance%3B+reviewed+by+me.",
-   "crate": "ginux-instance",
-   "target_file": "crates/ginux-instance/src/lib.rs",
-   "hunk_line": 2507
+   "branch": "tests/process-futex-remove-task",
+   "title": "tests(process): pin futex waiter cleanup scoped to one task",
+   "url": "https://github.com/gmkurtzer/ginux/compare/main...hafid-logic:tests/process-futex-remove-task?quick_pull=1&title=tests%28process%29%3A+pin+futex+waiter+cleanup+scoped+to+one+task&body=%23%23%23+What%0APins+%60FutexTable%3A%3Aremove_task%60%3A+clearing+a+task%27s+futex+waiters+on+exec%2Fexit%0Aremoves+exactly+that+task%27s+wait+entries+%E2%80%94+other+tasks%27+waiters+on+other%0Aaddresses+stay+armed+and+wakeable%2C+and+after+both+tasks+are+removed+nothing%0Awakes.%0A%0A%23%23%23+Why+it+matters%0A%60remove_task%60+runs+on+every+task+teardown%3A+a+stubbed+body+leaks+armed+waiters%0A%28zombies+wake+on+stale+addresses%29%2C+%60%3D%3D%60+-%3E+%60%21%3D%60+clears+every+OTHER+task%27s%0Awaiter+%28lost+wakeups+for+the+whole+system%29%2C+and+%60%26%26%60+-%3E+%60%7C%7C%60+wipes+active%0Aslots+indiscriminately.+The+existing+futex+test+never+calls+%60remove_task%60%2C%0Aso+all+three+mutations+survive.%0A%0A%23%23%23+Mutation+evidence+%28fail-then-pass%29%0A%7C+Mutant+%7C+Existing+suite+%7C+New+test+%7C%0A%7C---%7C---%7C---%7C%0A%7C+clear+branch+-%3E+%60if+false%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%3A+stale+waiter+wakes%29+%7C%0A%7C+%60waiter.task+%3D%3D+task%60+-%3E+%60%21%3D%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%3A+t1+cleared+instead%29+%7C%0A%7C+%60%26%26%60+-%3E+%60%7C%7C%60+in+clear+guard+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%3A+both+waiters+wiped%29+%7C%0A%0ABaseline+%28clean+tree+%2B+new+test%29%3A+PASS.+Reproduce%3A+%60cargo+test+-p+ginux-process+--lib+futex_remove_task_clears%60.%0A%0ASpec-Ref%3A+futex+waiter+lifetime+contract+%28per-task+cleanup+on+teardown%29%0A%0APrepared+with+AI+assistance%3B+reviewed+by+me.",
+   "crate": "ginux-process",
+   "target_file": "crates/ginux-process/src/lib.rs",
+   "hunk_line": 2049
   },
   {
-   "branch": "tests/instance-network-source-ipv4",
-   "title": "tests(instance): pin network source IPv4 octet parsing bounds",
-   "url": "https://github.com/gmkurtzer/ginux/compare/main...hafid-logic:tests/instance-network-source-ipv4?quick_pull=1&title=tests%28instance%29%3A+pin+network+source+IPv4+octet+parsing+bounds&body=%23%23%23+What%0APins+%60InstanceConfig%3A%3Anetwork_source_ipv4%60%3A+unset+source+yields+%60None%60%2C+a%0Adotted+quad+yields+its+exact+four+octets+%28including+255+and+0+octets%29%2C+and%0Amalformed+shapes+%28octet+%3E+255%2C+too+few%2Fmany+parts%2C+non-digits%29+yield+%60None%60.%0A%0A%23%23%23+Why+it+matters%0AThe+parser+feeds+firewall%2Fsource-address+decisions%3A+constant-folding+the%0Aresult+%28%60Some%28%5B0%3B4%5D%29%60%29+fabricates+a+source+address%2C+%60%2A%60+-%3E+%60%2B%60+corrupts+every%0Amulti-digit+octet%2C+and+relaxing+%60value+%3E+255%60+to+%60%3E%3D%60+rejects+every+valid%0Azero+octet.+No+existing+test+calls+%60network_source_ipv4%60+directly%2C+so+all%0Athese+mutations+survive+today.%0A%0A%23%23%23+Mutation+evidence+%28fail-then-pass%29%0A%7C+Mutant+%7C+Existing+suite+%7C+New+test+%7C%0A%7C---%7C---%7C---%7C%0A%7C+body+-%3E+%60Some%28%5B0%3B+4%5D%29%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%3A+None+expected+when+unset%29+%7C%0A%7C+body+-%3E+%60Some%28%5B1%3B+4%5D%29%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%29+%7C%0A%7C+%60value+%2A+10%60+-%3E+%60value+%2B+10%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%3A+exact+octets+10.0.0.2%29+%7C%0A%7C+%60value+%3E+255%60+-%3E+%60%3E%3D%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%3A+zero+octet+rejected%29+%7C%0A%0ABaseline+%28clean+tree+%2B+new+test%29%3A+PASS.+Reproduce%3A+%60cargo+test+-p+ginux-instance+--lib+network_source_ipv4_parses%60.%0A%0ASpec-Ref%3A+network+source+address+parsing+contract+%28dotted-quad+IPv4+bounds%29%0A%0APrepared+with+AI+assistance%3B+reviewed+by+me.",
-   "crate": "ginux-instance",
-   "target_file": "crates/ginux-instance/src/lib.rs",
-   "hunk_line": 2809
-  },
-  {
-   "branch": "tests/instance-override-hooks-access-arms",
-   "title": "tests(instance): pin hooks and access command-line override arms",
-   "url": "https://github.com/gmkurtzer/ginux/compare/main...hafid-logic:tests/instance-override-hooks-access-arms?quick_pull=1&title=tests%28instance%29%3A+pin+hooks+and+access+command-line+override+arms&body=%23%23%23+What%0APins+the+%60hooks.pre_boot%60+%28list%29+and+%60access.uid%60+%28u64%29+arms+of%0A%60InstanceConfig%3A%3Aapply_override_inner%60%3A+each+routes+to+its+own+typed+parser%2C%0Alands+exactly%2C+and+re-pinning+one+leaves+the+other+untouched.%0A%0A%23%23%23+Why+it+matters%0ADeleting+either+arm+drops+the+operator%27s+override+into+the+%60_+%3D%3E%60+fallthrough%0Aand+fails+closed+with+%60UnknownField%60%2C+so+pre-boot+hooks+or+a+run-as+uid+from%0Athe+command+line+would+silently+never+apply.+Existing+override+tests+pin%0Aid%2Fworkdir%2Fenvironment%2Fbackend%2Finterface%2Fport_forwards+but+never+these+arms.%0A%0A%23%23%23+Mutation+evidence+%28fail-then-pass%29%0A%7C+Mutant+%7C+Existing+suite+%7C+New+test+%7C%0A%7C---%7C---%7C---%7C%0A%7C+delete+arm+%60hooks.pre_boot%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%3A+override+rejected%29+%7C%0A%7C+delete+arm+%60access.uid%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%3A+override+rejected%29+%7C%0A%0ABaseline+%28clean+tree+%2B+new+test%29%3A+PASS.+Reproduce%3A+%60cargo+test+-p+ginux-instance+--lib+override_hooks_and_access%60.%0A%0ASpec-Ref%3A+InstanceConfig+command-line+override+contract+%28pre-boot+hook+list+%2F+access+uid+intake%29%0A%0APrepared+with+AI+assistance%3B+reviewed+by+me.",
-   "crate": "ginux-instance",
-   "target_file": "crates/ginux-instance/src/lib.rs",
-   "hunk_line": 2783
+   "branch": "tests/process-views-capacity-count",
+   "title": "tests(process): pin task view enumeration capacity and count",
+   "url": "https://github.com/gmkurtzer/ginux/compare/main...hafid-logic:tests/process-views-capacity-count?quick_pull=1&title=tests%28process%29%3A+pin+task+view+enumeration+capacity+and+count&body=%23%23%23+What%0APins+%60ProcessTable%3A%3Aviews%60%3A+occupied+tasks+are+enumerated+in+slot+order+into%0Athe+caller%27s+buffer%2C+the+return+value+is+the+exact+number+written%2C+a+shorter%0Abuffer+truncates+at+capacity%2C+and+a+zero-length+buffer+yields+0+without%0Atouching+anything.%0A%0A%23%23%23+Why+it+matters%0AThis+is+the+procfs-style+task+enumeration+path%3A+stubbing+the+count+to+0+or+1%0Ahides+live+tasks+from+supervisors%2C+%60%3D%3D%60+-%3E+%60%21%3D%60+breaks+on+the+very+first+slot%0A%28always+reporting+an+empty+table%29%2C+and+%60%2B%3D%60+-%3E+%60-%3D%60+underflows.+No+existing%0Atest+calls+%60views%60%2C+so+every+mutation+survives.%0A%0A%23%23%23+Mutation+evidence+%28fail-then-pass%29%0A%7C+Mutant+%7C+Existing+suite+%7C+New+test+%7C%0A%7C---%7C---%7C---%7C%0A%7C+scan+filter+-%3E+%60false%60+%28count+0%29+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%29+%7C%0A%7C+%60count+%3D%3D+output.len%28%29%60+-%3E+%60%21%3D%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%29+%7C%0A%7C+%60count+%2B%3D+1%60+-%3E+%60-%3D%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%3A+underflow%29+%7C%0A%7C+capacity+break+removed+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%3A+2-slot+buffer%29+%7C%0A%0ABaseline+%28clean+tree+%2B+new+test%29%3A+PASS.+Reproduce%3A+%60cargo+test+-p+ginux-process+--lib+views_fills_capacity%60.%0A%0ASpec-Ref%3A+task+enumeration+contract+%28views+capacity%2C+exact+count%2C+slot+order%29%0A%0APrepared+with+AI+assistance%3B+reviewed+by+me.",
+   "crate": "ginux-process",
+   "target_file": "crates/ginux-process/src/lib.rs",
+   "hunk_line": 2083
   }
  ],
  "conflict_free_batch": [
   "tests/instance-contract-default-arms",
-  "tests/instance-kernel-grants-derive",
-  "tests/instance-network-source-ipv4",
-  "tests/instance-override-hooks-access-arms"
+  "tests/process-futex-remove-task",
+  "tests/process-views-capacity-count"
  ],
  "by_target_file": {
   "crates/ginux-instance/src/lib.rs": [
-   "tests/instance-contract-default-arms",
-   "tests/instance-kernel-grants-derive",
-   "tests/instance-network-source-ipv4",
-   "tests/instance-override-hooks-access-arms"
+   "tests/instance-contract-default-arms"
+  ],
+  "crates/ginux-process/src/lib.rs": [
+   "tests/process-futex-remove-task",
+   "tests/process-views-capacity-count"
   ]
  }
 }
