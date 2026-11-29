@@ -91,12 +91,12 @@
   }
  },
  "heartbeat": {
-  "last_run": "2026-11-29T07:39:53Z",
-  "last_conclusion": "success",
-  "last_success": "2026-11-29T07:39:53Z",
+  "last_run": "2026-11-29T08:33:03Z",
+  "last_conclusion": "failure",
+  "last_success": "2026-11-28T21:15:41Z",
   "alert_basis": "last_success",
   "source": "team-watcher (GitHub Actions)",
-  "checked": "2026-11-27T00:51:05Z",
+  "checked": "2026-11-29T08:33:03Z",
   "scheduling": "best-effort"
  },
  "alert_threshold_hours": 12,
