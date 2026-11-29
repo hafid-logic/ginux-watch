@@ -4,9 +4,10 @@
  "filter": "set_gid_allows_root_or_same_gid_and_denies_otherwise",
  "mutants": [
   {
-   "name": "uid-neq-to-eq",
-   "old": "        if self.uid != 0 && gid != self.gid {\n",
-   "new": "        if self.uid == 0 && gid != self.gid {\n"
+   "name": "denied-kind-invalid-state",
+   "old": "            return Err(ProcessError::PermissionDenied);\n",
+   "new": "            return Err(ProcessError::InvalidState);\n",
+   "context": "        if self.uid != 0 && gid != self.gid {\n            return Err(ProcessError::PermissionDenied);\n        }\n"
   },
   {
    "name": "stub-no-denial",

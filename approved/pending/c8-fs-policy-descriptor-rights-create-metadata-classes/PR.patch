@@ -1,6 +1,6 @@
-From 18d67d7dbcdf9c99d6adba469ca8c980e6290ec9 Mon Sep 17 00:00:00 2001
+From 564c712903ee1e7f35d243e85f664e557d2f88ca Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sun, 29 Nov 2026 08:40:04 +0000
+Date: Sun, 29 Nov 2026 10:02:35 +0000
 Subject: [PATCH] tests(fs-policy): pin descriptor rights CREATE and METADATA
  syscall classes
 

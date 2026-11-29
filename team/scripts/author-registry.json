@@ -110,23 +110,23 @@
   "name": "instance-execution-backend-override",
   "crate": "ginux-instance",
   "file": "crates/ginux-instance/src/lib.rs",
-  "fn": "execution_backend_override_maps_all_backends_and_rejects_unknown",
-  "filter": "execution_backend_override_maps_all_backends_and_rejects_unknown",
+  "fn": "execution_backend_override_intake_mapping_and_fail_closed",
+  "filter": "execution_backend_override_intake",
   "title": "tests(instance): pin execution.backend override intake mapping",
-  "test": "\n    #[test]\n    fn execution_backend_override_maps_all_backends_and_rejects_unknown() {\n        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        c.apply_override(b\"execution.backend\", b\"ptrace-sysemu\").unwrap();\n        assert!(matches!(c.execution_backend, ExecutionBackend::PtraceSysemu));\n        c.apply_override(b\"execution.backend\", b\"ptrace-native\").unwrap();\n        assert!(matches!(c.execution_backend, ExecutionBackend::PtraceNative));\n        c.apply_override(b\"execution.backend\", b\"interpreter\").unwrap();\n        assert!(matches!(c.execution_backend, ExecutionBackend::Interpreter));\n        assert!(c.apply_override(b\"execution.backend\", b\"bogus\").is_err());\n    }\n",
+  "test": "    #[test]\n    fn execution_backend_override_intake_mapping_and_fail_closed() {\n        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        c.apply_override(b\"execution.backend\", b\"\\\"interpreter\\\"\").unwrap();\n        assert!(matches!(c.execution_backend, ExecutionBackend::Interpreter));\n        // ptrace pairings are refused under the security profile\n        assert!(matches!(\n            c.apply_override(b\"execution.backend\", b\"\\\"ptrace-native\\\"\"),\n            Err(ConfigError::UnsupportedExecution)\n        ));\n        assert!(matches!(\n            c.apply_override(b\"execution.backend\", b\"\\\"ptrace-sysemu\\\"\"),\n            Err(ConfigError::UnsupportedExecution)\n        ));\n        // unknown backend names are refused fail-closed\n        assert!(matches!(\n            c.apply_override(b\"execution.backend\", b\"\\\"bogus\\\"\"),\n            Err(ConfigError::InvalidValue)\n        ));\n    }\n",
   "mutants": [
    {
-    "name": "del-execution-backend-arm",
-    "old": "            b\"execution.backend\" => {\n",
-    "new": ""
+    "name": "rename-interpreter-arm-literal",
+    "old": "                self.execution_backend = match parse_string::<32>(value)?.as_bytes() {\n                    b\"interpreter\" => ExecutionBackend::Interpreter,\n",
+    "new": "                self.execution_backend = match parse_string::<32>(value)?.as_bytes() {\n                    b\"interpreterx\" => ExecutionBackend::Interpreter,\n"
    },
    {
     "name": "del-ptrace-arms",
-    "old": "                    b\"ptrace-sysemu\" => ExecutionBackend::PtraceSysemu,\n                    b\"ptrace-native\" => ExecutionBackend::PtraceNative,\n",
-    "new": ""
+    "old": "                self.execution_backend = match parse_string::<32>(value)?.as_bytes() {\n                    b\"interpreter\" => ExecutionBackend::Interpreter,\n                    b\"ptrace-sysemu\" => ExecutionBackend::PtraceSysemu,\n                    b\"ptrace-native\" => ExecutionBackend::PtraceNative,\n",
+    "new": "                self.execution_backend = match parse_string::<32>(value)?.as_bytes() {\n"
    }
   ],
-  "body": "### What\nPins the `execution.backend` command-line override arm: `ptrace-sysemu`, `ptrace-native` and `interpreter` each map to their ExecutionBackend variant through `apply_override`, and an unknown backend name is rejected fail-closed.\n\n### Why it matters\nDeleting the override arm or the ptrace variant arms turns the request into UnknownField/InvalidValue, so operators lose per-override backend selection; the existing suite never drives this arm with any backend value, so every mutation survives today.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete arm `b\"execution.backend\"` | PASS (survives) | FAIL (killed) |\n| delete ptrace-sysemu + ptrace-native arms | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib execution_backend_override_maps`.\n\nSpec-Ref: execution backend override intake mapping (interpreter/ptrace-sysemu/ptrace-native, fail-closed)",
+  "body": "### What\nPins the `execution.backend` override intake mapping: `interpreter` is accepted under the security profile, ptrace pairings are refused with `UnsupportedExecution`, and unknown backend names are refused fail-closed with `InvalidValue`.\n\n### Why it matters\n`apply_override` walks the same validation rules as file configuration; deleting the backend arm or the ptrace arm lines silently changes which backend values reach the instance config. The existing suite drives the file-parse path (`accepts_native_ptrace_execution_pair`) but never the override path, so both mutations survive today.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| rename `b\"interpreter\"` arm literal (override path) | PASS (survives) | FAIL (killed) |\n| delete ptrace arm lines (override path) | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib execution_backend_override_intake`.\n\nSpec-Ref: execution.backend override intake mapping + fail-closed pairing gate",
   "insert_before_test": "parses_and_normalizes_versioned_config"
  },
  {
@@ -136,12 +136,13 @@
   "fn": "set_gid_allows_root_or_same_gid_and_denies_otherwise",
   "filter": "set_gid_allows_root_or_same_gid_and_denies_otherwise",
   "title": "tests(process): pin set_gid privilege boundary (root or same-gid only)",
-  "test": "\n    #[test]\n    fn set_gid_allows_root_or_same_gid_and_denies_otherwise() {\n        // root may adopt any gid\n        let mut root = Credentials::root();\n        assert!(root.set_gid(500).is_ok());\n        // an unprivileged caller may only reassert its current gid\n        let mut user = Credentials::unprivileged(1000, 0);\n        assert!(user.set_gid(0).is_ok());\n        assert!(user.set_gid(7777).is_err());\n    }\n",
+  "test": "    #[test]\n    fn set_gid_allows_root_or_same_gid_and_denies_otherwise() {\n        // root may adopt any gid\n        let mut root = Credentials::root();\n        assert!(root.set_gid(500).is_ok());\n        // an unprivileged caller may only reassert its current gid\n        let mut user = Credentials::unprivileged(1000, 0);\n        assert!(user.set_gid(0).is_ok());\n        assert!(matches!(user.set_gid(7777), Err(ProcessError::PermissionDenied)));\n    }\n",
   "mutants": [
    {
-    "name": "uid-neq-to-eq",
-    "old": "        if self.uid != 0 && gid != self.gid {\n",
-    "new": "        if self.uid == 0 && gid != self.gid {\n"
+    "name": "denied-kind-invalid-state",
+    "old": "            return Err(ProcessError::PermissionDenied);\n",
+    "new": "            return Err(ProcessError::InvalidState);\n",
+    "context": "        if self.uid != 0 && gid != self.gid {\n            return Err(ProcessError::PermissionDenied);\n        }\n"
    },
    {
     "name": "stub-no-denial",
@@ -149,7 +150,7 @@
     "new": "        Ok(())\n"
    }
   ],
-  "body": "### What\nPins `Credentials::set_gid`: root (uid 0) may adopt any gid; an unprivileged caller may only reassert its current gid and is denied otherwise with PermissionDenied.\n\n### Why it matters\n`set_gid` is the group-identity privilege boundary; inverting the uid check lets unprivileged callers adopt arbitrary groups, and stubbing the body drops the denial entirely. The existing suite never calls `set_gid`, so both mutants survive.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `self.uid != 0` -> `== 0` | PASS (survives) | FAIL (killed: root denied) |\n| stub body -> `Ok(())` | PASS (survives) | FAIL (killed: no denial) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-process --lib set_gid_allows`.\n\nSpec-Ref: group identity privilege boundary (root or same-gid only)",
+  "body": "### What\nPins `Credentials::set_gid`: root (uid 0) may adopt any gid; an unprivileged caller may only reassert its current gid, and the denial is exactly `ProcessError::PermissionDenied`.\n\n### Why it matters\nStubbing the body drops the denial entirely, and swapping the denial error kind changes the contract API consumers rely on, while every existing caller keeps passing — the gap is invisible without an exact-kind assertion.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| denial kind `PermissionDenied` -> `InvalidState` | PASS (survives) | FAIL (killed) |\n| stub body -> `Ok(())` | PASS (survives) | FAIL (killed: no denial) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-process --lib set_gid_allows`.\n\nSpec-Ref: group identity privilege boundary (root or same-gid only, PermissionDenied)",
   "insert_before_test": "wait_by_group_reaps_only_children_in_that_group"
  },
  {

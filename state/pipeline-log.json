@@ -89,21 +89,49 @@
   "prover_redispatch_1007": {
    "id": 46250741971,
    "workflow": "package-prover",
-   "status": "in_progress",
+   "status": "completed",
    "created": "2026-11-29T10:07:28Z",
    "head": "fe5282de",
    "head_contains": "--autostash fix + c10 wave (4 packages) + c9 pending (3) + smoke-guard",
    "url": "https://github.com/hafid-logic/ginux-watch/actions/runs/46250741971",
    "mode": "fire-and-forget — بلا انتظار/استطلاع",
    "proof_approved_utc": "غير مقاس (الجولة القادمة تقرأ اللقطة المنتهية)",
-   "push_confirmed_utc": "غير مقاس"
+   "push_confirmed_utc": "غير مقاس",
+   "conclusion": "success",
+   "proof_utc": "2026-11-29T10:08:17Z",
+   "proven": 5,
+   "proof_results": {
+    "fs-policy": "PROVEN",
+    "kernel-views": "PROVEN",
+    "process-drop-caps": "PROVEN",
+    "process-reap-thread": "PROVEN",
+    "vfs-write": "PROVEN",
+    "instance-execution": "BASELINE-FAIL(repaired)",
+    "set-gid": "NOT-PROVEN(mutant-swapped)",
+    "vfs-resolve": "NOT-PROVEN(withdrawn)"
+   }
+  },
+  "autopilot_1008": {
+   "id": 46250811882,
+   "workflow": "pipeline-autopilot",
+   "conclusion": "success",
+   "created": "2026-11-29T10:08:19Z",
+   "updated": "2026-11-29T10:09:53Z",
+   "pushed_to_fork_utc": "2026-11-29T10:09:49Z",
+   "branches": [
+    "tests/fs-policy-descriptor-rights-create-metadata-classes",
+    "tests/kernel-views-cgroup-read-arms-and-path-limit",
+    "tests/process-drop-capabilities-mask",
+    "tests/process-reap-thread-retirement-gate",
+    "tests/vfs-write-file-size-boundary"
+   ]
   }
  },
  "timings": {
   "dispatch_to_runner_start_s": "0s (46197739011: created==started 22:39:23Z)",
   "runner_wait_s": "0s",
-  "proof_s": "62s (46197739011: 22:39:23Z→22:40:25Z) — بلا إثباتات: فشل pull-rebase بشجرة متسخة بعد أرشفة views",
-  "proof_to_fork_s": "غير مقاس — autopilot نجح بto_push=0 (لا مثبتات للدفع)",
+  "proof_s": "49s (46250741971: 10:07:28Z→10:08:17Z) — 5 مثبتات من 8 (بوابة صارمة: survives+killed)",
+  "proof_to_fork_s": "92s (اعتماد الإثبات 10:08:17Z → دفع الفورك 10:09:49Z عبر autopilot 46250811882)",
   "agent_lease_to_delivery_s": "177s (2:57) — أحداث lease 22:36:26Z → push ceb8df4 22:39:23Z",
   "prover_redispatch_note": "3 موجات معطلة (08:40/08:43/09:20Z) قبل هبوط إصلاح --autostash مع fe5282de؛ إعادة الجدولة 10:07:28Z"
  },
@@ -118,5 +146,6 @@
   "kernel-views-cgroup-read-arms-and-path-limit": "قيد الإثبات (pending)",
   "oci-tar-path-and-api-registry-guards": "منسحبة → followups: ناجية واحدة لكل دالة (tar_path=1، api_registry=1) — لا عقد مفرد نقي ≥2"
  },
- "root_cause_2": "package-prover.yml:43 'git pull --rebase -X theirs' failed 3x on unstaged archive renames (22:39:53→22:40:08Z) then the run exited success with ZERO proofs; the c9 packages were never proved. Fix: --autostash (existing pattern at fuzz.yml:199)."
+ "root_cause_2": "package-prover.yml:43 'git pull --rebase -X theirs' failed 3x on unstaged archive renames (22:39:53→22:40:08Z) then the run exited success with ZERO proofs; the c9 packages were never proved. Fix: --autostash (existing pattern at fuzz.yml:199).",
+ "gate_note": "الجولة 2 للإصلاحات: instance(قيم TOML مقتبسة + طفرات مسبقة التفرد بمسار التجاوز) وset-gid(طفرة نوع الخطأ) اجتازتا 10/10 فحوص بوابة محلية؛ vfs-resolve مسحوبة (survives=false ×3 — التغطية القائمة تكشف الطفرات)؛ ربط prover→autopilot عبر API يصطدم بـ403 (PIPELINE_PAT يحمل contents:write فقط) — جدولة cron تغطي التعافي (الدفع تم خلال 92s)"
 }

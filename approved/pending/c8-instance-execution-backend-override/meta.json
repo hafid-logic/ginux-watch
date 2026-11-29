@@ -1,17 +1,17 @@
 {
  "crate": "ginux-instance",
  "file": "crates/ginux-instance/src/lib.rs",
- "filter": "execution_backend_override_maps_all_backends_and_rejects_unknown",
+ "filter": "execution_backend_override_intake",
  "mutants": [
   {
-   "name": "del-execution-backend-arm",
-   "old": "            b\"execution.backend\" => {\n",
-   "new": ""
+   "name": "rename-interpreter-arm-literal",
+   "old": "                self.execution_backend = match parse_string::<32>(value)?.as_bytes() {\n                    b\"interpreter\" => ExecutionBackend::Interpreter,\n",
+   "new": "                self.execution_backend = match parse_string::<32>(value)?.as_bytes() {\n                    b\"interpreterx\" => ExecutionBackend::Interpreter,\n"
   },
   {
    "name": "del-ptrace-arms",
-   "old": "                    b\"ptrace-sysemu\" => ExecutionBackend::PtraceSysemu,\n                    b\"ptrace-native\" => ExecutionBackend::PtraceNative,\n",
-   "new": ""
+   "old": "                self.execution_backend = match parse_string::<32>(value)?.as_bytes() {\n                    b\"interpreter\" => ExecutionBackend::Interpreter,\n                    b\"ptrace-sysemu\" => ExecutionBackend::PtraceSysemu,\n                    b\"ptrace-native\" => ExecutionBackend::PtraceNative,\n",
+   "new": "                self.execution_backend = match parse_string::<32>(value)?.as_bytes() {\n"
   }
  ],
  "insert_line": 2445

@@ -1,6 +1,6 @@
-From 87950d74296c6cb9cc072f7efac4449e688b34c6 Mon Sep 17 00:00:00 2001
+From 850ed5f85bfec0d59a45dbe260b3215a00b7a881 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sun, 29 Nov 2026 08:40:05 +0000
+Date: Sun, 29 Nov 2026 10:02:36 +0000
 Subject: [PATCH] tests(process): pin set_gid privilege boundary (root or
  same-gid only)
 
@@ -24,7 +24,7 @@ Spec-Ref: group identity privilege boundary (root or same-gid only)
  1 file changed, 11 insertions(+)
 
 diff --git a/crates/ginux-process/src/lib.rs b/crates/ginux-process/src/lib.rs
-index 7d32f8d9..37380986 100644
+index 7d32f8d9..b7f7f3d70b3d79568e09153a933892fbdb4346c5 100644
 --- a/crates/ginux-process/src/lib.rs
 +++ b/crates/ginux-process/src/lib.rs
 @@ -1653,6 +1653,17 @@ mod tests {
@@ -39,7 +39,7 @@ index 7d32f8d9..37380986 100644
 +        // an unprivileged caller may only reassert its current gid
 +        let mut user = Credentials::unprivileged(1000, 0);
 +        assert!(user.set_gid(0).is_ok());
-+        assert!(user.set_gid(7777).is_err());
++        assert!(matches!(user.set_gid(7777), Err(ProcessError::PermissionDenied)));
 +    }
 +
      #[test]

@@ -121,8 +121,11 @@ def main():
             with (ROOT/"state/pipeline-log.jsonl").open("a") as f:
                 f.write(json.dumps({"ts": now, "event": "proof-approved", "pkg": k}) + "\n")
             try:
-                from task_lease import release as _release
-                _release(k, "delivered")
+                import importlib.util as _ilu
+                _spec = _ilu.spec_from_file_location("task_lease", str(ROOT / "team/scripts/task-lease.py"))
+                _mod = _ilu.module_from_spec(_spec)
+                _spec.loader.exec_module(_mod)
+                _mod.release(k, "delivered")
             except Exception as _e:
                 print("lease-release err", _e)
     dispatch_autopilot(out)

@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-29T10:09:38Z",
+ "generated_utc": "2026-11-29T10:30:09Z",
  "reserves": [
   {
    "branch": "tests/fs-policy-descriptor-rights-create-metadata-classes",
@@ -32,22 +32,13 @@
    "crate": "ginux-process",
    "target_file": "crates/ginux-process/src/lib.rs",
    "hunk_line": 1996
-  },
-  {
-   "branch": "tests/vfs-write-file-size-boundary",
-   "title": "tests(vfs): pin the exact overlay file size boundary on write",
-   "url": "https://github.com/gmkurtzer/ginux/compare/main...hafid-logic:tests/vfs-write-file-size-boundary?quick_pull=1&title=tests%28vfs%29%3A+pin+the+exact+overlay+file+size+boundary+on+write&body=%23%23%23+What%0APins+the+write+boundary+of+overlay+files%3A+a+write+whose+end+offset+equals%0AFILE_SIZE+exactly+is+admitted+and+reports+the+written+length%2C+while+a+write%0Athat+would+end+one+byte+past+the+limit+fails+closed+with+FileTooLarge.%0A%0A%23%23%23+Why+it+matters%0AShifting+the+comparison+to+%60%3E%3D%60+rejects+every+full-size+file+and+to+%60%3D%3D%60%0Adisables+the+bound+entirely+%28the+next+write+slices+past+the+backing+array%0Aand+panics%29.+The+existing+write+tests+stop+short+of+the+exact+boundary%2C+so%0Aboth+mutations+survive+today.%0A%0A%23%23%23+Mutation+evidence+%28fail-then-pass%29%0A%7C+Mutant+%7C+Existing+suite+%7C+New+test+%7C%0A%7C---%7C---%7C---%7C%0A%7C+%60end+%3E+FILE_SIZE%60+-%3E+%60%3E%3D%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%29+%7C%0A%7C+%60end+%3E+FILE_SIZE%60+-%3E+%60%3D%3D%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%29+%7C%0A%0ABaseline+%28clean+tree+%2B+new+test%29%3A+PASS.+Reproduce%3A+%60cargo+test+-p+ginux-vfs+--lib+write_enforces_the_exact_file_size_boundary%60.%0A%0ASpec-Ref%3A+vfs+overlay+write+path%3A+exact+FILE_SIZE+admission+boundary%0A",
-   "crate": "ginux-vfs",
-   "target_file": "crates/ginux-vfs/src/lib.rs",
-   "hunk_line": 918
   }
  ],
  "conflict_free_batch": [
   "tests/fs-policy-descriptor-rights-create-metadata-classes",
   "tests/kernel-views-cgroup-read-arms-and-path-limit",
   "tests/process-drop-capabilities-mask",
-  "tests/process-reap-thread-retirement-gate",
-  "tests/vfs-write-file-size-boundary"
+  "tests/process-reap-thread-retirement-gate"
  ],
  "by_target_file": {
   "crates/ginux-fs-policy/src/lib.rs": [
@@ -59,9 +50,6 @@
   "crates/ginux-process/src/lib.rs": [
    "tests/process-drop-capabilities-mask",
    "tests/process-reap-thread-retirement-gate"
-  ],
-  "crates/ginux-vfs/src/lib.rs": [
-   "tests/vfs-write-file-size-boundary"
   ]
  }
 }

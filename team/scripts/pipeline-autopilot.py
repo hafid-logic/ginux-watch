@@ -233,6 +233,37 @@ def maybe_dispatch_prover(repo):
     except Exception as e:
         print("prover dispatch err", e)
 
+
+
+def maybe_dispatch_prover(repo):
+    """Phase-12: when author-registry.json changed since the last autopilot run,
+    dispatch package-prover.yml so new stock gets proven without manual waits."""
+    import hashlib
+    gt = os.environ.get("GITHUB_TOKEN")
+    if not gt:
+        return
+    reg = Path("team/scripts/author-registry.json")
+    if not reg.exists():
+        return
+    h = hashlib.sha256(reg.read_bytes()).hexdigest()
+    lj = Path("state/last-registry-sha.txt")
+    old = lj.read_text().strip() if lj.exists() else ""
+    if h == old:
+        return
+    body = json.dumps({"ref": "main"}).encode()
+    req = urllib.request.Request(
+        "https://api.github.com/repos/" + repo + "/actions/workflows/package-prover.yml/dispatches",
+        data=body, method="POST",
+        headers={"Authorization": "Bearer " + gt, "Accept": "application/vnd.github+json",
+                 "User-Agent": "pipeline-autopilot", "Content-Type": "application/json"})
+    try:
+        urllib.request.urlopen(req, timeout=30)
+        lj.parent.mkdir(exist_ok=True)
+        lj.write_text(h)
+        print("package-prover dispatched (registry changed)")
+    except Exception as e:
+        print("prover dispatch err", e)
+
 def main():
     global UP
     if "--selftest" in sys.argv: return selftest()

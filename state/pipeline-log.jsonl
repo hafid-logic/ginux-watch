@@ -24,9 +24,8 @@
 {"event": "lease-released", "task": "c10-process-drop-capabilities-mask", "status": "delivered", "held_s": 6.711892, "ts": "2026-11-29T08:40:09Z"}
 {"ts": "2026-11-29T08:40:09Z", "event": "measure", "batch": "c10", "sent": 4, "local_baseline_green": 4, "prover": "push-trigger", "run_url": "غير مقاس — يلتقطه المراقب"}
 {"ts": "2026-11-29T10:08:42Z", "event": "redispatch", "batch": "c10+c9", "run": 46250741971, "head": "fe5282de", "blocked_runs": [46243706361, 46243919367, 46246903701], "fix": "pull --rebase --autostash (prover+autopilot)", "pending_packages": 8, "c10_leases": "released(delivered)x4"}
-{"ts": "2026-11-29T10:10:29Z", "event": "proof-approved", "pkg": "c8-fs-policy-descriptor-rights-create-metadata-classes"}
-{"ts": "2026-11-29T10:10:29Z", "event": "proof-approved", "pkg": "c8-kernel-views-cgroup-read-arms-and-path-limit"}
-{"ts": "2026-11-29T10:10:29Z", "event": "proof-approved", "pkg": "c8-process-drop-capabilities-mask"}
-{"ts": "2026-11-29T10:10:29Z", "event": "proof-approved", "pkg": "c8-process-reap-thread-retirement-gate"}
-{"ts": "2026-11-29T10:10:29Z", "event": "proof-approved", "pkg": "c8-vfs-write-file-size-boundary"}
-{"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46250934284-20261129T101029Z", "ts": "2026-11-29T10:10:29Z"}
+{"event": "lease-released", "task": "c8-fs-policy-descriptor-rights-create-metadata-classes", "status": "delivered", "held_s": 42793.687881, "ts": "2026-11-29T10:29:39Z"}
+{"event": "lease-released", "task": "c8-kernel-views-cgroup-read-arms-and-path-limit", "status": "delivered", "held_s": 42793.68817, "ts": "2026-11-29T10:29:39Z"}
+{"event": "lease-released", "task": "c8-vfs-write-file-size-boundary", "status": "delivered", "held_s": 42793.688295, "ts": "2026-11-29T10:29:39Z"}
+{"event": "lease-released", "task": "c8-vfs-resolve-components-dot-and-anchor-guards", "status": "withdrawn", "held_s": 42793.688389, "ts": "2026-11-29T10:29:39Z"}
+{"ts": "2026-11-29T10:30:09Z", "event": "fix-wave", "batch": "c10-fix", "gate_checks": "10/10 local (baseline+survive+kill x2 packages)", "repaired": ["c8-instance-execution-backend-override", "c8-process-set-gid-privilege-guard"], "withdrawn": ["c8-vfs-resolve-components-dot-and-anchor-guards (survives=false x3)"], "pushed_to_fork": 5, "proof_s": 49, "proof_to_fork_s": 92}
