@@ -23,4 +23,14 @@
 {"event": "lease-released", "task": "c10-process-reap-thread-retirement-gate", "status": "delivered", "held_s": 6.688316, "ts": "2026-11-29T08:40:09Z"}
 {"event": "lease-released", "task": "c10-process-drop-capabilities-mask", "status": "delivered", "held_s": 6.711892, "ts": "2026-11-29T08:40:09Z"}
 {"ts": "2026-11-29T08:40:09Z", "event": "measure", "batch": "c10", "sent": 4, "local_baseline_green": 4, "prover": "push-trigger", "run_url": "غير مقاس — يلتقطه المراقب"}
-{"ts": "2026-11-29T10:08:42Z", "event": "redispatch", "batch": "c10+c9", "run": 46250741971, "head": "fe5282de", "blocked_runs": [46243706361, 46243919367, 46246903701], "fix": "pull --rebase --autostash (prover+autopilot)", "pending_packages": 8, "c10_leases": "released(delivered)x4"}
+{"ts": "2026-11-29T10:08:10Z", "event": "proof-approved", "pkg": "c8-fs-policy-descriptor-rights-create-metadata-classes"}
+{"ts": "2026-11-29T10:08:10Z", "event": "proof-approved", "pkg": "c8-kernel-views-cgroup-read-arms-and-path-limit"}
+{"ts": "2026-11-29T10:08:10Z", "event": "proof-approved", "pkg": "c8-process-drop-capabilities-mask"}
+{"ts": "2026-11-29T10:08:10Z", "event": "proof-approved", "pkg": "c8-process-reap-thread-retirement-gate"}
+{"ts": "2026-11-29T10:08:10Z", "event": "proof-approved", "pkg": "c8-vfs-write-file-size-boundary"}
+{"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46250741971-20261129T100810Z", "ts": "2026-11-29T10:08:10Z"}
+{"ts": "2026-11-29T10:09:00Z", "event": "push", "pushed": "tests/fs-policy-descriptor-rights-create-metadata-classes", "pkg": "c8-fs-policy-descriptor-rights-create-metadata-classes", "ok": true, "correlation": "46250811882"}
+{"ts": "2026-11-29T10:09:01Z", "event": "push", "pushed": "tests/kernel-views-cgroup-read-arms-and-path-limit", "pkg": "c8-kernel-views-cgroup-read-arms-and-path-limit", "ok": true, "correlation": "46250811882"}
+{"ts": "2026-11-29T10:09:03Z", "event": "push", "pushed": "tests/process-drop-capabilities-mask", "pkg": "c8-process-drop-capabilities-mask", "ok": true, "correlation": "46250811882"}
+{"ts": "2026-11-29T10:09:05Z", "event": "push", "pushed": "tests/process-reap-thread-retirement-gate", "pkg": "c8-process-reap-thread-retirement-gate", "ok": true, "correlation": "46250811882"}
+{"ts": "2026-11-29T10:09:07Z", "event": "push", "pushed": "tests/vfs-write-file-size-boundary", "pkg": "c8-vfs-write-file-size-boundary", "ok": true, "correlation": "46250811882"}
