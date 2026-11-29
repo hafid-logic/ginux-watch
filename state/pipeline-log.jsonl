@@ -83,3 +83,5 @@
 {"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46305168398-20261129T201259Z", "ts": "2026-11-29T20:13:00Z"}
 {"ts": "2026-11-29T20:14:28Z", "event": "proof-approved", "pkg": "c8-instance-derive-grants-device-read-write"}
 {"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46305313689-20261129T201428Z", "ts": "2026-11-29T20:14:28Z"}
+{"ts": "2026-11-29T20:17:15Z", "event": "proof-approved", "pkg": "c8-instance-derive-grants-device-read-write"}
+{"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46305590002-20261129T201715Z", "ts": "2026-11-29T20:17:16Z"}

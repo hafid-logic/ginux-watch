@@ -19,7 +19,7 @@
     "killed": true
    }
   ],
-  "patch_sha256": "a8f8f1452d1af27287e6ea98d2d0c614491d1e5406c31fcf6aa4f8a2be80fc46"
+  "patch_sha256": "3ea531f340b4e67a27ec52ea7840734a69dafe8657d36c6e03cb943f53759125"
  },
  "c8-vfs-resolve-components-dot-and-anchor-guards": {
   "proven": false,
@@ -49,6 +49,6 @@
     "killed": true
    }
   ],
-  "patch_sha256": "3451f3ae6134a99a6b265f5c005484bb670182957b1ed3f403e5393a0032d523"
+  "patch_sha256": "946f164aa5d5f27f4fd7f30762fda98788b2746879ac32cbf204714288453f05"
  }
 }
