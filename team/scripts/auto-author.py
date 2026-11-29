@@ -101,6 +101,16 @@ def jit_ok(src, mutants):
             return False, mu["name"]
     return True, None
 
+def additive_diff_gate(work, target_file):
+    import subprocess as _sp
+    d=_sp.run(["git","-C",str(work),"diff","origin/main...HEAD","--",target_file],capture_output=True,text=True).stdout
+    deleted=[l for l in d.splitlines() if l.startswith("-") and not l.startswith("---")]
+    if deleted: return "DIFF_NOT_PURE_ADDITIVE"
+    added="\n".join(l for l in d.splitlines() if l.startswith("+") and not l.startswith("+++"))
+    if "#[test]" not in added or "fn " not in added: return "NO_NEW_TEST_FN"
+    return None
+def commit_msg_ok(msg):
+    return msg.count("Spec-Ref:")==1 and msg.rstrip().endswith("Prepared with AI assistance; reviewed by me.") and msg.count("Prepared with AI assistance; reviewed by me.")==1
 def main():
     if not (U/".git").exists():
         subprocess.run(["git","clone","--quiet","https://github.com/gmkurtzer/ginux.git",str(U)],check=True)
@@ -133,6 +143,12 @@ def main():
             skipped.append(e["name"]+"(no-mod-tests)"); continue
         f.write_text(s[:i]+"\n"+e["test"]+s[i:])
         subprocess.run(["cargo","fmt","-p",e["crate"]],cwd=U,env={**os.environ,"CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS":"","RUSTFLAGS":""},capture_output=True)
+        chk=subprocess.run(["cargo","fmt","-p",e["crate"],"--","--check"],cwd=U,capture_output=True)
+        if chk.returncode!=0:
+            print("FMT_GATE_FAIL",e["name"]); continue
+        dg=additive_diff_gate(U,e["file"])
+        if dg:
+            print("DIFF_GATE_FAIL",e["name"],dg); continue
         subprocess.run(["git","-C",str(U),"add","-A"],check=True)
         subprocess.run(["git","-C",str(U),"commit","-q","-m",e["title"],"-m",with_spec_ref(e["body"],e)],check=True)
         patch=subprocess.run(["git","-C",str(U),"format-patch","-1","--stdout"],capture_output=True,text=True).stdout
