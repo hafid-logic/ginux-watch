@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-29T10:30:09Z",
+ "generated_utc": "2026-11-29T10:32:16Z",
  "reserves": [
   {
    "branch": "tests/fs-policy-descriptor-rights-create-metadata-classes",
@@ -8,6 +8,14 @@
    "crate": "ginux-fs-policy",
    "target_file": "crates/ginux-fs-policy/src/lib.rs",
    "hunk_line": 2420
+  },
+  {
+   "branch": "tests/instance-execution-backend-override",
+   "title": "tests(instance): pin execution.backend override intake mapping",
+   "url": "https://github.com/gmkurtzer/ginux/compare/main...hafid-logic:tests/instance-execution-backend-override?quick_pull=1&title=tests%28instance%29%3A+pin+execution.backend+override+intake+mapping&body=%23%23%23+What%0APins+the+%60execution.backend%60+override+intake+mapping%3A+%60interpreter%60+is+accepted+under+the+security+profile%2C+ptrace+pairings+are+refused+with+%60UnsupportedExecution%60%2C+and+unknown+backend+names+are+refused+fail-closed+with+%60InvalidValue%60.%0A%0A%23%23%23+Why+it+matters%0A%60apply_override%60+walks+the+same+validation+rules+as+file+configuration%3B+deleting+the+backend+arm+or+the+ptrace+arm+lines+silently+changes+which+backend+values+reach+the+instance+config.+The+existing+suite+drives+the+file-parse+path+%28%60accepts_native_ptrace_execution_pair%60%29+but+never+the+override+path%2C+so+both+mutations+survive+today.%0A%0A%23%23%23+Mutation+evidence+%28fail-then-pass%29%0A%7C+Mutant+%7C+Existing+suite+%7C+New+test+%7C%0A%7C---%7C---%7C---%7C%0A%7C+rename+%60b%22interpreter%22%60+arm+literal+%28override+path%29+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%29+%7C%0A%7C+delete+ptrace+arm+lines+%28override+path%29+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%29+%7C%0A%0ABaseline+%28clean+tree+%2B+new+test%29%3A+PASS.+Reproduce%3A+%60cargo+test+-p+ginux-instance+--lib+execution_backend_override_intake%60.%0A%0ASpec-Ref%3A+execution.backend+override+intake+mapping+%2B+fail-closed+pairing+gate",
+   "crate": "ginux-instance",
+   "target_file": "crates/ginux-instance/src/lib.rs",
+   "hunk_line": 2443
   },
   {
    "branch": "tests/kernel-views-cgroup-read-arms-and-path-limit",
@@ -24,32 +32,26 @@
    "crate": "ginux-process",
    "target_file": "crates/ginux-process/src/lib.rs",
    "hunk_line": 2173
-  },
-  {
-   "branch": "tests/process-reap-thread-retirement-gate",
-   "title": "tests(process): pin reap_thread retirement gate (exited non-leader threads only)",
-   "url": "https://github.com/gmkurtzer/ginux/compare/main...hafid-logic:tests/process-reap-thread-retirement-gate?quick_pull=1&title=tests%28process%29%3A+pin+reap_thread+retirement+gate+%28exited+non-leader+threads+only%29&body=%23%23%23+What%0APins+%60ProcessTable%3A%3Areap_thread%60%3A+a+running+thread+is+rejected%2C+a+signaled-dead+non-leader+thread+retires+and+its+slot+empties%2C+and+a+process+leader+is+never+waitable+through+this+path+even+when+exited.%0A%0A%23%23%23+Why+it+matters%0A%60reap_thread%60+is+the+fast+retirement+path+for+dead+threads%3B+stubbing+it+leaks+exited+threads+forever%2C+and+flipping+the+leader%2Frunning+guard+to+%60%26%26%60+lets+callers+reap+process+leaders%2C+corrupting+wait+semantics.+The+existing+suite+never+calls+%60reap_thread%60%2C+so+both+mutants+survive.%0A%0A%23%23%23+Mutation+evidence+%28fail-then-pass%29%0A%7C+Mutant+%7C+Existing+suite+%7C+New+test+%7C%0A%7C---%7C---%7C---%7C%0A%7C+stub+body+-%3E+%60Ok%28%28%29%29%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%3A+running+thread+reaped%29+%7C%0A%7C+leader%2Frunning+guard+%60%7C%7C%60+-%3E+%60%26%26%60+%7C+PASS+%28survives%29+%7C+FAIL+%28killed%3A+exited+leader+reaped%29+%7C%0A%0ABaseline+%28clean+tree+%2B+new+test%29%3A+PASS.+Reproduce%3A+%60cargo+test+-p+ginux-process+--lib+reap_thread_retires%60.%0A%0ASpec-Ref%3A+thread+retirement+contract+%28exited+non-leader+only%2C+slot+emptied%29",
-   "crate": "ginux-process",
-   "target_file": "crates/ginux-process/src/lib.rs",
-   "hunk_line": 1996
   }
  ],
  "conflict_free_batch": [
   "tests/fs-policy-descriptor-rights-create-metadata-classes",
+  "tests/instance-execution-backend-override",
   "tests/kernel-views-cgroup-read-arms-and-path-limit",
-  "tests/process-drop-capabilities-mask",
-  "tests/process-reap-thread-retirement-gate"
+  "tests/process-drop-capabilities-mask"
  ],
  "by_target_file": {
   "crates/ginux-fs-policy/src/lib.rs": [
    "tests/fs-policy-descriptor-rights-create-metadata-classes"
   ],
+  "crates/ginux-instance/src/lib.rs": [
+   "tests/instance-execution-backend-override"
+  ],
   "crates/ginux-kernel-views/src/cgroup.rs": [
    "tests/kernel-views-cgroup-read-arms-and-path-limit"
   ],
   "crates/ginux-process/src/lib.rs": [
-   "tests/process-drop-capabilities-mask",
-   "tests/process-reap-thread-retirement-gate"
+   "tests/process-drop-capabilities-mask"
   ]
  }
 }
