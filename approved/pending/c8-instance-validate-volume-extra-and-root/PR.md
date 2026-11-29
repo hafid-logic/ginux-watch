@@ -9,6 +9,4 @@ Targeted mutants op2val-2213c31 and op2val-2219c9 survive the existing suite; th
 
 Spec-Ref: volume mount validation (exact three fields, no host-root target)
 
-Spec-Ref: volume mount validation (exact three fields, no host-root target)
-
 Prepared with AI assistance; reviewed by me.

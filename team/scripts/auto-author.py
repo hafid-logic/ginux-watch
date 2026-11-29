@@ -20,7 +20,7 @@ for _k,_v in (("GIT_AUTHOR_NAME","ginux-watch-agent"),("GIT_AUTHOR_EMAIL","actio
 
 from pathlib import Path
 import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parent))
-from spec_ref import with_spec_ref
+from spec_ref import with_spec_ref, single_spec_ref_gate
 ROOT = Path(__file__).resolve().parents[2]
 U = Path("/tmp/author-upstream")
 REG = json.loads((ROOT/"team/scripts/author-registry.json").read_text())
@@ -157,6 +157,9 @@ def main():
         (d/"meta.json").write_text(json.dumps({"crate":e["crate"],"file":e["file"],"filter":e["filter"],"mutants":e["mutants"],"insert_line":s[:i].count("\n")+1},indent=1))
         (d/"PR.title").write_text(e["title"]+"\n")
         (d/"PR.md").write_text(with_spec_ref(e["body"],e))
+        _pr=(d/"PR.md").read_text()
+        if single_spec_ref_gate(_pr):
+            print("DUPLICATE_SPEC_REF",e["name"]); continue
         made.append(e["name"])
     print("auto-authored:",made)
     print("skipped:",skipped)

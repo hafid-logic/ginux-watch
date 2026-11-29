@@ -17,4 +17,7 @@ existing suite never drives these guards.
 | delete NUL guard | PASS (survives) | FAIL (killed) |
 
 Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-vfs --lib resolve_components_walks_dots_and_root_exactly`.
+
 Spec-Ref: crates/ginux-vfs/src/lib.rs resolve_components - harvest T-live score 24, 4 live mutants; single walking contract, 3 same-behavior guards
+
+Prepared with AI assistance; reviewed by me.

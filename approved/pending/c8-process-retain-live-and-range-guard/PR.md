@@ -9,6 +9,4 @@ Targeted mutants op2val-1315c18 and op2val-1315c26 survive the existing suite; t
 
 Spec-Ref: pipe end retention contract (live in-range increment, out-of-range safe no-op)
 
-Spec-Ref: pipe end retention contract (live in-range increment, out-of-range safe no-op)
-
 Prepared with AI assistance; reviewed by me.

@@ -9,6 +9,7 @@ Runs inside pipeline-autopilot every cycle (runner, PIPELINE_PAT). --selftest of
 import json, os, subprocess, sys
 from pathlib import Path
 import urllib.request
+from spec_ref import single_spec_ref_gate
 ROOT = Path(__file__).resolve().parents[2]
 
 def cfg():
