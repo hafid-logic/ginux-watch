@@ -2,7 +2,7 @@
  "c8-instance-derive-grants-device-read-write": {
   "proven": true,
   "baseline": true,
-  "base_sha": "06a09817cf3f42250111afb04999bcdad6782b9a",
+  "base_sha": "de9a254c66cace36ec888cac249cfd96f89a03d6",
   "mutants": [
    {
     "name": "del-595c12",
@@ -21,10 +21,32 @@
   ],
   "patch_sha256": "3ea531f340b4e67a27ec52ea7840734a69dafe8657d36c6e03cb943f53759125"
  },
+ "c8-process-retain-live-and-range-guard": {
+  "proven": true,
+  "baseline": true,
+  "base_sha": "de9a254c66cace36ec888cac249cfd96f89a03d6",
+  "mutants": [
+   {
+    "name": "op2val-1315c18",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "op2val-1315c26",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   }
+  ],
+  "patch_sha256": "c6f9d35bbe616c6d70ba4b43d6c72d4ce49287638834d06fa1b2dc4e1275650f"
+ },
  "c8-vfs-resolve-components-dot-and-anchor-guards": {
   "proven": false,
   "baseline": true,
-  "base_sha": "06a09817cf3f42250111afb04999bcdad6782b9a",
+  "base_sha": "de9a254c66cace36ec888cac249cfd96f89a03d6",
   "mutants": [
    {
     "name": "del-dot-skip",
