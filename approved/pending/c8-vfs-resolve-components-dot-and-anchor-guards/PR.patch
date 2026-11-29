@@ -1,6 +1,6 @@
-From 7154f930373fc8e050a8aa1657713276a5f42815 Mon Sep 17 00:00:00 2001
+From 8e107c133620585ff1c5c65bd0114c7c6760908e Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sun, 29 Nov 2026 20:10:01 +0000
+Date: Sun, 29 Nov 2026 20:16:41 +0000
 Subject: [PATCH] tests(vfs): pin resolve_components dot skipping and root
  anchoring
 
@@ -69,5 +69,5 @@ index ac67ae31..c4bafb47 100644
      fn validates_lookup_and_symlink_components() {
          let bytes = index_bytes();
 -- 
-2.47.3
+2.56.1
 

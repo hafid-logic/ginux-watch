@@ -1,6 +1,6 @@
-From 69882b16092d9f2c4e554f607c3abd9217628bb4 Mon Sep 17 00:00:00 2001
+From 17270453d07e4b85d5882610ee8a363e6d8bbf23 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sun, 29 Nov 2026 20:10:01 +0000
+Date: Sun, 29 Nov 2026 20:16:41 +0000
 Subject: [PATCH] tests(instance): pin derive_contract_grants device read/write
  arms yield device.** rules
 
@@ -53,5 +53,5 @@ index 71bad099..a2acd07a 100644
      fn finish_preserves_explicit_workdir_and_rejects_partial_recipe() {
          let src = VALID.replace("id = \"demo\"", "id = \"demo\"\nworkdir = \"/custom\"");
 -- 
-2.47.3
+2.56.1
 
