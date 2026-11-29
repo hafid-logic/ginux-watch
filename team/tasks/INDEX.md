@@ -1,7 +1,7 @@
 # Task index — contribution pipeline (phase-12, auto-refreshed)
 
-Read `docs/PIPELINE-PLAYBOOK.md` first. Cap: 5 open upstream PRs; preparation uncapped.
-Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait: no runner polling in sessions.
+Rendered 2026-11-29T20:08:51Z by team/scripts/gen-index.py. Cap: 5 open upstream PRs.
+Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait sessions.
 
 ## STOCK (auto-authored, awaiting proof)
 - packages: c8-instance-derive-grants-device-read, c8-vfs-resolve-components-dot-and-anchor-guards
