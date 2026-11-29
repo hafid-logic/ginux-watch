@@ -40,4 +40,14 @@
 {"ts": "2026-11-29T10:30:58Z", "event": "proof-approved", "pkg": "c8-vfs-write-file-size-boundary"}
 {"event": "lease-released", "task": "c8-vfs-write-file-size-boundary", "status": "delivered", "held_s": 42872.694875, "ts": "2026-11-29T10:30:58Z"}
 {"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46252629509-20261129T103058Z", "ts": "2026-11-29T10:30:59Z"}
-{"ts": "2026-11-29T10:31:46Z", "event": "push", "pushed": "tests/instance-execution-backend-override", "pkg": "c8-instance-execution-backend-override", "ok": true, "correlation": "46252703524"}
+{"ts": "2026-11-29T10:33:19Z", "event": "proof-approved", "pkg": "c8-fs-policy-descriptor-rights-create-metadata-classes"}
+{"event": "lease-released", "task": "c8-fs-policy-descriptor-rights-create-metadata-classes", "status": "delivered", "held_s": 43013.436053, "ts": "2026-11-29T10:33:19Z"}
+{"ts": "2026-11-29T10:33:19Z", "event": "proof-approved", "pkg": "c8-instance-execution-backend-override"}
+{"ts": "2026-11-29T10:33:19Z", "event": "proof-approved", "pkg": "c8-kernel-views-cgroup-read-arms-and-path-limit"}
+{"event": "lease-released", "task": "c8-kernel-views-cgroup-read-arms-and-path-limit", "status": "delivered", "held_s": 43013.436644, "ts": "2026-11-29T10:33:19Z"}
+{"ts": "2026-11-29T10:33:19Z", "event": "proof-approved", "pkg": "c8-process-drop-capabilities-mask"}
+{"ts": "2026-11-29T10:33:19Z", "event": "proof-approved", "pkg": "c8-process-reap-thread-retirement-gate"}
+{"ts": "2026-11-29T10:33:19Z", "event": "proof-approved", "pkg": "c8-process-set-gid-privilege-guard"}
+{"ts": "2026-11-29T10:33:19Z", "event": "proof-approved", "pkg": "c8-vfs-write-file-size-boundary"}
+{"event": "lease-released", "task": "c8-vfs-write-file-size-boundary", "status": "delivered", "held_s": 43013.437438, "ts": "2026-11-29T10:33:19Z"}
+{"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46252822125-20261129T103319Z", "ts": "2026-11-29T10:33:19Z"}
