@@ -1,0 +1,46 @@
+From 288a658d1a2ac43ef5dba88ce288fab039465175 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 20:44:10 +0000
+Subject: [PATCH] tests(instance): pin validate_volume extra-field and
+ root-target rejection
+
+### What
+Pins validate_volume: a well-formed source:target:mode is accepted, an extra fourth field is rejected, and a root target is rejected with HostAuthority.
+
+### Why it matters
+Weakening the extra-field disjunction or the root-target disjunction to conjunctions admits malformed volumes or mounts over the host root, breaking isolation.
+
+### Mutation evidence
+Targeted mutants op2val-2213c31 and op2val-2219c9 survive the existing suite; this test kills both by asserting extra-field rejection and root-target HostAuthority.
+
+Spec-Ref: volume mount validation (exact three fields, no host-root target)
+
+Spec-Ref: volume mount validation (exact three fields, no host-root target)
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-instance/src/lib.rs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
+index 71bad099..83fdc894 100644
+--- a/crates/ginux-instance/src/lib.rs
++++ b/crates/ginux-instance/src/lib.rs
+@@ -3473,4 +3473,14 @@ failure = "stop"
+             b"udp/lo/8080/80"
+         ));
+     }
++
++    #[test]
++    fn validate_volume_rejects_extra_field_and_root_target() {
++        assert!(validate_volume(b"/src:/dst:ro").is_ok());
++        assert!(validate_volume(b"/src:/dst:ro:extra").is_err());
++        assert!(matches!(
++            validate_volume(b"/src:/:ro"),
++            Err(ConfigError::HostAuthority)
++        ));
++    }
+ }
+-- 
+2.47.3
+

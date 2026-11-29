@@ -1,0 +1,18 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "validate_volume_rejects_extra_field_and_root_target",
+ "mutants": [
+  {
+   "name": "op2val-2213c31",
+   "old": "    if parts.next().is_some() || !matches!(mode, b\"ro\" | b\"rw\") {",
+   "new": "    if parts.next().is_some() && !matches!(mode, b\"ro\" | b\"rw\") {"
+  },
+  {
+   "name": "op2val-2219c9",
+   "old": "    if source == b\"/\"\n        || target == b\"/\"",
+   "new": "    if source == b\"/\"\n        && target == b\"/\""
+  }
+ ],
+ "insert_line": 3475
+}

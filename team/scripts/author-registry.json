@@ -76,5 +76,29 @@
   "title": "tests(process): pin retain live-pipe increment and out-of-range guard",
   "body": "### What\nPins PipeSpace::retain: a live in-range pipe has its end count incremented, while an out-of-range pipe id is a safe no-op.\n\n### Why it matters\nWeakening the range guard (< to <=) or the conjunction (&& to ||) indexes past the pipe array on an out-of-range id, panicking the mirror loop.\n\n### Mutation evidence\nTargeted mutants op2val-1315c18 and op2val-1315c26 survive the existing suite; this test kills both by retaining an out-of-range id and asserting no panic and no count change.\n\nSpec-Ref: pipe end retention contract (live in-range increment, out-of-range safe no-op)\n\nPrepared with AI assistance; reviewed by me.",
   "spec_ref": "pipe end retention contract (live in-range increment, out-of-range safe no-op)"
+ },
+ {
+  "name": "instance-validate-volume-extra-and-root",
+  "crate": "ginux-instance",
+  "file": "crates/ginux-instance/src/lib.rs",
+  "fn": "validate_volume_rejects_extra_field_and_root_target",
+  "filter": "validate_volume_rejects_extra_field_and_root_target",
+  "insert_before_test": "derive_contract_grants_device_read_and_write_yield_device_rules",
+  "mutants": [
+   {
+    "name": "op2val-2213c31",
+    "old": "    if parts.next().is_some() || !matches!(mode, b\"ro\" | b\"rw\") {",
+    "new": "    if parts.next().is_some() && !matches!(mode, b\"ro\" | b\"rw\") {"
+   },
+   {
+    "name": "op2val-2219c9",
+    "old": "    if source == b\"/\"\n        || target == b\"/\"",
+    "new": "    if source == b\"/\"\n        && target == b\"/\""
+   }
+  ],
+  "test": "\n    #[test]\n    fn validate_volume_rejects_extra_field_and_root_target() {\n        assert!(validate_volume(b\"/src:/dst:ro\").is_ok());\n        assert!(validate_volume(b\"/src:/dst:ro:extra\").is_err());\n        assert!(matches!(\n            validate_volume(b\"/src:/:ro\"),\n            Err(ConfigError::HostAuthority)\n        ));\n    }\n",
+  "title": "tests(instance): pin validate_volume extra-field and root-target rejection",
+  "body": "### What\nPins validate_volume: a well-formed source:target:mode is accepted, an extra fourth field is rejected, and a root target is rejected with HostAuthority.\n\n### Why it matters\nWeakening the extra-field disjunction or the root-target disjunction to conjunctions admits malformed volumes or mounts over the host root, breaking isolation.\n\n### Mutation evidence\nTargeted mutants op2val-2213c31 and op2val-2219c9 survive the existing suite; this test kills both by asserting extra-field rejection and root-target HostAuthority.\n\nSpec-Ref: volume mount validation (exact three fields, no host-root target)\n\nPrepared with AI assistance; reviewed by me.",
+  "spec_ref": "volume mount validation (exact three fields, no host-root target)"
  }
 ]
