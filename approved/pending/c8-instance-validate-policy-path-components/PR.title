@@ -1,0 +1,1 @@
+tests(instance): pin validate_policy_path rejects trailing/double/dot components

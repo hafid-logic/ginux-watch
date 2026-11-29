@@ -1,0 +1,18 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "validate_policy_path_rejects_trailing_double_and_dot_components",
+ "mutants": [
+  {
+   "name": "op2val-2094c20",
+   "old": "    if bytes.len() > 1",
+   "new": "    if bytes.len() >= 1"
+  },
+  {
+   "name": "op2val-2097c41",
+   "old": "            || bytes.split(|byte| *byte == b'/').any(|part| part == b\".\")",
+   "new": "            || bytes.split(|byte| *byte != b'/').any(|part| part == b\".\")"
+  }
+ ],
+ "insert_line": 3403
+}

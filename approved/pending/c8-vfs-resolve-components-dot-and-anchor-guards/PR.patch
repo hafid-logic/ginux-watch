@@ -1,6 +1,6 @@
-From 8e107c133620585ff1c5c65bd0114c7c6760908e Mon Sep 17 00:00:00 2001
+From cf393bca6c6c579bba05fc2ce8a1a55dc465cdb7 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sun, 29 Nov 2026 20:16:41 +0000
+Date: Sun, 29 Nov 2026 21:04:50 +0000
 Subject: [PATCH] tests(vfs): pin resolve_components dot skipping and root
  anchoring
 
@@ -23,13 +23,16 @@ existing suite never drives these guards.
 | delete NUL guard | PASS (survives) | FAIL (killed) |
 
 Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-vfs --lib resolve_components_walks_dots_and_root_exactly`.
+
 Spec-Ref: crates/ginux-vfs/src/lib.rs resolve_components - harvest T-live score 24, 4 live mutants; single walking contract, 3 same-behavior guards
+
+Prepared with AI assistance; reviewed by me.
 ---
  crates/ginux-vfs/src/lib.rs | 29 +++++++++++++++++++++++++++++
  1 file changed, 29 insertions(+)
 
 diff --git a/crates/ginux-vfs/src/lib.rs b/crates/ginux-vfs/src/lib.rs
-index ac67ae31..c4bafb47 100644
+index c292409c..38898c44 100644
 --- a/crates/ginux-vfs/src/lib.rs
 +++ b/crates/ginux-vfs/src/lib.rs
 @@ -860,6 +860,35 @@ mod tests {
@@ -69,5 +72,5 @@ index ac67ae31..c4bafb47 100644
      fn validates_lookup_and_symlink_components() {
          let bytes = index_bytes();
 -- 
-2.56.1
+2.47.3
 

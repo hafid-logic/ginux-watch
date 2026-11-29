@@ -100,5 +100,29 @@
   "title": "tests(instance): pin validate_volume extra-field and root-target rejection",
   "body": "### What\nPins validate_volume: a well-formed source:target:mode is accepted, an extra fourth field is rejected, and a root target is rejected with HostAuthority.\n\n### Why it matters\nWeakening the extra-field disjunction or the root-target disjunction to conjunctions admits malformed volumes or mounts over the host root, breaking isolation.\n\n### Mutation evidence\nTargeted mutants op2val-2213c31 and op2val-2219c9 survive the existing suite; this test kills both by asserting extra-field rejection and root-target HostAuthority.",
   "spec_ref": "volume mount validation (exact three fields, no host-root target)"
+ },
+ {
+  "name": "instance-validate-policy-path-components",
+  "crate": "ginux-instance",
+  "file": "crates/ginux-instance/src/lib.rs",
+  "fn": "validate_policy_path_rejects_trailing_double_and_dot_components",
+  "filter": "validate_policy_path_rejects_trailing_double_and_dot_components",
+  "insert_before_test": "finish_preserves_explicit_workdir_and_rejects_partial_recipe",
+  "mutants": [
+   {
+    "name": "op2val-2094c20",
+    "old": "    if bytes.len() > 1",
+    "new": "    if bytes.len() >= 1"
+   },
+   {
+    "name": "op2val-2097c41",
+    "old": "            || bytes.split(|byte| *byte == b'/').any(|part| part == b\".\")",
+    "new": "            || bytes.split(|byte| *byte != b'/').any(|part| part == b\".\")"
+   }
+  ],
+  "test": "\n    #[test]\n    fn validate_policy_path_rejects_trailing_double_and_dot_components() {\n        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        assert!(c.apply_override(b\"contract.filesystem.read\", b\"[\\\"/a/\\\"]\").is_err());\n        assert!(c.apply_override(b\"contract.filesystem.read\", b\"[\\\"/a//b\\\"]\").is_err());\n        assert!(c.apply_override(b\"contract.filesystem.read\", b\"[\\\"/a/./b\\\"]\").is_err());\n        assert!(c.apply_override(b\"contract.filesystem.read\", b\"[\\\"/a/b\\\"]\").is_ok());\n    }\n",
+  "title": "tests(instance): pin validate_policy_path rejects trailing/double/dot components",
+  "body": "### What\nPins validate_policy_path: a policy path with a trailing slash, a double slash, or a dot component is rejected, while a clean multi-component path is accepted.\n\n### Why it matters\nWeakening the length guard or the separator split admits malformed policy paths, undermining path-based confinement.\n\n### Mutation evidence\nTargeted mutants op2val-2094c20 and op2val-2097c41 survive the existing suite; this test kills them by asserting rejection of trailing/double/dot forms and acceptance of a clean path.",
+  "spec_ref": "policy path validation (no trailing/double/dot components, clean paths admitted)"
  }
 ]

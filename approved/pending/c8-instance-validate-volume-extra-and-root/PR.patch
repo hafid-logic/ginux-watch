@@ -1,6 +1,6 @@
-From 288a658d1a2ac43ef5dba88ce288fab039465175 Mon Sep 17 00:00:00 2001
+From 906ded6bc167b13f97dc36b1735fdeabb4315816 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sun, 29 Nov 2026 20:44:10 +0000
+Date: Sun, 29 Nov 2026 21:04:50 +0000
 Subject: [PATCH] tests(instance): pin validate_volume extra-field and
  root-target rejection
 
@@ -15,22 +15,19 @@ Targeted mutants op2val-2213c31 and op2val-2219c9 survive the existing suite; th
 
 Spec-Ref: volume mount validation (exact three fields, no host-root target)
 
-Spec-Ref: volume mount validation (exact three fields, no host-root target)
-
 Prepared with AI assistance; reviewed by me.
 ---
  crates/ginux-instance/src/lib.rs | 10 ++++++++++
  1 file changed, 10 insertions(+)
 
 diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
-index 71bad099..83fdc894 100644
+index a2acd07a..0c93c1c2 100644
 --- a/crates/ginux-instance/src/lib.rs
 +++ b/crates/ginux-instance/src/lib.rs
-@@ -3473,4 +3473,14 @@ failure = "stop"
-             b"udp/lo/8080/80"
-         ));
+@@ -3382,6 +3382,16 @@ failure = "stop"
+         assert!(c.apply_override(b"contract.digest", b"\"x\"").is_err());
      }
-+
+ 
 +    #[test]
 +    fn validate_volume_rejects_extra_field_and_root_target() {
 +        assert!(validate_volume(b"/src:/dst:ro").is_ok());
@@ -40,7 +37,10 @@ index 71bad099..83fdc894 100644
 +            Err(ConfigError::HostAuthority)
 +        ));
 +    }
- }
++
+     #[test]
+     fn derive_contract_grants_device_read_and_write_yield_device_rules() {
+         let source = VALID.replace(
 -- 
 2.47.3
 

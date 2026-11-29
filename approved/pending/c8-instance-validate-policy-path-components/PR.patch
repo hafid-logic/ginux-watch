@@ -1,0 +1,53 @@
+From eb1f58c9d084d5198cb7fcb80ed6a09ee1af24af Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 21:04:51 +0000
+Subject: [PATCH] tests(instance): pin validate_policy_path rejects
+ trailing/double/dot components
+
+### What
+Pins validate_policy_path: a policy path with a trailing slash, a double slash, or a dot component is rejected, while a clean multi-component path is accepted.
+
+### Why it matters
+Weakening the length guard or the separator split admits malformed policy paths, undermining path-based confinement.
+
+### Mutation evidence
+Targeted mutants op2val-2094c20 and op2val-2097c41 survive the existing suite; this test kills them by asserting rejection of trailing/double/dot forms and acceptance of a clean path.
+
+Spec-Ref: policy path validation (no trailing/double/dot components, clean paths admitted)
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-instance/src/lib.rs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
+index a2acd07a..c5033d06 100644
+--- a/crates/ginux-instance/src/lib.rs
++++ b/crates/ginux-instance/src/lib.rs
+@@ -3401,6 +3401,23 @@ failure = "stop"
+             .any(|t| t.as_bytes() == b"device.**"));
+     }
+ 
++    #[test]
++    fn validate_policy_path_rejects_trailing_double_and_dot_components() {
++        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();
++        assert!(c
++            .apply_override(b"contract.filesystem.read", b"[\"/a/\"]")
++            .is_err());
++        assert!(c
++            .apply_override(b"contract.filesystem.read", b"[\"/a//b\"]")
++            .is_err());
++        assert!(c
++            .apply_override(b"contract.filesystem.read", b"[\"/a/./b\"]")
++            .is_err());
++        assert!(c
++            .apply_override(b"contract.filesystem.read", b"[\"/a/b\"]")
++            .is_ok());
++    }
++
+     #[test]
+     fn finish_preserves_explicit_workdir_and_rejects_partial_recipe() {
+         let src = VALID.replace("id = \"demo\"", "id = \"demo\"\nworkdir = \"/custom\"");
+-- 
+2.47.3
+
