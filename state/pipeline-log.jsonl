@@ -90,4 +90,5 @@
 {"ts": "2026-11-29T20:43:58Z", "event": "proof-approved", "pkg": "c8-instance-derive-grants-device-read-write"}
 {"ts": "2026-11-29T20:43:58Z", "event": "proof-approved", "pkg": "c8-process-retain-live-and-range-guard"}
 {"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46308097119-20261129T204358Z", "ts": "2026-11-29T20:43:58Z"}
-{"ts": "2026-11-29T20:44:51Z", "event": "push", "pushed": "tests/process-retain-live-and-range-guard", "pkg": "c8-process-retain-live-and-range-guard", "ok": true, "correlation": "46308166736"}
+{"ts": "2026-11-29T20:45:53Z", "event": "proof-approved", "pkg": "c8-process-retain-live-and-range-guard"}
+{"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46308211630-20261129T204553Z", "ts": "2026-11-29T20:45:54Z"}
