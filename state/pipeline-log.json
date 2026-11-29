@@ -151,6 +151,6 @@
  "decisions": {
   "c8-instance-derive-grants-device-read": "skipped:not-proven",
   "c8-vfs-resolve-components-dot-and-anchor-guards": "skipped:not-proven",
-  "c8-instance-derive-grants-device-read-write": "skipped:stale-proof"
+  "c8-instance-derive-grants-device-read-write": "skipped:already-pushed"
  }
 }
