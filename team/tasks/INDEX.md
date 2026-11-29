@@ -1,29 +1,25 @@
-# Task index — contribution pipeline (phase-12, auto-refreshed)
+# Task index — contribution pipeline (phase-14, GENERATED — do not edit)
 
-Rendered 2026-11-29T20:08:51Z by team/scripts/gen-index.py. Cap: 5 open upstream PRs.
+Rendered 2026-11-29T20:09:26Z by team/scripts/gen-index.py. Cap: 5 open upstream PRs.
 Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait sessions.
 
-## STOCK (auto-authored, awaiting proof)
-- packages: c8-instance-derive-grants-device-read, c8-vfs-resolve-components-dot-and-anchor-guards
+## QUEUE (top harvest candidates, task-level)
+- ginux-instance:apply_override_inner (score 183, 56 ready mutants)
+- ginux-instance:derive_contract_grants (score 36, 10 ready mutants)
+- ginux-process:retain (score 32, 2 ready mutants)
+- ginux-vfs:resolve_components (score 24, 4 ready mutants)
+- ginux-instance:validate_policy_path (score 22, 2 ready mutants)
 
-## RESERVES (pushed to fork, ready for owner to open)
-- branches: (empty)
+## ACTIVE TASK LEASES
+- (none)
 
-## PROVEN
-- proven total: 0
+## STOCK (approved/pending, awaiting runner proof)
+- c8-instance-derive-grants-device-read
+- c8-vfs-resolve-components-dot-and-anchor-guards
 
-## READY TO BUILD (measured survivors, screened for value)
-- T-live-apply_override_inner  (ginux-instance:apply_override_inner, 56 live mutants, score 183)
-- T-live-derive_contract_grants  (ginux-instance:derive_contract_grants, 10 live mutants, score 36)
-- T-live-retain  (ginux-process:retain, 2 live mutants, score 32)
-- T-live-resolve_components  (ginux-vfs:resolve_components, 4 live mutants, score 24)
-- T-live-validate_policy_path  (ginux-instance:validate_policy_path, 2 live mutants, score 22)
-- T-live-parse_multiline_hook_list  (ginux-instance:parse_multiline_hook_list, 2 live mutants, score 21)
-- T-live-validate_volume  (ginux-instance:validate_volume, 2 live mutants, score 21)
-- T-live-registry_token  (ginux-oci:registry_token, 7 live mutants, score 20)
+## PROVEN (runner-approved)
+- total: 0
 
-## REJECTED (do not retry)
-- display/format mutants (init name rendering, human_size) — out of scope by policy
-- allocator c_char — fixed upstream; also overlaps contributor PR #313
-- blanket `RUSTFLAGS=''` in Makefile — breaks freestanding builds
+## PUSHED RESERVES (fork branches, ready for owner to open)
+- fork tests/* branches: غير مقاس | our open upstream PRs: غير مقاس | logged pushes: 10
 
