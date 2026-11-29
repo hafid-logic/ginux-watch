@@ -14,6 +14,18 @@ def ensure_clone(work):
         subprocess.run(["git","clone","--quiet","https://github.com/"+UP+".git",str(work)],check=True)
     subprocess.run(["git","-C",str(work),"fetch","-q","origin","main"],check=True)
     return work
+def semantic_r3(work, pkg_dir):
+    """Warn if a test on origin/main already targets the same function; require proven:true."""
+    import json as _j, subprocess as _sp
+    mf=Path(pkg_dir)/"meta.json"
+    if not mf.exists(): return None
+    m=_j.loads(mf.read_text()); tfn=m.get("function") or m.get("filter","")
+    file=m.get("file","")
+    if not tfn or not file: return None
+    r=_sp.run(["git","-C",str(work),"grep","-E","fn "+tfn+"_|"+tfn+r"\(","origin/main","--",file],capture_output=True,text=True)
+    if r.returncode==0 and r.stdout.strip():
+        return "SEMANTIC_R3_COVERAGE_EXISTS:"+tfn
+    return None
 def already_on_main(work, pkg_dir):
     """True if any test fn added by the package patch already exists on origin/main."""
     patch=(Path(pkg_dir)/"PR.patch")

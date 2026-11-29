@@ -73,6 +73,14 @@ def main():
             out[d.name]={"proven":False,"why":"apply-fail",
                          "apply_err":"\n".join((r.stderr or "").splitlines()[-15:])}
             print(d.name,"APPLY-FAIL"); continue
+        fmtchk=run(U,"cargo","fmt","-p",crate,"--","--check")
+        if fmtchk.returncode!=0:
+            out[d.name]={"proven":False,"why":"fmt-fail"}
+            print(d.name,"FMT-FAIL"); continue
+        cl=run(U,"cargo","clippy","-p",crate,"--tests","--","-D","warnings")
+        if cl.returncode!=0:
+            out[d.name]={"proven":False,"why":"clippy-fail"}
+            print(d.name,"CLIPPY-FAIL"); continue
         base_ok, base_tail, base_to = cargo(crate, filt)
         if not base_ok:
             out[d.name]={"proven":False,"baseline":False,
@@ -108,7 +116,8 @@ def main():
             muts.append(entry)
         good = (hard_fail is None) and base_ok and len(muts)>=2 and all(
             x.get("anchor_ok") and x["survives"] and x["killed"] for x in muts)
-        rec={"proven":good,"baseline":True,"mutants":muts,
+        bsha=run(U,"git","rev-parse","origin/main").stdout.strip()
+        rec={"proven":good,"baseline":True,"base_sha":bsha,"mutants":muts,
              "patch_sha256": hashlib.sha256((d/"PR.patch").read_bytes()).hexdigest()}
         if hard_fail: rec["why"]=hard_fail
         out[d.name]=rec

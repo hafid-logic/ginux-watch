@@ -49,6 +49,13 @@ def is_reserve(tok, up, fork, b):
     except Exception:
         return False
 
+def log_decision(pkg, code):
+    import json as _j
+    lp=Path("state/pipeline-log.json")
+    try: doc=_j.loads(lp.read_text()) if lp.exists() else {}
+    except Exception: doc={}
+    doc.setdefault("decisions",{})[pkg]=code
+    lp.write_text(_j.dumps(doc,indent=1))
 def stock_packages(stock_dir, prefix, pushed):
     proven={}
     pj=Path("state/proven.json")
@@ -59,12 +66,16 @@ def stock_packages(stock_dir, prefix, pushed):
     for d in sorted(Path(stock_dir).iterdir()):
         if not (d/"PR.patch").exists(): continue
         entry = proven.get(d.name, {}) if proven else {}
-        if not entry.get("proven"): continue
+        if not entry.get("proven"):
+            log_decision(d.name,"skipped:not-proven"); continue
         ok, why = patch_hash_ok(entry.get("patch_sha256"), (d/"PR.patch").read_bytes())
         if not ok:
-            print("STALE_PROOF_SKIP", d.name, why); continue
+            print("STALE_PROOF_SKIP", d.name, why); log_decision(d.name,"skipped:stale-proof"); continue
         branch=prefix+d.name.replace("c8-","")
-        if branch not in pushed: out.append((d,branch))
+        if branch in pushed:
+            log_decision(d.name,"skipped:already-pushed")
+        else:
+            out.append((d,branch))
     return out
 
 def push_pkg(up, fork, tok, d, branch):
@@ -264,6 +275,28 @@ def maybe_dispatch_prover(repo):
     except Exception as e:
         print("prover dispatch err", e)
 
+def proven_entry(d):
+    import json as _j
+    try: return _j.loads(Path("state/proven.json").read_text()).get(d.name,{})
+    except Exception: return {}
+def target_changed(d, base_sha):
+    import json as _j, subprocess as _sp
+    try: mf=_j.loads((d/"meta.json").read_text()).get("file")
+    except Exception: mf=None
+    if not mf: return False
+    w=Path("/tmp/autopilot-upstream")
+    if not (w/".git").exists(): return False
+    _sp.run(["git","-C",str(w),"fetch","-q","origin","main"],capture_output=True)
+    r=_sp.run(["git","-C",str(w),"diff","--quiet",base_sha,"origin/main","--",mf],capture_output=True)
+    return r.returncode!=0
+def additive_diff_gate(work, target_file):
+    import subprocess as _sp
+    d=_sp.run(["git","-C",str(work),"diff","origin/main...HEAD","--",target_file],capture_output=True,text=True).stdout
+    deleted=[l for l in d.splitlines() if l.startswith("-") and not l.startswith("---")]
+    if deleted: return "DIFF_NOT_PURE_ADDITIVE"
+    added="\n".join(l for l in d.splitlines() if l.startswith("+") and not l.startswith("+++"))
+    if "#[test]" not in added or "fn " not in added: return "NO_NEW_TEST_FN"
+    return None
 def main():
     global UP
     if "--selftest" in sys.argv: return selftest()
@@ -283,6 +316,9 @@ def main():
     print(json.dumps(p))
     if "--dry-run" in sys.argv: return 0
     for d,b in stk[:len(p["to_push"])]:
+        bs=proven_entry(d).get("base_sha")
+        if bs and target_changed(d,bs):
+            log_decision(d.name,"skipped:stale-reprove"); print("STALE_REPROVE",d.name); continue
         ok=push_pkg(UP,fork,tok,d,b)
         rec={"ts":datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),"event":"push","pushed":b,"pkg":d.name,"ok":ok,"correlation":correlation}
         with open("state/pipeline-log.jsonl","a") as f: f.write(json.dumps(rec)+"\n")
