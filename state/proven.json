@@ -1,6 +1,6 @@
 {
- "c8-instance-derive-grants-device-read": {
-  "proven": false,
+ "c8-instance-derive-grants-device-read-write": {
+  "proven": true,
   "baseline": true,
   "base_sha": "06a09817cf3f42250111afb04999bcdad6782b9a",
   "mutants": [
@@ -10,9 +10,16 @@
     "anchor_count": 1,
     "survives": true,
     "killed": true
+   },
+   {
+    "name": "del-598c12",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
    }
   ],
-  "patch_sha256": "5cb52b4d86c01bc2b50188d22a282314ec0447007b6891d9f991f42596790f63"
+  "patch_sha256": "a8f8f1452d1af27287e6ea98d2d0c614491d1e5406c31fcf6aa4f8a2be80fc46"
  },
  "c8-vfs-resolve-components-dot-and-anchor-guards": {
   "proven": false,
@@ -42,6 +49,6 @@
     "killed": true
    }
   ],
-  "patch_sha256": "b0b05a518634c130a07e481966519e85f02a5101533f7b9e5467ab62144b3b9c"
+  "patch_sha256": "3451f3ae6134a99a6b265f5c005484bb670182957b1ed3f403e5393a0032d523"
  }
 }
