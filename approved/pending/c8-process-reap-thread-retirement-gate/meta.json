@@ -1,0 +1,18 @@
+{
+ "crate": "ginux-process",
+ "file": "crates/ginux-process/src/lib.rs",
+ "filter": "reap_thread_retires_only_exited_non_leader_threads",
+ "mutants": [
+  {
+   "name": "stub-always-ok",
+   "old": "        let index = self.index(id)?;\n        let task = self.tasks[index];\n        if task.id.pid == task.tgid || task.state == TaskState::Running {\n            return Err(ProcessError::InvalidState);\n        }\n        self.tasks[index] = Task::empty();\n        Ok(())\n",
+   "new": "        Ok(())\n"
+  },
+  {
+   "name": "or-to-and-leader-guard",
+   "old": "        if task.id.pid == task.tgid || task.state == TaskState::Running {\n",
+   "new": "        if task.id.pid == task.tgid && task.state == TaskState::Running {\n"
+  }
+ ],
+ "insert_line": 1998
+}

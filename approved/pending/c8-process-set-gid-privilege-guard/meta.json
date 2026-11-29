@@ -1,0 +1,18 @@
+{
+ "crate": "ginux-process",
+ "file": "crates/ginux-process/src/lib.rs",
+ "filter": "set_gid_allows_root_or_same_gid_and_denies_otherwise",
+ "mutants": [
+  {
+   "name": "uid-neq-to-eq",
+   "old": "        if self.uid != 0 && gid != self.gid {\n",
+   "new": "        if self.uid == 0 && gid != self.gid {\n"
+  },
+  {
+   "name": "stub-no-denial",
+   "old": "        if self.uid != 0 && gid != self.gid {\n            return Err(ProcessError::PermissionDenied);\n        }\n        self.gid = gid;\n        Ok(())\n",
+   "new": "        Ok(())\n"
+  }
+ ],
+ "insert_line": 1655
+}

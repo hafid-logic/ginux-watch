@@ -1,0 +1,18 @@
+{
+ "crate": "ginux-process",
+ "file": "crates/ginux-process/src/lib.rs",
+ "filter": "drop_capabilities_keeps_exactly_the_keep_mask_bits",
+ "mutants": [
+  {
+   "name": "and-to-or",
+   "old": "        self.capabilities &= keep;\n",
+   "new": "        self.capabilities |= keep;\n"
+  },
+  {
+   "name": "stub-no-mask",
+   "old": "        self.capabilities &= keep;\n",
+   "new": "        let _ = keep;\n"
+  }
+ ],
+ "insert_line": 2175
+}

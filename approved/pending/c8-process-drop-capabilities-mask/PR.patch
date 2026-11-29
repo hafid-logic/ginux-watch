@@ -1,0 +1,49 @@
+From 3672717a024a7424bc92e3059ef5e07bd6ebe770 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 08:40:05 +0000
+Subject: [PATCH] tests(process): pin drop_capabilities exact keep-mask
+ semantics
+
+### What
+Pins `Credentials::drop_capabilities`: the capability set becomes exactly the keep mask, and dropping with 0 clears all capabilities.
+
+### Why it matters
+Privilege drops rely on exact masking; `&=` -> `|=` keeps superuser bits forever and a stubbed body ignores the mask entirely, so a dropped process retains capabilities it must not have. Existing coverage only exercises the post-set_uid zeroing path, so both mutants survive.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| `&=` -> `|=` | PASS (survives) | FAIL (killed: u64::MAX kept) |
+| stub body (mask ignored) | PASS (survives) | FAIL (killed) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-process --lib drop_capabilities_keeps`.
+
+Spec-Ref: capability masking contract (exactly the keep mask)
+---
+ crates/ginux-process/src/lib.rs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/crates/ginux-process/src/lib.rs b/crates/ginux-process/src/lib.rs
+index 7d32f8d9..36818054 100644
+--- a/crates/ginux-process/src/lib.rs
++++ b/crates/ginux-process/src/lib.rs
+@@ -2173,6 +2173,16 @@ mod tests {
+         poll.remove(7).unwrap();
+     }
+ 
++    #[test]
++    fn drop_capabilities_keeps_exactly_the_keep_mask_bits() {
++        let mut c = Credentials::root();
++        assert_eq!(c.capabilities, u64::MAX);
++        c.drop_capabilities(0b0101);
++        assert_eq!(c.capabilities, 0b0101);
++        c.drop_capabilities(0);
++        assert_eq!(c.capabilities, 0);
++    }
++
+     #[test]
+     fn stdio_aliases_keep_their_origin() {
+         let mut pipes: PipeSpace<2, 8, 2> = PipeSpace::new();
+-- 
+2.47.3
+

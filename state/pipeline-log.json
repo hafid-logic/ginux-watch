@@ -52,16 +52,46 @@
    "proof_approved_utc": "غير مقاس",
    "push_confirmed_utc": "غير مقاس",
    "dispatch_to_runner_start_s": "غير مقاس"
+  },
+  "prover_push_2239": {
+   "id": 46197739011,
+   "workflow": "package-prover",
+   "conclusion": "success",
+   "created": "2026-11-28T22:39:23Z",
+   "started": "2026-11-28T22:39:23Z",
+   "updated": "2026-11-28T22:40:25Z",
+   "proof_approved_utc": "غير مقاس — لم يسجل أي إثبات (حلقة pull-rebase فاشلة بعد أرشفة views)",
+   "push_confirmed_utc": "غير مقاس"
+  },
+  "autopilot_2239": {
+   "id": 46197742718,
+   "workflow": "pipeline-autopilot",
+   "conclusion": "success",
+   "created": "2026-11-28T22:39:26Z",
+   "started": "2026-11-28T22:39:26Z",
+   "updated": "2026-11-28T22:40:34Z",
+   "to_push": 0,
+   "proof_approved_utc": "غير مقاس",
+   "push_confirmed_utc": "غير مقاس — to_push=[] لا مثبتات جديدة للدفع"
   }
  },
  "timings": {
-  "dispatch_to_runner_start_s": "غير مقاس",
-  "runner_wait_s": "غير مقاس (الإثبات لم يبدأ: تعطل خط فرز المخزون قبل الإثبات، مُصلح)",
-  "proof_s": "غير مقاس",
-  "proof_to_fork_s": "غير مقاس (دفاتر سابقة دُفعت بلا تسجيل زمني في pipeline-log)",
-  "agent_lease_to_delivery_s": "غير مقاس — السجل بدأ في هذه المرحلة؛ أول قياس فعلي عند تسجيل الإثبات القادم"
+  "dispatch_to_runner_start_s": "0s (46197739011: created==started 22:39:23Z)",
+  "runner_wait_s": "0s",
+  "proof_s": "62s (46197739011: 22:39:23Z→22:40:25Z) — بلا إثباتات: فشل pull-rebase بشجرة متسخة بعد أرشفة views",
+  "proof_to_fork_s": "غير مقاس — autopilot نجح بto_push=0 (لا مثبتات للدفع)",
+  "agent_lease_to_delivery_s": "177s (2:57) — أحداث lease 22:36:26Z → push ceb8df4 22:39:23Z"
  },
- "merged_total_upstream_prs": 0,
- "upstream_head": "غير مقاس",
- "root_cause": "screen-stock.py used datetime.datetime.now(datetime.UTC) without importing datetime; archive path first exercised when #401-#405 merged at 20:07Z; both 21:15Z (push) and 21:49Z (schedule) prover runs crashed at ~20s before any proof; fixed by import + measurement instrumentation added"
+ "merged_total_upstream_prs": 89,
+ "upstream_head": "143d77cf",
+ "root_cause": "screen-stock.py used datetime.datetime.now(datetime.UTC) without importing datetime; archive path first exercised when #401-#405 merged at 20:07Z; both 21:15Z (push) and 21:49Z (schedule) prover runs crashed at ~20s before any proof; fixed by import + measurement instrumentation added",
+ "open_prs_upstream": 0,
+ "reserves_stock": 3,
+ "c9_classification": {
+  "vfs-resolve-components-dot-and-anchor-guards": "قيد الإثبات (pending، لم يثبت بعد)",
+  "fs-policy-descriptor-rights-create-metadata-classes": "قيد الإثبات (pending)",
+  "kernel-views-cgroup-read-arms-and-path-limit": "قيد الإثبات (pending)",
+  "oci-tar-path-and-api-registry-guards": "منسحبة → followups: ناجية واحدة لكل دالة (tar_path=1، api_registry=1) — لا عقد مفرد نقي ≥2"
+ },
+ "root_cause_2": "package-prover.yml:43 'git pull --rebase -X theirs' failed 3x on unstaged archive renames (22:39:53→22:40:08Z) then the run exited success with ZERO proofs; the c9 packages were never proved. Fix: --autostash (existing pattern at fuzz.yml:199)."
 }

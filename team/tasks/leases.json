@@ -1,4 +1,36 @@
 {
+ "c10-instance-execution-backend-override": {
+  "agent": "hafid-agent",
+  "behavior": "",
+  "crate": "ginux-instance",
+  "delivered_utc": "2026-11-29T08:40:09Z",
+  "leased_utc": "2026-11-29T08:40:03Z",
+  "status": "delivered"
+ },
+ "c10-process-drop-capabilities-mask": {
+  "agent": "hafid-agent",
+  "behavior": "",
+  "crate": "ginux-process",
+  "delivered_utc": "2026-11-29T08:40:09Z",
+  "leased_utc": "2026-11-29T08:40:03Z",
+  "status": "delivered"
+ },
+ "c10-process-reap-thread-retirement-gate": {
+  "agent": "hafid-agent",
+  "behavior": "",
+  "crate": "ginux-process",
+  "delivered_utc": "2026-11-29T08:40:09Z",
+  "leased_utc": "2026-11-29T08:40:03Z",
+  "status": "delivered"
+ },
+ "c10-process-set-gid-privilege-guard": {
+  "agent": "hafid-agent",
+  "behavior": "",
+  "crate": "ginux-process",
+  "delivered_utc": "2026-11-29T08:40:09Z",
+  "leased_utc": "2026-11-29T08:40:03Z",
+  "status": "delivered"
+ },
  "c8-fs-policy-descriptor-rights-create-metadata-classes": {
   "agent": "hafid-agent",
   "behavior": "",

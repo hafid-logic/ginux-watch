@@ -1,0 +1,60 @@
+From e19442dadf451eba5d06c75558e75bc1a2583de0 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 08:40:04 +0000
+Subject: [PATCH] tests(instance): pin execution.backend override intake
+ mapping
+
+### What
+Pins the `execution.backend` command-line override arm: `ptrace-sysemu`, `ptrace-native` and `interpreter` each map to their ExecutionBackend variant through `apply_override`, and an unknown backend name is rejected fail-closed.
+
+### Why it matters
+Deleting the override arm or the ptrace variant arms turns the request into UnknownField/InvalidValue, so operators lose per-override backend selection; the existing suite never drives this arm with any backend value, so every mutation survives today.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| delete arm `b"execution.backend"` | PASS (survives) | FAIL (killed) |
+| delete ptrace-sysemu + ptrace-native arms | PASS (survives) | FAIL (killed) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib execution_backend_override_maps`.
+
+Spec-Ref: execution backend override intake mapping (interpreter/ptrace-sysemu/ptrace-native, fail-closed)
+---
+ crates/ginux-instance/src/lib.rs | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
+index 09adbf67..cb64df7c 100644
+--- a/crates/ginux-instance/src/lib.rs
++++ b/crates/ginux-instance/src/lib.rs
+@@ -2443,6 +2443,27 @@ policy = "stop"
+         ));
+     }
+ 
++    #[test]
++    fn execution_backend_override_maps_all_backends_and_rejects_unknown() {
++        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();
++        c.apply_override(b"execution.backend", b"ptrace-sysemu")
++            .unwrap();
++        assert!(matches!(
++            c.execution_backend,
++            ExecutionBackend::PtraceSysemu
++        ));
++        c.apply_override(b"execution.backend", b"ptrace-native")
++            .unwrap();
++        assert!(matches!(
++            c.execution_backend,
++            ExecutionBackend::PtraceNative
++        ));
++        c.apply_override(b"execution.backend", b"interpreter")
++            .unwrap();
++        assert!(matches!(c.execution_backend, ExecutionBackend::Interpreter));
++        assert!(c.apply_override(b"execution.backend", b"bogus").is_err());
++    }
++
+     #[test]
+     fn parses_and_normalizes_versioned_config() {
+         let config = InstanceConfig::parse(VALID.as_bytes()).unwrap();
+-- 
+2.47.3
+

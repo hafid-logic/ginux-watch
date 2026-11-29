@@ -1,0 +1,18 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "execution_backend_override_maps_all_backends_and_rejects_unknown",
+ "mutants": [
+  {
+   "name": "del-execution-backend-arm",
+   "old": "            b\"execution.backend\" => {\n",
+   "new": ""
+  },
+  {
+   "name": "del-ptrace-arms",
+   "old": "                    b\"ptrace-sysemu\" => ExecutionBackend::PtraceSysemu,\n                    b\"ptrace-native\" => ExecutionBackend::PtraceNative,\n",
+   "new": ""
+  }
+ ],
+ "insert_line": 2445
+}

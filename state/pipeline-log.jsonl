@@ -13,3 +13,13 @@
 {"event": "lease", "task": "c8-vfs-write-file-size-boundary", "agent": "hafid-agent", "crate": "ginux-vfs", "ts": "2026-11-28T22:36:26Z"}
 {"event": "lease", "task": "c8-vfs-resolve-components-dot-and-anchor-guards", "agent": "hafid-agent", "crate": "ginux-vfs", "ts": "2026-11-28T22:36:26Z"}
 {"ts": "2026-11-28T22:36:28Z", "event": "measure", "batch": "c9", "runs_measured": ["autopilot_last_1958", "prover_dispatch_push_2115", "prover_schedule_2149", "prover_success_2001"], "unmeasured": ["proof_s", "proof_to_fork_s", "agent_lease_to_delivery_s"]}
+{"ts": "2026-11-29T08:39:20Z", "event": "measure", "batch": "c9", "proof_s": 62, "proof_to_fork_s": "غير مقاس (to_push=0)", "dispatch_to_runner_start_s": 0, "agent_lease_to_delivery_s": 177, "prover_run": 46197739011, "autopilot_run": 46197742718, "c9_status": ["vfs:قيد الإثبات", "fs-policy:قيد الإثبات", "kernel-views:قيد الإثبات", "oci:منسحبة-followups"]}
+{"event": "lease", "task": "c10-instance-execution-backend-override", "agent": "hafid-agent", "crate": "ginux-instance", "ts": "2026-11-29T08:40:03Z"}
+{"event": "lease", "task": "c10-process-set-gid-privilege-guard", "agent": "hafid-agent", "crate": "ginux-process", "ts": "2026-11-29T08:40:03Z"}
+{"event": "lease", "task": "c10-process-reap-thread-retirement-gate", "agent": "hafid-agent", "crate": "ginux-process", "ts": "2026-11-29T08:40:03Z"}
+{"event": "lease", "task": "c10-process-drop-capabilities-mask", "agent": "hafid-agent", "crate": "ginux-process", "ts": "2026-11-29T08:40:03Z"}
+{"event": "lease-released", "task": "c10-instance-execution-backend-override", "status": "delivered", "held_s": 6.638333, "ts": "2026-11-29T08:40:09Z"}
+{"event": "lease-released", "task": "c10-process-set-gid-privilege-guard", "status": "delivered", "held_s": 6.661886, "ts": "2026-11-29T08:40:09Z"}
+{"event": "lease-released", "task": "c10-process-reap-thread-retirement-gate", "status": "delivered", "held_s": 6.688316, "ts": "2026-11-29T08:40:09Z"}
+{"event": "lease-released", "task": "c10-process-drop-capabilities-mask", "status": "delivered", "held_s": 6.711892, "ts": "2026-11-29T08:40:09Z"}
+{"ts": "2026-11-29T08:40:09Z", "event": "measure", "batch": "c10", "sent": 4, "local_baseline_green": 4, "prover": "push-trigger", "run_url": "غير مقاس — يلتقطه المراقب"}

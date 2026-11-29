@@ -1,0 +1,1 @@
+tests(process): pin set_gid privilege boundary (root or same-gid only)

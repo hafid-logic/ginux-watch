@@ -1,0 +1,1 @@
+tests(process): pin reap_thread retirement gate (exited non-leader threads only)

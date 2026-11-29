@@ -75,7 +75,7 @@
    ]
   },
   "archived_utc": "2026-11-28",
-  "reason": "both mutants already killed by existing suite (balanced_contract_allows_read_only_directory_opens) — no genuine gap"
+  "reason": "both mutants already killed by existing suite (balanced_contract_allows_read_only_directory_opens) \u2014 no genuine gap"
  },
  {
   "entry": {
@@ -368,7 +368,7 @@
    "filter": "select_manifest_requires",
    "title": "tests(oci): pin select_manifest linux/amd64/no-variant platform gate",
    "test": "\n    #[test]\n    fn select_manifest_requires_linux_amd64_no_variant() {\n        let good = serde_json::json!({\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1,\"platform\":{\"os\":\"linux\",\"architecture\":\"amd64\"}}]});\n        assert!(select_manifest(&good).unwrap().is_some());\n        // wrong OS must not be selected even if arch matches\n        let bad_os = serde_json::json!({\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1,\"platform\":{\"os\":\"windows\",\"architecture\":\"amd64\"}}]});\n        assert!(select_manifest(&bad_os).is_err());\n        // wrong arch must not be selected even if os matches\n        let bad_arch = serde_json::json!({\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1,\"platform\":{\"os\":\"linux\",\"architecture\":\"arm64\"}}]});\n        assert!(select_manifest(&bad_arch).is_err());\n        // non-empty variant must not match the plain amd64 slot\n        let variant = serde_json::json!({\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1,\"platform\":{\"os\":\"linux\",\"architecture\":\"amd64\",\"variant\":\"v8\"}}]});\n        assert!(select_manifest(&variant).is_err());\n    }\n",
-   "body": "### What\nPins `select_manifest`: only linux/amd64 with empty variant is selected; wrong OS, wrong arch, or non-empty variant are rejected.\n\n### Why it matters\nPlatform selection gates which manifest runs; flipping `&&` to `||` admits foreign-OS or variant manifests into the amd64 slot — a confinement-relevant mis-selection. No existing test exercises select_manifest.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| first `&&` -> `||` | PASS (survives) | FAIL (killed) |\n| second `&&` -> `||` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-oci --lib select_manifest_requires`.\n\nPrepared with AI assistance; reviewed by me.\n",
+   "body": "### What\nPins `select_manifest`: only linux/amd64 with empty variant is selected; wrong OS, wrong arch, or non-empty variant are rejected.\n\n### Why it matters\nPlatform selection gates which manifest runs; flipping `&&` to `||` admits foreign-OS or variant manifests into the amd64 slot \u2014 a confinement-relevant mis-selection. No existing test exercises select_manifest.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| first `&&` -> `||` | PASS (survives) | FAIL (killed) |\n| second `&&` -> `||` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-oci --lib select_manifest_requires`.\n\nPrepared with AI assistance; reviewed by me.\n",
    "mutants": [
     {
      "name": "or-os",
@@ -729,7 +729,7 @@
    "filter": "rights_constants_pin_exact",
    "title": "tests(fs-policy): pin Rights constants to exact distinct bit positions",
    "test": "\n    #[test]\n    fn rights_constants_pin_exact_bit_positions() {\n        assert_eq!(Rights::LOOKUP, Rights(1 << 0));\n        assert_eq!(Rights::READ, Rights(1 << 1));\n        assert_eq!(Rights::WRITE, Rights(1 << 2));\n        assert_eq!(Rights::CREATE, Rights(1 << 3));\n        assert_eq!(Rights::METADATA, Rights(1 << 4));\n        assert_eq!(Rights::EXECUTE, Rights(1 << 5));\n        // pairwise distinct: no two rights may share a bit\n        let all = [\n            Rights::LOOKUP, Rights::READ, Rights::WRITE,\n            Rights::CREATE, Rights::METADATA, Rights::EXECUTE,\n        ];\n        for (i, a) in all.iter().enumerate() {\n            for (j, b) in all.iter().enumerate() {\n                if i != j {\n                    assert!(!a.contains(*b));\n                }\n            }\n        }\n    }\n",
-   "body": "### What\nPins every `Rights` constant to its exact bit position (LOOKUP=1<<0 … EXECUTE=1<<5) and asserts pairwise non-containment so no two rights collapse onto the same bit.\n\n### Why it matters\nCapability checks are bitwise: shifting a constant right (`1 >> 3 == 0`) turns CREATE into the empty right that authorizes nothing, while colliding bits silently grant extra permissions. The existing `rights_contains_requires_every_requested_bit` test is shift-invariant (it only checks containment algebra), so it survives every `<<`->`>>` mutation.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `CREATE: 1 << 3` -> `1 >> 3` | PASS (survives) | FAIL (killed) |\n| `METADATA: 1 << 4` -> `1 >> 4` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-fs-policy --lib rights_constants_pin_exact`.\n\nPrepared with AI assistance; reviewed by me.",
+   "body": "### What\nPins every `Rights` constant to its exact bit position (LOOKUP=1<<0 \u2026 EXECUTE=1<<5) and asserts pairwise non-containment so no two rights collapse onto the same bit.\n\n### Why it matters\nCapability checks are bitwise: shifting a constant right (`1 >> 3 == 0`) turns CREATE into the empty right that authorizes nothing, while colliding bits silently grant extra permissions. The existing `rights_contains_requires_every_requested_bit` test is shift-invariant (it only checks containment algebra), so it survives every `<<`->`>>` mutation.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `CREATE: 1 << 3` -> `1 >> 3` | PASS (survives) | FAIL (killed) |\n| `METADATA: 1 << 4` -> `1 >> 4` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-fs-policy --lib rights_constants_pin_exact`.\n\nPrepared with AI assistance; reviewed by me.",
    "mutants": [
     {
      "name": "create-shift-right",
@@ -895,7 +895,7 @@
    "title": "tests(instance): pin parse_section header shape guards",
    "insert_before_test": "parses_and_normalizes_versioned_config",
    "test": "\n    #[test]\n    fn parse_section_rejects_malformed_headers_and_accepts_minimal() {\n        // minimal-length header of an unknown section: shape passes, section unknown\n        assert!(matches!(parse_section(b\"[a]\"), Err(ConfigError::UnknownSection)));\n        // too short\n        assert!(matches!(parse_section(b\"[]\"), Err(ConfigError::InvalidSyntax)));\n        // missing closing bracket\n        assert!(matches!(parse_section(b\"[audit\"), Err(ConfigError::InvalidSyntax)));\n        // nested opening bracket inside the name\n        assert!(matches!(parse_section(b\"[a[b]\"), Err(ConfigError::InvalidSyntax)));\n        // known sections still resolve\n        assert!(matches!(parse_section(b\"[audit]\"), Ok(Section::Audit)));\n        assert!(matches!(parse_section(b\"[instance]\"), Ok(Section::Instance)));\n    }\n",
-   "body": "### What\nPins the three shape guards at the top of `parse_section`: minimum length 3, mandatory trailing `]`, and no nested `[` inside the section name — while a minimal-length header still reaches the section match and known headers resolve.\n\n### Why it matters\nThese guards run before any section dispatch; weakening them admits malformed headers into the config parser (or rejects valid minimal ones). Existing tests parse whole valid documents and never feed malformed headers directly, so the boundary and boolean mutations survive.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `line.len() < 3` -> `<= 3` | PASS (survives) | FAIL (killed) |\n| `line.len() < 3` -> `== 3` | PASS (survives) | FAIL (killed) |\n| first `\\|\\|` -> `&&` | PASS (survives) | FAIL (killed) |\n| second `\\|\\|` -> `&&` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib parse_section_rejects_malformed`.\n\nPrepared with AI assistance; reviewed by me.",
+   "body": "### What\nPins the three shape guards at the top of `parse_section`: minimum length 3, mandatory trailing `]`, and no nested `[` inside the section name \u2014 while a minimal-length header still reaches the section match and known headers resolve.\n\n### Why it matters\nThese guards run before any section dispatch; weakening them admits malformed headers into the config parser (or rejects valid minimal ones). Existing tests parse whole valid documents and never feed malformed headers directly, so the boundary and boolean mutations survive.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `line.len() < 3` -> `<= 3` | PASS (survives) | FAIL (killed) |\n| `line.len() < 3` -> `== 3` | PASS (survives) | FAIL (killed) |\n| first `\\|\\|` -> `&&` | PASS (survives) | FAIL (killed) |\n| second `\\|\\|` -> `&&` | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-instance --lib parse_section_rejects_malformed`.\n\nPrepared with AI assistance; reviewed by me.",
    "mutants": [
     {
      "name": "len-le",
@@ -956,5 +956,45 @@
   "merged_pr": "391",
   "archived": "phase10-final",
   "archived_utc": "2026-11-28T15:31:41Z"
+ },
+ {
+  "name": "instance-override-hooks-access-arms",
+  "fn": "override_hooks_and_access_arms_apply_exactly",
+  "archived_utc": "2026-11-29T08:33:15Z"
+ },
+ {
+  "name": "instance-kernel-grants-derive",
+  "fn": "kernel_grants_derive_read_and_write_families",
+  "archived_utc": "2026-11-29T08:33:15Z"
+ },
+ {
+  "name": "instance-network-source-ipv4",
+  "fn": "network_source_ipv4_parses_exact_octets_and_rejects_bad_shapes",
+  "archived_utc": "2026-11-29T08:33:15Z"
+ },
+ {
+  "name": "instance-privilege-setid-allowlist",
+  "fn": "privilege_setid_denial_follows_path_allowlists_exactly",
+  "archived_utc": "2026-11-29T08:33:15Z"
+ },
+ {
+  "name": "process-views-capacity-count",
+  "fn": "views_fills_capacity_and_reports_exact_count",
+  "archived_utc": "2026-11-29T08:33:15Z"
+ },
+ {
+  "name": "process-futex-remove-task",
+  "fn": "futex_remove_task_clears_only_that_tasks_waiters",
+  "archived_utc": "2026-11-29T08:33:15Z"
+ },
+ {
+  "name": "instance-contract-default-arms",
+  "fn": "override_contract_default_validation_arms_fail_closed",
+  "archived_utc": "2026-11-29T08:33:15Z"
+ },
+ {
+  "name": "process-has-waitable-child",
+  "fn": "has_waitable_child_reports_children_and_rejects_dead_parent",
+  "archived_utc": "2026-11-29T08:33:15Z"
  }
 ]

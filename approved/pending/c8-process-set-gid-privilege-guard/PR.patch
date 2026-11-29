@@ -1,0 +1,50 @@
+From 87950d74296c6cb9cc072f7efac4449e688b34c6 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 08:40:05 +0000
+Subject: [PATCH] tests(process): pin set_gid privilege boundary (root or
+ same-gid only)
+
+### What
+Pins `Credentials::set_gid`: root (uid 0) may adopt any gid; an unprivileged caller may only reassert its current gid and is denied otherwise with PermissionDenied.
+
+### Why it matters
+`set_gid` is the group-identity privilege boundary; inverting the uid check lets unprivileged callers adopt arbitrary groups, and stubbing the body drops the denial entirely. The existing suite never calls `set_gid`, so both mutants survive.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| `self.uid != 0` -> `== 0` | PASS (survives) | FAIL (killed: root denied) |
+| stub body -> `Ok(())` | PASS (survives) | FAIL (killed: no denial) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-process --lib set_gid_allows`.
+
+Spec-Ref: group identity privilege boundary (root or same-gid only)
+---
+ crates/ginux-process/src/lib.rs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/crates/ginux-process/src/lib.rs b/crates/ginux-process/src/lib.rs
+index 7d32f8d9..37380986 100644
+--- a/crates/ginux-process/src/lib.rs
++++ b/crates/ginux-process/src/lib.rs
+@@ -1653,6 +1653,17 @@ mod tests {
+         assert_eq!(table.signaled(other, 0), Err(ProcessError::InvalidSignal));
+     }
+ 
++    #[test]
++    fn set_gid_allows_root_or_same_gid_and_denies_otherwise() {
++        // root may adopt any gid
++        let mut root = Credentials::root();
++        assert!(root.set_gid(500).is_ok());
++        // an unprivileged caller may only reassert its current gid
++        let mut user = Credentials::unprivileged(1000, 0);
++        assert!(user.set_gid(0).is_ok());
++        assert!(user.set_gid(7777).is_err());
++    }
++
+     #[test]
+     fn wait_by_group_reaps_only_children_in_that_group() {
+         let mut table: ProcessTable<8> = ProcessTable::new();
+-- 
+2.47.3
+
