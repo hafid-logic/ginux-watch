@@ -1,0 +1,18 @@
+{
+ "crate": "ginux-process",
+ "file": "crates/ginux-process/src/lib.rs",
+ "filter": "retain_increments_live_pipe_and_ignores_out_of_range",
+ "mutants": [
+  {
+   "name": "op2val-1315c18",
+   "old": "        if index < PIPES && self.pipes[index].live {\n            self.pipes[index].ends += 1;",
+   "new": "        if index <= PIPES && self.pipes[index].live {\n            self.pipes[index].ends += 1;"
+  },
+  {
+   "name": "op2val-1315c26",
+   "old": "        if index < PIPES && self.pipes[index].live {\n            self.pipes[index].ends += 1;",
+   "new": "        if index < PIPES || self.pipes[index].live {\n            self.pipes[index].ends += 1;"
+  }
+ ],
+ "insert_line": 2434
+}

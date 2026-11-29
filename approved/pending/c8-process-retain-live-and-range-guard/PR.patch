@@ -1,0 +1,50 @@
+From 638c2a4c7d3f74064620dec75354bf4b54b0e293 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 20:42:53 +0000
+Subject: [PATCH] tests(process): pin retain live-pipe increment and
+ out-of-range guard
+
+### What
+Pins PipeSpace::retain: a live in-range pipe has its end count incremented, while an out-of-range pipe id is a safe no-op.
+
+### Why it matters
+Weakening the range guard (< to <=) or the conjunction (&& to ||) indexes past the pipe array on an out-of-range id, panicking the mirror loop.
+
+### Mutation evidence
+Targeted mutants op2val-1315c18 and op2val-1315c26 survive the existing suite; this test kills both by retaining an out-of-range id and asserting no panic and no count change.
+
+Spec-Ref: pipe end retention contract (live in-range increment, out-of-range safe no-op)
+
+Spec-Ref: pipe end retention contract (live in-range increment, out-of-range safe no-op)
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-process/src/lib.rs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/crates/ginux-process/src/lib.rs b/crates/ginux-process/src/lib.rs
+index 94009287..d77dded3 100644
+--- a/crates/ginux-process/src/lib.rs
++++ b/crates/ginux-process/src/lib.rs
+@@ -2432,6 +2432,18 @@ mod tests {
+         assert_eq!(timers.read(early), Ok(1));
+     }
+ 
++    #[test]
++    fn retain_increments_live_pipe_and_ignores_out_of_range() {
++        let mut pipes: PipeSpace<2, 8, 2> = PipeSpace::new();
++        let id = pipes.create_pipe(1, 5, 6, false).unwrap();
++        let before = pipes.pipe_ends(id);
++        pipes.retain(id);
++        assert_eq!(pipes.pipe_ends(id), before + 1);
++        // out-of-range pipe id must be a safe no-op (guard short-circuits before indexing)
++        pipes.retain(3);
++        assert_eq!(pipes.pipe_ends(id), before + 1);
++    }
++
+     #[test]
+     fn set_cloexec_targets_only_the_named_fd() {
+         let mut pipes: PipeSpace<2, 8, 2> = PipeSpace::new();
+-- 
+2.47.3
+
