@@ -73,6 +73,30 @@
    "to_push": 0,
    "proof_approved_utc": "غير مقاس",
    "push_confirmed_utc": "غير مقاس — to_push=[] لا مثبتات جديدة للدفع"
+  },
+  "prover_blocked_waves_0840_0920": {
+   "ids": [
+    46243706361,
+    46243919367,
+    46246903701
+   ],
+   "conclusion": "success-but-zero-proofs (x3)",
+   "cause": "git pull --rebase على شجرة متسخة (أرشفة screen-stock) فشل 3x — إصلاح --autostash كان ما يزال غير مدفوع محليًا خلال هذه الموجات",
+   "duration_s_each": "~70s (08:43:03→08:44:14 و 09:20:22→09:21:31)",
+   "proof_approved_utc": "غير مقاس — لا إثباتات",
+   "push_confirmed_utc": "غير مقاس — to_push=[]"
+  },
+  "prover_redispatch_1007": {
+   "id": 46250741971,
+   "workflow": "package-prover",
+   "status": "in_progress",
+   "created": "2026-11-29T10:07:28Z",
+   "head": "fe5282de",
+   "head_contains": "--autostash fix + c10 wave (4 packages) + c9 pending (3) + smoke-guard",
+   "url": "https://github.com/hafid-logic/ginux-watch/actions/runs/46250741971",
+   "mode": "fire-and-forget — بلا انتظار/استطلاع",
+   "proof_approved_utc": "غير مقاس (الجولة القادمة تقرأ اللقطة المنتهية)",
+   "push_confirmed_utc": "غير مقاس"
   }
  },
  "timings": {
@@ -80,7 +104,8 @@
   "runner_wait_s": "0s",
   "proof_s": "62s (46197739011: 22:39:23Z→22:40:25Z) — بلا إثباتات: فشل pull-rebase بشجرة متسخة بعد أرشفة views",
   "proof_to_fork_s": "غير مقاس — autopilot نجح بto_push=0 (لا مثبتات للدفع)",
-  "agent_lease_to_delivery_s": "177s (2:57) — أحداث lease 22:36:26Z → push ceb8df4 22:39:23Z"
+  "agent_lease_to_delivery_s": "177s (2:57) — أحداث lease 22:36:26Z → push ceb8df4 22:39:23Z",
+  "prover_redispatch_note": "3 موجات معطلة (08:40/08:43/09:20Z) قبل هبوط إصلاح --autostash مع fe5282de؛ إعادة الجدولة 10:07:28Z"
  },
  "merged_total_upstream_prs": 89,
  "upstream_head": "143d77cf",
