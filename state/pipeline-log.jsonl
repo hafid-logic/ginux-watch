@@ -74,3 +74,4 @@
 {"event": "lease-released", "task": "c8-vfs-write-file-size-boundary", "status": "delivered", "held_s": 45399.31465, "ts": "2026-11-29T11:13:05Z"}
 {"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46256078205-20261129T111305Z", "ts": "2026-11-29T11:13:05Z"}
 {"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46274832350-20261129T144841Z", "ts": "2026-11-29T14:48:41Z"}
+{"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46304520808-20261129T200607Z", "ts": "2026-11-29T20:06:07Z"}

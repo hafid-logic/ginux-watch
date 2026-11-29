@@ -1,1 +1,47 @@
-{}
+{
+ "c8-instance-derive-grants-device-read": {
+  "proven": false,
+  "baseline": true,
+  "base_sha": "06a09817cf3f42250111afb04999bcdad6782b9a",
+  "mutants": [
+   {
+    "name": "del-595c12",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   }
+  ],
+  "patch_sha256": "5cb52b4d86c01bc2b50188d22a282314ec0447007b6891d9f991f42596790f63"
+ },
+ "c8-vfs-resolve-components-dot-and-anchor-guards": {
+  "proven": false,
+  "baseline": true,
+  "base_sha": "06a09817cf3f42250111afb04999bcdad6782b9a",
+  "mutants": [
+   {
+    "name": "del-dot-skip",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": false,
+    "killed": true
+   },
+   {
+    "name": "gt-ge-root-anchor",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "scoped": true,
+    "survives": false,
+    "killed": true
+   },
+   {
+    "name": "del-nul-guard",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": false,
+    "killed": true
+   }
+  ],
+  "patch_sha256": "b0b05a518634c130a07e481966519e85f02a5101533f7b9e5467ab62144b3b9c"
+ }
+}
