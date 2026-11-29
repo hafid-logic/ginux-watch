@@ -100,5 +100,5 @@
 {"ts": "2026-11-29T20:49:11Z", "event": "proof-approved", "pkg": "c8-process-retain-live-and-range-guard"}
 {"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46308585523-20261129T204911Z", "ts": "2026-11-29T20:49:11Z"}
 {"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46310009024-20261129T210429Z", "ts": "2026-11-29T21:04:29Z"}
-{"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46310159378-20261129T210604Z", "ts": "2026-11-29T21:06:04Z"}
-{"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46310291496-20261129T210732Z", "ts": "2026-11-29T21:07:32Z"}
+{"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46310159363-20261129T210650Z", "ts": "2026-11-29T21:06:50Z"}
+{"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46310337277-20261129T210817Z", "ts": "2026-11-29T21:08:17Z"}
