@@ -1,0 +1,57 @@
+From 69882b16092d9f2c4e554f607c3abd9217628bb4 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 20:10:01 +0000
+Subject: [PATCH] tests(instance): pin derive_contract_grants device read/write
+ arms yield device.** rules
+
+### What
+Pins the device read and write arms of derive_contract_grants: non-empty device_read yields a device.** read rule and non-empty device_write yields a device.** write rule.
+
+### Why it matters
+Inverting either emptiness guard drops the corresponding device grant, silently denying intended device access.
+
+### Mutation evidence
+Targeted mutants del-595c12 and del-598c12 survive the existing suite; this test kills both by asserting contract_read and contract_write each contain device.**.
+
+Spec-Ref: contract grant derivation (device read/write policies imply device.** rules)
+
+Spec-Ref: contract grant derivation (device read/write policies imply device.** rules)
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-instance/src/lib.rs | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
+index 71bad099..a2acd07a 100644
+--- a/crates/ginux-instance/src/lib.rs
++++ b/crates/ginux-instance/src/lib.rs
+@@ -3382,6 +3382,25 @@ failure = "stop"
+         assert!(c.apply_override(b"contract.digest", b"\"x\"").is_err());
+     }
+ 
++    #[test]
++    fn derive_contract_grants_device_read_and_write_yield_device_rules() {
++        let source = VALID.replace(
++            "[storage]",
++            "[contract.devices]\ndefault = \"deny\"\nread = [\"/dev/null\"]\nwrite = [\"/dev/zero\"]\ncreate = []\n\n[storage]",
++        );
++        let c = InstanceConfig::parse(source.as_bytes()).unwrap();
++        assert!(c
++            .contract_read
++            .as_slice()
++            .iter()
++            .any(|t| t.as_bytes() == b"device.**"));
++        assert!(c
++            .contract_write
++            .as_slice()
++            .iter()
++            .any(|t| t.as_bytes() == b"device.**"));
++    }
++
+     #[test]
+     fn finish_preserves_explicit_workdir_and_rejects_partial_recipe() {
+         let src = VALID.replace("id = \"demo\"", "id = \"demo\"\nworkdir = \"/custom\"");
+-- 
+2.47.3
+

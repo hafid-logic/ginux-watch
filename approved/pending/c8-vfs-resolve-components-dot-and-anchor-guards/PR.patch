@@ -1,6 +1,6 @@
-From d8796ed91ae7f81c8cf5b740e4f71b4b314b17cb Mon Sep 17 00:00:00 2001
+From 7154f930373fc8e050a8aa1657713276a5f42815 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sun, 29 Nov 2026 20:04:49 +0000
+Date: Sun, 29 Nov 2026 20:10:01 +0000
 Subject: [PATCH] tests(vfs): pin resolve_components dot skipping and root
  anchoring
 

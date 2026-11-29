@@ -1,0 +1,18 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "derive_contract_grants_device_read_and_write_yield_device_rules",
+ "mutants": [
+  {
+   "name": "del-595c12",
+   "old": "        if !self.device_read.as_slice().is_empty() {",
+   "new": "        if self.device_read.as_slice().is_empty() {"
+  },
+  {
+   "name": "del-598c12",
+   "old": "        if !self.device_write.as_slice().is_empty() || !self.device_create.as_slice().is_empty() {",
+   "new": "        if self.device_write.as_slice().is_empty() || !self.device_create.as_slice().is_empty() {"
+  }
+ ],
+ "insert_line": 3384
+}
