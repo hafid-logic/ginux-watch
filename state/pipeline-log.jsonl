@@ -77,5 +77,5 @@
 {"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46304548212-20261129T200643Z", "ts": "2026-11-29T20:06:43Z"}
 {"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46304707709-20261129T200810Z", "ts": "2026-11-29T20:08:10Z"}
 {"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46304829810-20261129T200926Z", "ts": "2026-11-29T20:09:26Z"}
-{"ts": "2026-11-29T20:10:59Z", "event": "proof-approved", "pkg": "c8-instance-derive-grants-device-read-write"}
-{"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46304987218-20261129T201059Z", "ts": "2026-11-29T20:10:59Z"}
+{"ts": "2026-11-29T20:11:35Z", "event": "proof-approved", "pkg": "c8-instance-derive-grants-device-read-write"}
+{"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46304987495-20261129T201135Z", "ts": "2026-11-29T20:11:35Z"}
