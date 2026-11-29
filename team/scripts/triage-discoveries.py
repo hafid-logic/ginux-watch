@@ -75,7 +75,7 @@ from triage_v3 import synth_del_arm_v3, synth_fn_ret_v3
 
 ROOT = Path(__file__).resolve().parents[2]
 U = Path("/tmp/triage-upstream")
-TOP = 15
+TOP = 20
 PER_CRATE = 3
 PRIORITY_CRATES = ["ginux-process", "ginux-vfs", "ginux-instance",
                    "ginux-kernel-views", "ginux-oci"]
@@ -387,6 +387,34 @@ def main():
             "ready_mutants": g["ready_mutants"],
             "fn_source": fn_source,
         })
+    # --- phase22: filter BEFORE truncation; uniquify hooks with context; SEMANTIC_R3 ---
+    def tests_region(lines):
+        for i,l in enumerate(lines):
+            if "mod tests" in l: return "\n".join(lines[i:])
+        return ""
+    filtered=[]
+    for c in candidates:
+        lines=src_cache[c["file"]]; region="\n".join(lines)
+        tr=tests_region(lines)
+        fn=c["function"]
+        if re.search(r"\bfn\s+"+re.escape(fn)+r"[_a-z0-9]*\b", tr) or re.search(r"\b"+re.escape(fn)+r"\s*\(", tr):
+            dropped["semantic-r3"]=dropped.get("semantic-r3",0)+1; continue
+        uniq=[]
+        for mu in c["ready_mutants"]:
+            old=mu["old"]
+            if region.count(old)==1: uniq.append(mu); continue
+            ln=mu.get("line")
+            if ln and 2<=ln<=len(lines):
+                for ctx in (lines[ln-2]+"\n"+old, old+"\n"+lines[ln] if ln<len(lines) else None):
+                    if ctx and region.count(ctx)==1:
+                        nm=dict(mu); nm["old"]=ctx
+                        nm["new"]=ctx.replace(old,mu["new"],1)
+                        uniq.append(nm); break
+        if len(uniq)>=2:
+            c["ready_mutants"]=uniq; c["ready_count"]=len(uniq); filtered.append(c)
+        else:
+            dropped["no-unique-hook"]=dropped.get("no-unique-hook",0)+1
+    candidates=filtered
     candidates.sort(key=lambda c: (-c["score"], -c["live_mutants"], c["function"]))
     balanced = {}
     for c in candidates:
