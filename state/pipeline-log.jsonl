@@ -29,3 +29,14 @@
 {"event": "lease-released", "task": "c8-vfs-write-file-size-boundary", "status": "delivered", "held_s": 42793.688295, "ts": "2026-11-29T10:29:39Z"}
 {"event": "lease-released", "task": "c8-vfs-resolve-components-dot-and-anchor-guards", "status": "withdrawn", "held_s": 42793.688389, "ts": "2026-11-29T10:29:39Z"}
 {"ts": "2026-11-29T10:30:09Z", "event": "fix-wave", "batch": "c10-fix", "gate_checks": "10/10 local (baseline+survive+kill x2 packages)", "repaired": ["c8-instance-execution-backend-override", "c8-process-set-gid-privilege-guard"], "withdrawn": ["c8-vfs-resolve-components-dot-and-anchor-guards (survives=false x3)"], "pushed_to_fork": 5, "proof_s": 49, "proof_to_fork_s": 92}
+{"ts": "2026-11-29T10:30:58Z", "event": "proof-approved", "pkg": "c8-fs-policy-descriptor-rights-create-metadata-classes"}
+{"event": "lease-released", "task": "c8-fs-policy-descriptor-rights-create-metadata-classes", "status": "delivered", "held_s": 42872.692862, "ts": "2026-11-29T10:30:58Z"}
+{"ts": "2026-11-29T10:30:58Z", "event": "proof-approved", "pkg": "c8-instance-execution-backend-override"}
+{"ts": "2026-11-29T10:30:58Z", "event": "proof-approved", "pkg": "c8-kernel-views-cgroup-read-arms-and-path-limit"}
+{"event": "lease-released", "task": "c8-kernel-views-cgroup-read-arms-and-path-limit", "status": "delivered", "held_s": 42872.693691, "ts": "2026-11-29T10:30:58Z"}
+{"ts": "2026-11-29T10:30:58Z", "event": "proof-approved", "pkg": "c8-process-drop-capabilities-mask"}
+{"ts": "2026-11-29T10:30:58Z", "event": "proof-approved", "pkg": "c8-process-reap-thread-retirement-gate"}
+{"ts": "2026-11-29T10:30:58Z", "event": "proof-approved", "pkg": "c8-process-set-gid-privilege-guard"}
+{"ts": "2026-11-29T10:30:58Z", "event": "proof-approved", "pkg": "c8-vfs-write-file-size-boundary"}
+{"event": "lease-released", "task": "c8-vfs-write-file-size-boundary", "status": "delivered", "held_s": 42872.694875, "ts": "2026-11-29T10:30:58Z"}
+{"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46252629509-20261129T103058Z", "ts": "2026-11-29T10:30:59Z"}
