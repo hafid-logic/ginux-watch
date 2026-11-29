@@ -1,6 +1,6 @@
-From eb1f58c9d084d5198cb7fcb80ed6a09ee1af24af Mon Sep 17 00:00:00 2001
+From 146fb1387261ca692e8ff3de18f7224411909087 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sun, 29 Nov 2026 21:04:51 +0000
+Date: Sun, 29 Nov 2026 21:06:36 +0000
 Subject: [PATCH] tests(instance): pin validate_policy_path rejects
  trailing/double/dot components
 

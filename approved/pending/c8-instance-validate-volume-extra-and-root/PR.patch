@@ -1,6 +1,6 @@
-From 906ded6bc167b13f97dc36b1735fdeabb4315816 Mon Sep 17 00:00:00 2001
+From 8fe9af842e737b44e2b59cb82241a8b3d67a3aaa Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Sun, 29 Nov 2026 21:04:50 +0000
+Date: Sun, 29 Nov 2026 21:06:35 +0000
 Subject: [PATCH] tests(instance): pin validate_volume extra-field and
  root-target rejection
 

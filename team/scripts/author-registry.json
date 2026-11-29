@@ -124,5 +124,24 @@
   "title": "tests(instance): pin validate_policy_path rejects trailing/double/dot components",
   "body": "### What\nPins validate_policy_path: a policy path with a trailing slash, a double slash, or a dot component is rejected, while a clean multi-component path is accepted.\n\n### Why it matters\nWeakening the length guard or the separator split admits malformed policy paths, undermining path-based confinement.\n\n### Mutation evidence\nTargeted mutants op2val-2094c20 and op2val-2097c41 survive the existing suite; this test kills them by asserting rejection of trailing/double/dot forms and acceptance of a clean path.",
   "spec_ref": "policy path validation (no trailing/double/dot components, clean paths admitted)"
+ },
+ {
+  "name": "instance-parse-hook-list-skips-comments",
+  "crate": "ginux-instance",
+  "file": "crates/ginux-instance/src/lib.rs",
+  "fn": "parse_multiline_hook_list_skips_comments_and_blank_lines",
+  "filter": "parse_multiline_hook_list_skips_comments_and_blank_lines",
+  "insert_before_test": "parses_readable_multiline_pre_boot_hooks",
+  "mutants": [
+   {
+    "name": "op2val-1939c33",
+    "old": "        if candidate.is_empty() || candidate.first().copied() == Some(b'#') {",
+    "new": "        if candidate.is_empty() && candidate.first().copied() == Some(b'#') {"
+   }
+  ],
+  "test": "\n    #[test]\n    fn parse_multiline_hook_list_skips_comments_and_blank_lines() {\n        let recipe = VALID.replace(\n            \"[audit]\",\n            \"[hooks]\\npre_boot = [\\n  # a comment line\\n\\n  \\\"/usr/bin/true\\\",\\n]\\ntimeout_seconds = 20\\nfailure = \\\"stop\\\"\\n\\n[audit]\",\n        );\n        let config = InstanceConfig::parse(recipe.as_bytes()).unwrap();\n        assert_eq!(config.pre_boot_hooks.as_slice().len(), 1);\n        assert_eq!(config.pre_boot_hooks.as_slice()[0].as_bytes(), b\"/usr/bin/true\");\n    }\n",
+  "title": "tests(instance): pin parse_multiline_hook_list skips comment and blank lines",
+  "body": "### What\nPins the comment/blank-line skip in parse_multiline_hook_list: a '#' comment line and an empty line inside a hook list are skipped, leaving only the real entries.\n\n### Why it matters\nTurning the OR skip into an AND never skips comments or blanks, so they are parsed as entries, corrupting the hook list.\n\n### Mutation evidence\nTargeted mutant op2val-1939c33 survives the existing suite; this test kills it by asserting a list with a comment and a blank line yields exactly one real hook.",
+  "spec_ref": "multiline hook list parsing (comment and blank lines skipped, real entries retained)"
  }
 ]

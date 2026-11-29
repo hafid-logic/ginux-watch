@@ -1,0 +1,1 @@
+tests(instance): pin parse_multiline_hook_list skips comment and blank lines
