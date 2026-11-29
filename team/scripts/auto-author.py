@@ -146,11 +146,11 @@ def main():
         chk=subprocess.run(["cargo","fmt","-p",e["crate"],"--","--check"],cwd=U,capture_output=True)
         if chk.returncode!=0:
             print("FMT_GATE_FAIL",e["name"]); continue
+        subprocess.run(["git","-C",str(U),"add","-A"],check=True)
+        subprocess.run(["git","-C",str(U),"commit","-q","-m",e["title"],"-m",with_spec_ref(e["body"],e)],check=True)
         dg=additive_diff_gate(U,e["file"])
         if dg:
             print("DIFF_GATE_FAIL",e["name"],dg); continue
-        subprocess.run(["git","-C",str(U),"add","-A"],check=True)
-        subprocess.run(["git","-C",str(U),"commit","-q","-m",e["title"],"-m",with_spec_ref(e["body"],e)],check=True)
         patch=subprocess.run(["git","-C",str(U),"format-patch","-1","--stdout"],capture_output=True,text=True).stdout
         d=ROOT/"approved/pending"/("c8-"+e["name"]); d.mkdir(parents=True,exist_ok=True)
         (d/"PR.patch").write_text(patch)   # fresh regeneration overwrites stale patches

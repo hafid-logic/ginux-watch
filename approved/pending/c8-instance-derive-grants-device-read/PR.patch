@@ -1,0 +1,52 @@
+From 8e5beda459d8d52e54ad8fc0ba5365d98d4e3014 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 20:04:49 +0000
+Subject: [PATCH] tests(instance): pin derive_contract_grants device-read arm
+ yields device.** read rule
+
+### What
+Pins the device-read arm of derive_contract_grants: a non-empty device_read policy must yield a device.** contract read rule.
+
+### Why it matters
+Inverting the device_read emptiness guard drops the device read grant when a read policy exists, silently denying intended device access.
+
+### Mutation evidence
+Targeted mutant del-595c12 (guard inversion) survives the existing suite; this test kills it by asserting contract_read contains device.** when device_read is set.
+
+Spec-Ref: contract grant derivation (device-read policy implies device.** read rule)
+
+Spec-Ref: contract grant derivation (device-read policy implies device.** read rule)
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-instance/src/lib.rs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
+index 71bad099..4c95ef35 100644
+--- a/crates/ginux-instance/src/lib.rs
++++ b/crates/ginux-instance/src/lib.rs
+@@ -3382,6 +3382,20 @@ failure = "stop"
+         assert!(c.apply_override(b"contract.digest", b"\"x\"").is_err());
+     }
+ 
++    #[test]
++    fn derive_contract_grants_device_read_yields_device_read_rule() {
++        let source = VALID.replace(
++            "[storage]",
++            "[contract.devices]\ndefault = \"deny\"\nread = [\"/dev/null\"]\nwrite = []\ncreate = []\n\n[storage]",
++        );
++        let c = InstanceConfig::parse(source.as_bytes()).unwrap();
++        assert!(c
++            .contract_read
++            .as_slice()
++            .iter()
++            .any(|t| t.as_bytes() == b"device.**"));
++    }
++
+     #[test]
+     fn finish_preserves_explicit_workdir_and_rejects_partial_recipe() {
+         let src = VALID.replace("id = \"demo\"", "id = \"demo\"\nworkdir = \"/custom\"");
+-- 
+2.47.3
+

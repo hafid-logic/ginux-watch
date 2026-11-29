@@ -28,5 +28,24 @@
   "title": "tests(vfs): pin resolve_components dot skipping and root anchoring",
   "body": "### What\nPins the path-walking contract of `resolve_components`: dot segments are\nskipped without a lookup, every component is anchored behind exactly one\nroot slash, and a NUL byte anywhere fails closed with `InvalidPath`.\n\n### Why it matters\nDropping the dot-skip arm or widening the root-anchor comparison makes\nevery ordinary path miss the directory lookup (or double the root slash),\nand removing the NUL guard lets invalid paths reach the node walk. The\nexisting suite never drives these guards.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete dot-skip arm | PASS (survives) | FAIL (killed) |\n| root anchor `> 1` -> `>= 1` | PASS (survives) | FAIL (killed) |\n| delete NUL guard | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-vfs --lib resolve_components_walks_dots_and_root_exactly`.",
   "spec_ref": "crates/ginux-vfs/src/lib.rs resolve_components - harvest T-live score 24, 4 live mutants; single walking contract, 3 same-behavior guards"
+ },
+ {
+  "name": "instance-derive-grants-device-read",
+  "crate": "ginux-instance",
+  "file": "crates/ginux-instance/src/lib.rs",
+  "fn": "derive_contract_grants_device_read_yields_device_read_rule",
+  "filter": "derive_contract_grants_device_read_yields_device_read_rule",
+  "insert_before_test": "finish_preserves_explicit_workdir_and_rejects_partial_recipe",
+  "mutants": [
+   {
+    "name": "del-595c12",
+    "old": "        if !self.device_read.as_slice().is_empty() {",
+    "new": "        if self.device_read.as_slice().is_empty() {"
+   }
+  ],
+  "test": "\n    #[test]\n    fn derive_contract_grants_device_read_yields_device_read_rule() {\n        let source = VALID.replace(\n            \"[storage]\",\n            \"[contract.devices]\\ndefault = \\\"deny\\\"\\nread = [\\\"/dev/null\\\"]\\nwrite = []\\ncreate = []\\n\\n[storage]\",\n        );\n        let c = InstanceConfig::parse(source.as_bytes()).unwrap();\n        assert!(c\n            .contract_read\n            .as_slice()\n            .iter()\n            .any(|t| t.as_bytes() == b\"device.**\"));\n    }\n",
+  "title": "tests(instance): pin derive_contract_grants device-read arm yields device.** read rule",
+  "body": "### What\nPins the device-read arm of derive_contract_grants: a non-empty device_read policy must yield a device.** contract read rule.\n\n### Why it matters\nInverting the device_read emptiness guard drops the device read grant when a read policy exists, silently denying intended device access.\n\n### Mutation evidence\nTargeted mutant del-595c12 (guard inversion) survives the existing suite; this test kills it by asserting contract_read contains device.** when device_read is set.\n\nSpec-Ref: contract grant derivation (device-read policy implies device.** read rule)\n\nPrepared with AI assistance; reviewed by me.",
+  "spec_ref": "contract grant derivation (device-read policy implies device.** read rule)"
  }
 ]

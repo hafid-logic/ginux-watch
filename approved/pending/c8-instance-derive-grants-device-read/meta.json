@@ -1,0 +1,13 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "derive_contract_grants_device_read_yields_device_read_rule",
+ "mutants": [
+  {
+   "name": "del-595c12",
+   "old": "        if !self.device_read.as_slice().is_empty() {",
+   "new": "        if self.device_read.as_slice().is_empty() {"
+  }
+ ],
+ "insert_line": 3384
+}

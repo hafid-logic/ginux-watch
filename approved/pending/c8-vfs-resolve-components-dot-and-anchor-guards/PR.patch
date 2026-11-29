@@ -1,0 +1,73 @@
+From d8796ed91ae7f81c8cf5b740e4f71b4b314b17cb Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 20:04:49 +0000
+Subject: [PATCH] tests(vfs): pin resolve_components dot skipping and root
+ anchoring
+
+### What
+Pins the path-walking contract of `resolve_components`: dot segments are
+skipped without a lookup, every component is anchored behind exactly one
+root slash, and a NUL byte anywhere fails closed with `InvalidPath`.
+
+### Why it matters
+Dropping the dot-skip arm or widening the root-anchor comparison makes
+every ordinary path miss the directory lookup (or double the root slash),
+and removing the NUL guard lets invalid paths reach the node walk. The
+existing suite never drives these guards.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| delete dot-skip arm | PASS (survives) | FAIL (killed) |
+| root anchor `> 1` -> `>= 1` | PASS (survives) | FAIL (killed) |
+| delete NUL guard | PASS (survives) | FAIL (killed) |
+
+Baseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-vfs --lib resolve_components_walks_dots_and_root_exactly`.
+Spec-Ref: crates/ginux-vfs/src/lib.rs resolve_components - harvest T-live score 24, 4 live mutants; single walking contract, 3 same-behavior guards
+---
+ crates/ginux-vfs/src/lib.rs | 29 +++++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)
+
+diff --git a/crates/ginux-vfs/src/lib.rs b/crates/ginux-vfs/src/lib.rs
+index ac67ae31..c4bafb47 100644
+--- a/crates/ginux-vfs/src/lib.rs
++++ b/crates/ginux-vfs/src/lib.rs
+@@ -860,6 +860,35 @@ mod tests {
+         assert!(vfs.open(b"/usr/bin/tool", O_READ).is_ok());
+     }
+ 
++    #[test]
++    fn resolve_components_walks_dots_and_root_exactly() {
++        fn table_lookup(
++            path: &[u8],
++            _link: &mut [u8; MAX_PATH],
++        ) -> Result<(NodeKind, usize), VfsError> {
++            let table: [(&[u8], NodeKind); 3] = [
++                (b"/a", NodeKind::Directory),
++                (b"/a/b", NodeKind::Directory),
++                (b"/a/link", NodeKind::Directory),
++            ];
++            for (known, kind) in table.iter() {
++                if *known == path {
++                    return Ok((*kind, 0));
++                }
++            }
++            Err(VfsError::NotFound)
++        }
++        // dot segments are skipped without a lookup; every component stays
++        // anchored behind exactly one root slash
++        let resolved = resolve_components(&b"/a/./b"[..], false, false, table_lookup).unwrap();
++        assert_eq!(resolved.as_bytes(), &b"/a/b"[..]);
++        // a NUL byte anywhere fails closed with InvalidPath
++        if let Err(err) = resolve_components(&b"/a/\x00b"[..], false, false, table_lookup) {
++            assert_eq!(err, VfsError::InvalidPath);
++        } else {
++            panic!("NUL byte path must fail closed");
++        }
++    }
+     #[test]
+     fn validates_lookup_and_symlink_components() {
+         let bytes = index_bytes();
+-- 
+2.47.3
+
