@@ -155,6 +155,8 @@
   "c8-instance-validate-volume-extra-and-root": "skipped:not-proven",
   "c8-process-retain-live-and-range-guard": "skipped:already-pushed",
   "c8-instance-parse-hook-list-skips-comments": "skipped:not-proven",
-  "c8-instance-validate-policy-path-components": "skipped:not-proven"
+  "c8-instance-validate-policy-path-components": "skipped:not-proven",
+  "c8-instance-override-profile-arms": "skipped:not-proven",
+  "c8-instance-recipe-completeness-gate": "skipped:not-proven"
  }
 }
