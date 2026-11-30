@@ -1,0 +1,55 @@
+From 5110bb7267e77fe3f1b18f805d6b035cf6accb8f Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 13:29:08 +0000
+Subject: [PATCH] tests(instance): pin recipe completeness gating and the
+ catalog bit
+
+### What
+Recipe completeness is demanded only when a version is present; a bare config parses with defaults, and a version without catalog fails.
+
+### Why it matters
+The existing partial-recipe test removes only the default; the no-version path and the missing-catalog path are unpinned, so an always-on gate or a zeroed catalog bit survives.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| `seen & VERSION_BIT` -> `seen | VERSION_BIT` | PASS (survives) | FAIL (killed) |
+| `CATALOG_BIT 1 << 37` -> `1 >> 37` | PASS (survives) | FAIL (killed) |
+
+Baseline: PASS. Reproduce: `cargo test -p ginux-instance --lib recipe_completeness_gates`.
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-instance/src/lib.rs | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
+index a2acd07a..77890ae9 100644
+--- a/crates/ginux-instance/src/lib.rs
++++ b/crates/ginux-instance/src/lib.rs
+@@ -3401,6 +3401,22 @@ failure = "stop"
+             .any(|t| t.as_bytes() == b"device.**"));
+     }
+ 
++    #[test]
++    fn recipe_completeness_gates_only_when_version_present() {
++        // No recipe fields at all: defaults apply, parse succeeds.
++        let bare = VALID
++            .replace("version = 1\n", "")
++            .replace("catalog = 2\n", "")
++            .replace("default = \"deny\"\n", "");
++        assert!(InstanceConfig::parse(bare.as_bytes()).is_ok());
++        // Version present: catalog AND default are both required;
++        // removing only the catalog must fail (not just the default).
++        let no_catalog = VALID.replace("catalog = 2\n", "");
++        assert!(InstanceConfig::parse(no_catalog.as_bytes()).is_err());
++        let complete = VALID;
++        assert!(InstanceConfig::parse(complete.as_bytes()).is_ok());
++    }
++
+     #[test]
+     fn finish_preserves_explicit_workdir_and_rejects_partial_recipe() {
+         let src = VALID.replace("id = \"demo\"", "id = \"demo\"\nworkdir = \"/custom\"");
+-- 
+2.47.3
+

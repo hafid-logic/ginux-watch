@@ -1,0 +1,64 @@
+From bec6830e73711ba8ff942e518332e57965752c20 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 13:29:08 +0000
+Subject: [PATCH] tests(instance): pin execution.profile and dispatch-control
+ override arms
+
+### What
+Table-driven pin of the execution.profile arms (security/balanced/performance) and dispatch-control paranoid/selective; bogus values rejected.
+
+### Why it matters
+Each match arm is an operator-facing gate; deleting one silently ignores the override. Existing override tests never exercise these five arms.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| delete `b"security"` arm | PASS (survives) | FAIL (killed) |
+| delete `b"performance"` arm | PASS (survives) | FAIL (killed) |
+| delete `b"paranoid"` arm | PASS (survives) | FAIL (killed) |
+
+Baseline: PASS. Reproduce: `cargo test -p ginux-instance --lib override_profile_and_dispatch`.
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-instance/src/lib.rs | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+
+diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
+index a2acd07a..05ba5bc3 100644
+--- a/crates/ginux-instance/src/lib.rs
++++ b/crates/ginux-instance/src/lib.rs
+@@ -2465,6 +2465,30 @@ policy = "stop"
+         ));
+     }
+ 
++    #[test]
++    fn override_profile_and_dispatch_arms_apply_exactly() {
++        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();
++        for (value, expected) in [
++            ("security", ExecutionProfile::Security),
++            ("balanced", ExecutionProfile::Balanced),
++            ("performance", ExecutionProfile::Performance),
++        ] {
++            let quoted = format!("\"{}\"", value);
++            c.apply_override(b"execution.profile", quoted.as_bytes())
++                .unwrap();
++            assert_eq!(c.execution_profile, expected);
++        }
++        c.apply_override(b"contract.syscalls.control", b"\"paranoid\"")
++            .unwrap();
++        assert_eq!(c.dispatch_mode, DispatchMode::Paranoid);
++        c.apply_override(b"contract.syscalls.control", b"\"selective\"")
++            .unwrap();
++        assert_eq!(c.dispatch_mode, DispatchMode::Selective);
++        assert!(c
++            .apply_override(b"execution.profile", b"\"bogus\"")
++            .is_err());
++    }
++
+     #[test]
+     fn parses_and_normalizes_versioned_config() {
+         let config = InstanceConfig::parse(VALID.as_bytes()).unwrap();
+-- 
+2.47.3
+

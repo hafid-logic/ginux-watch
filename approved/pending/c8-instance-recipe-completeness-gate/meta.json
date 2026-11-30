@@ -1,0 +1,20 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "recipe_completeness_gates",
+ "mutants": [
+  {
+   "name": "version-check-or",
+   "old": "        if self.seen & RECIPE_VERSION_BIT != 0",
+   "new": "        if self.seen | RECIPE_VERSION_BIT != 0",
+   "line": 485
+  },
+  {
+   "name": "catalog-bit-shift",
+   "old": "        const RECIPE_CATALOG_BIT: u128 = 1 << 37;",
+   "new": "        const RECIPE_CATALOG_BIT: u128 = 1 >> 37;",
+   "line": 480
+  }
+ ],
+ "insert_line": 3403
+}

@@ -1,0 +1,26 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "override_profile_and_dispatch",
+ "mutants": [
+  {
+   "name": "del-security",
+   "old": "                    b\"security\" => ExecutionProfile::Security,\n",
+   "new": "",
+   "line": 690
+  },
+  {
+   "name": "del-performance",
+   "old": "                    b\"performance\" => ExecutionProfile::Performance,\n",
+   "new": "",
+   "line": 692
+  },
+  {
+   "name": "del-paranoid",
+   "old": "                    b\"paranoid\" => DispatchMode::Paranoid,\n",
+   "new": "",
+   "line": 706
+  }
+ ],
+ "insert_line": 2467
+}

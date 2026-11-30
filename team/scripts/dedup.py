@@ -24,6 +24,8 @@ def semantic_r3(work, pkg_dir):
     if not tfn or not file: return None
     r=_sp.run(["git","-C",str(work),"grep","-E","fn "+tfn+"_|"+tfn+r"\(","origin/main","--",file],capture_output=True,text=True)
     if r.returncode==0 and r.stdout.strip():
+        if m.get("survives_on_head") is True:
+            return "WARN_SEMANTIC_R3_SURVIVES_ON_HEAD:"+tfn
         return "SEMANTIC_R3_COVERAGE_EXISTS:"+tfn
     return None
 def already_on_main(work, pkg_dir):

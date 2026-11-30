@@ -13,12 +13,14 @@ Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait: no runner polling in ses
 - proven total: 0
 
 ## READY TO BUILD (measured survivors, screened for value)
+- T-live-parse_field  (ginux-instance:parse_field, 54 live mutants, score 177)
 - T-live-apply_override_inner  (ginux-instance:apply_override_inner, 46 live mutants, score 153)
-- T-live-validate_policy_path  (ginux-instance:validate_policy_path, 2 live mutants, score 22)
-- T-live-parse_multiline_hook_list  (ginux-instance:parse_multiline_hook_list, 2 live mutants, score 21)
-- T-live-validate_volume  (ginux-instance:validate_volume, 2 live mutants, score 21)
-- T-live-registry_token  (ginux-oci:registry_token, 7 live mutants, score 20)
-- T-live-main  (ginux-fs-policy:main, 6 live mutants, score 14)
+- T-live-validate  (ginux-instance:validate, 23 live mutants, score 92)
+- T-live-open  (ginux-vfs:open, 9 live mutants, score 46)
+- T-live-release  (ginux-process:release, 5 live mutants, score 42)
+- T-live-set_process_group_for  (ginux-process:set_process_group_for, 5 live mutants, score 40)
+- T-live-set_signal_action  (ginux-process:set_signal_action, 3 live mutants, score 36)
+- T-live-signal_action  (ginux-process:signal_action, 3 live mutants, score 36)
 
 ## REJECTED (do not retry)
 - display/format mutants (init name rendering, human_size) — out of scope by policy

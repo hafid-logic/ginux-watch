@@ -1,0 +1,20 @@
+{
+ "crate": "ginux-process",
+ "file": "crates/ginux-process/src/lib.rs",
+ "filter": "setpgid_group_exists",
+ "mutants": [
+  {
+   "name": "occupied-or",
+   "old": "                task.occupied && task.session == target.session && task.process_group == group",
+   "new": "                task.occupied || task.session == target.session && task.process_group == group",
+   "line": 630
+  },
+  {
+   "name": "session-neq",
+   "old": "                task.occupied && task.session == target.session && task.process_group == group",
+   "new": "                task.occupied && task.session != target.session && task.process_group == group",
+   "line": 630
+  }
+ ],
+ "insert_line": 1883
+}

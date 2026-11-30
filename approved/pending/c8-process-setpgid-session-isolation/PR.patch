@@ -1,0 +1,65 @@
+From 2be20ea425af8e432f5e59dd4454bcdd54f38ef0 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 13:29:08 +0000
+Subject: [PATCH] tests(process): pin setpgid group-exists session isolation
+ and occupancy
+
+### What
+setpgid may join only a group held by an occupied task in the SAME session; cross-session and unoccupied group ids are denied; own-pid control stays valid.
+
+### Why it matters
+Existing job-control tests pin the happy path and parent permission; the group-exists membership predicate (occupancy + session equality) is unpinned, so loosening either conjunct survives. Fresh scan on 8fdf4e45 proves both arms survive (SEMANTIC_R3 warning overridden per architect decision).
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| `occupied &&` -> `occupied ||` | PASS (survives) | FAIL (killed) |
+| `session ==` -> `session !=` | PASS (survives) | FAIL (killed) |
+
+Baseline: PASS. Reproduce: `cargo test -p ginux-process --lib setpgid_group_exists`.
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-process/src/lib.rs | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)
+
+diff --git a/crates/ginux-process/src/lib.rs b/crates/ginux-process/src/lib.rs
+index 8497092e..2ab86975 100644
+--- a/crates/ginux-process/src/lib.rs
++++ b/crates/ginux-process/src/lib.rs
+@@ -1881,6 +1881,32 @@ mod tests {
+         assert_eq!(table.view(child).unwrap().session, child.pid);
+     }
+ 
++    #[test]
++    fn setpgid_group_exists_requires_occupied_same_session_member() {
++        let mut table: ProcessTable<8> = ProcessTable::new();
++        let init = table.create_init(Credentials::root()).unwrap();
++        let shell = table.fork(init).unwrap();
++        let job = table.fork(shell).unwrap();
++        // A group id from another session must not be joinable, even if occupied.
++        let outsider = table.fork(init).unwrap();
++        let other_session = table.create_session(outsider).unwrap();
++        assert_ne!(other_session, shell.pid);
++        assert_eq!(
++            table.set_process_group_for(shell, job.pid, other_session),
++            Err(ProcessError::PermissionDenied)
++        );
++        // An unoccupied pid is never a valid group, regardless of session.
++        assert_eq!(
++            table.set_process_group_for(shell, job.pid, 999),
++            Err(ProcessError::PermissionDenied)
++        );
++        // Own-pid group remains valid (control).
++        assert_eq!(
++            table.set_process_group_for(shell, job.pid, job.pid),
++            Ok(job)
++        );
++    }
++
+     #[test]
+     fn parent_establishes_child_job_control_group() {
+         let mut table: ProcessTable<8> = ProcessTable::new();
+-- 
+2.47.3
+

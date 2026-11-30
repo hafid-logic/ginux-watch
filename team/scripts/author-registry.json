@@ -46,5 +46,87 @@
   "title": "tests(process): pin retain live-pipe increment and out-of-range guard",
   "body": "### What\nPins PipeSpace::retain: a live in-range pipe has its end count incremented, while an out-of-range pipe id is a safe no-op.\n\n### Why it matters\nWeakening the range guard (< to <=) or the conjunction (&& to ||) indexes past the pipe array on an out-of-range id, panicking the mirror loop.\n\n### Mutation evidence\nTargeted mutants op2val-1315c18 and op2val-1315c26 survive the existing suite; this test kills both by retaining an out-of-range id and asserting no panic and no count change.",
   "spec_ref": "pipe end retention contract (live in-range increment, out-of-range safe no-op)"
+ },
+ {
+  "name": "instance-override-profile-arms",
+  "crate": "ginux-instance",
+  "file": "crates/ginux-instance/src/lib.rs",
+  "fn": "override_profile_and_dispatch_arms_apply_exactly",
+  "filter": "override_profile_and_dispatch",
+  "insert_before_test": "parses_and_normalizes_versioned_config",
+  "title": "tests(instance): pin execution.profile and dispatch-control override arms",
+  "test": "\n    #[test]\n    fn override_profile_and_dispatch_arms_apply_exactly() {\n        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        for (value, expected) in [\n            (\"security\", ExecutionProfile::Security),\n            (\"balanced\", ExecutionProfile::Balanced),\n            (\"performance\", ExecutionProfile::Performance),\n        ] {\n            let quoted = format!(\"\\\"{}\\\"\", value);\n            c.apply_override(b\"execution.profile\", quoted.as_bytes()).unwrap();\n            assert_eq!(c.execution_profile, expected);\n        }\n        c.apply_override(b\"contract.syscalls.control\", b\"\\\"paranoid\\\"\").unwrap();\n        assert_eq!(c.dispatch_mode, DispatchMode::Paranoid);\n        c.apply_override(b\"contract.syscalls.control\", b\"\\\"selective\\\"\").unwrap();\n        assert_eq!(c.dispatch_mode, DispatchMode::Selective);\n        assert!(c.apply_override(b\"execution.profile\", b\"\\\"bogus\\\"\").is_err());\n    }\n",
+  "mutants": [
+   {
+    "name": "del-security",
+    "old": "                    b\"security\" => ExecutionProfile::Security,\n",
+    "new": "",
+    "line": 690
+   },
+   {
+    "name": "del-performance",
+    "old": "                    b\"performance\" => ExecutionProfile::Performance,\n",
+    "new": "",
+    "line": 692
+   },
+   {
+    "name": "del-paranoid",
+    "old": "                    b\"paranoid\" => DispatchMode::Paranoid,\n",
+    "new": "",
+    "line": 706
+   }
+  ],
+  "body": "### What\nTable-driven pin of the execution.profile arms (security/balanced/performance) and dispatch-control paranoid/selective; bogus values rejected.\n\n### Why it matters\nEach match arm is an operator-facing gate; deleting one silently ignores the override. Existing override tests never exercise these five arms.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete `b\"security\"` arm | PASS (survives) | FAIL (killed) |\n| delete `b\"performance\"` arm | PASS (survives) | FAIL (killed) |\n| delete `b\"paranoid\"` arm | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-instance --lib override_profile_and_dispatch`.\n\nPrepared with AI assistance; reviewed by me.\n"
+ },
+ {
+  "name": "instance-recipe-completeness-gate",
+  "crate": "ginux-instance",
+  "file": "crates/ginux-instance/src/lib.rs",
+  "fn": "recipe_completeness_gates_only_when_version_present",
+  "filter": "recipe_completeness_gates",
+  "insert_before_test": "finish_preserves_explicit_workdir_and_rejects_partial_recipe",
+  "title": "tests(instance): pin recipe completeness gating and the catalog bit",
+  "test": "\n    #[test]\n    fn recipe_completeness_gates_only_when_version_present() {\n        // No recipe fields at all: defaults apply, parse succeeds.\n        let bare = VALID\n            .replace(\"version = 1\\n\", \"\")\n            .replace(\"catalog = 2\\n\", \"\")\n            .replace(\"default = \\\"deny\\\"\\n\", \"\");\n        assert!(InstanceConfig::parse(bare.as_bytes()).is_ok());\n        // Version present: catalog AND default are both required;\n        // removing only the catalog must fail (not just the default).\n        let no_catalog = VALID.replace(\"catalog = 2\\n\", \"\");\n        assert!(InstanceConfig::parse(no_catalog.as_bytes()).is_err());\n        let complete = VALID;\n        assert!(InstanceConfig::parse(complete.as_bytes()).is_ok());\n    }\n",
+  "mutants": [
+   {
+    "name": "version-check-or",
+    "old": "        if self.seen & RECIPE_VERSION_BIT != 0",
+    "new": "        if self.seen | RECIPE_VERSION_BIT != 0",
+    "line": 485
+   },
+   {
+    "name": "catalog-bit-shift",
+    "old": "        const RECIPE_CATALOG_BIT: u128 = 1 << 37;",
+    "new": "        const RECIPE_CATALOG_BIT: u128 = 1 >> 37;",
+    "line": 480
+   }
+  ],
+  "body": "### What\nRecipe completeness is demanded only when a version is present; a bare config parses with defaults, and a version without catalog fails.\n\n### Why it matters\nThe existing partial-recipe test removes only the default; the no-version path and the missing-catalog path are unpinned, so an always-on gate or a zeroed catalog bit survives.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `seen & VERSION_BIT` -> `seen | VERSION_BIT` | PASS (survives) | FAIL (killed) |\n| `CATALOG_BIT 1 << 37` -> `1 >> 37` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-instance --lib recipe_completeness_gates`.\n\nPrepared with AI assistance; reviewed by me.\n"
+ },
+ {
+  "name": "process-setpgid-session-isolation",
+  "crate": "ginux-process",
+  "file": "crates/ginux-process/src/lib.rs",
+  "fn": "setpgid_group_exists_requires_occupied_same_session_member",
+  "filter": "setpgid_group_exists",
+  "insert_before_test": "parent_establishes_child_job_control_group",
+  "survives_on_head": true,
+  "title": "tests(process): pin setpgid group-exists session isolation and occupancy",
+  "test": "\n    #[test]\n    fn setpgid_group_exists_requires_occupied_same_session_member() {\n        let mut table: ProcessTable<8> = ProcessTable::new();\n        let init = table.create_init(Credentials::root()).unwrap();\n        let shell = table.fork(init).unwrap();\n        let job = table.fork(shell).unwrap();\n        // A group id from another session must not be joinable, even if occupied.\n        let outsider = table.fork(init).unwrap();\n        let other_session = table.create_session(outsider).unwrap();\n        assert_ne!(other_session, shell.pid);\n        assert_eq!(\n            table.set_process_group_for(shell, job.pid, other_session),\n            Err(ProcessError::PermissionDenied)\n        );\n        // An unoccupied pid is never a valid group, regardless of session.\n        assert_eq!(\n            table.set_process_group_for(shell, job.pid, 999),\n            Err(ProcessError::PermissionDenied)\n        );\n        // Own-pid group remains valid (control).\n        assert_eq!(table.set_process_group_for(shell, job.pid, job.pid), Ok(job));\n    }\n",
+  "mutants": [
+   {
+    "name": "occupied-or",
+    "old": "                task.occupied && task.session == target.session && task.process_group == group",
+    "new": "                task.occupied || task.session == target.session && task.process_group == group",
+    "line": 630
+   },
+   {
+    "name": "session-neq",
+    "old": "                task.occupied && task.session == target.session && task.process_group == group",
+    "new": "                task.occupied && task.session != target.session && task.process_group == group",
+    "line": 630
+   }
+  ],
+  "body": "### What\nsetpgid may join only a group held by an occupied task in the SAME session; cross-session and unoccupied group ids are denied; own-pid control stays valid.\n\n### Why it matters\nExisting job-control tests pin the happy path and parent permission; the group-exists membership predicate (occupancy + session equality) is unpinned, so loosening either conjunct survives. Fresh scan on 8fdf4e45 proves both arms survive (SEMANTIC_R3 warning overridden per architect decision).\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `occupied &&` -> `occupied ||` | PASS (survives) | FAIL (killed) |\n| `session ==` -> `session !=` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-process --lib setpgid_group_exists`.\n\nPrepared with AI assistance; reviewed by me.\n"
  }
 ]

@@ -375,7 +375,15 @@ def main():
         defs = len(re.findall(r"\bfn\s+" + re.escape(fname) + r"\b", region))
         calls = len(re.findall(r"\b" + re.escape(fname) + r"\s*\(", region))
         if defs > 1 or calls > defs + 2:
-            dropped["covered"] += 1; continue
+            # phase29: fresh-head survivors prove an uncovered arm despite call
+            # coverage (architect decision) — keep with warning, author must
+            # target a different arm than every existing test.
+            scan_sha=(disc.get("main_sha") or "").strip()
+            cur_sha=subprocess.run(["git","-C",str(U),"rev-parse","origin/main"],capture_output=True,text=True).stdout.strip()
+            if scan_sha and scan_sha==cur_sha and g["ready_mutants"]:
+                pass  # survives_on_head override
+            else:
+                dropped["covered"] += 1; continue
         fn_source = "\n".join(lines[g["start"] - 1:g["end"]])
         candidates.append({
             "crate": crate, "file": path, "function": fname,
@@ -398,7 +406,12 @@ def main():
         tr=tests_region(lines)
         fn=c["function"]
         if re.search(r"\bfn\s+"+re.escape(fn)+r"[_a-z0-9]*\b", tr) or re.search(r"\b"+re.escape(fn)+r"\s*\(", tr):
-            dropped["semantic-r3"]=dropped.get("semantic-r3",0)+1; continue
+            scan_sha=(disc.get("main_sha") or "").strip()
+            cur_sha=subprocess.run(["git","-C",str(U),"rev-parse","origin/main"],capture_output=True,text=True).stdout.strip()
+            if scan_sha and scan_sha==cur_sha and c["ready_mutants"]:
+                c["semantic_r3_warning"]="name-covered-but-survives-on-head"  # phase29 architect decision
+            else:
+                dropped["semantic-r3"]=dropped.get("semantic-r3",0)+1; continue
         uniq=[]
         for mu in c["ready_mutants"]:
             old=mu["old"]
