@@ -157,6 +157,7 @@
   "c8-instance-parse-hook-list-skips-comments": "skipped:not-proven",
   "c8-instance-validate-policy-path-components": "skipped:not-proven",
   "c8-instance-override-profile-arms": "skipped:not-proven",
-  "c8-instance-recipe-completeness-gate": "skipped:not-proven"
+  "c8-instance-recipe-completeness-gate": "skipped:not-proven",
+  "c8-process-setpgid-session-isolation": "skipped:already-pushed"
  }
 }
