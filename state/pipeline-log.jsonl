@@ -115,5 +115,5 @@
 {"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46399100629-20261130T102114Z", "ts": "2026-11-30T10:21:14Z"}
 {"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46399462795-20261130T102342Z", "ts": "2026-11-30T10:23:42Z"}
 {"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-local-20261130T124651Z", "ts": "2026-11-30T12:46:51Z"}
-{"ts": "2026-11-30T13:30:36Z", "event": "proof-approved", "pkg": "c8-process-setpgid-session-isolation"}
-{"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46429008310-20261130T133036Z", "ts": "2026-11-30T13:30:36Z"}
+{"ts": "2026-11-30T13:31:19Z", "event": "proof-approved", "pkg": "c8-process-setpgid-session-isolation"}
+{"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46429103340-20261130T133119Z", "ts": "2026-11-30T13:31:19Z"}
