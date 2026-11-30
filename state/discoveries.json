@@ -1,7 +1,7 @@
 {
- "generated_utc": "2026-11-29T20:16:35Z",
+ "generated_utc": "2026-11-30T13:01:02Z",
  "source": "mutation-scan artifacts (scan.log MISSED lines + missed.txt when present)",
- "total_survivors": 426,
+ "total_survivors": 402,
  "crates": {
   "ginux-core": {
    "total_missed": 10,
@@ -297,7 +297,7 @@
    ]
   },
   "ginux-instance": {
-   "total_missed": 252,
+   "total_missed": 249,
    "scan_run": 9,
    "functions": {
     "InstanceConfig::apply_override_inner": 76,
@@ -604,9 +604,6 @@
     "crates/ginux-instance/src/lib.rs:486:48: replace | with ^ in ConfigBuilder::finish",
     "crates/ginux-instance/src/lib.rs:487:39: replace | with ^ in ConfigBuilder::finish",
     "crates/ginux-instance/src/lib.rs:590:12: delete ! in InstanceConfig::derive_contract_grants",
-    "crates/ginux-instance/src/lib.rs:595:12: delete ! in InstanceConfig::derive_contract_grants",
-    "crates/ginux-instance/src/lib.rs:598:12: delete ! in InstanceConfig::derive_contract_grants",
-    "crates/ginux-instance/src/lib.rs:598:53: replace || with && in InstanceConfig::derive_contract_grants",
     "crates/ginux-instance/src/lib.rs:598:56: delete ! in InstanceConfig::derive_contract_grants",
     "crates/ginux-instance/src/lib.rs:601:12: delete ! in InstanceConfig::derive_contract_grants",
     "crates/ginux-instance/src/lib.rs:604:12: delete ! in InstanceConfig::derive_contract_grants",
@@ -684,7 +681,7 @@
    ]
   },
   "ginux-kernel-views": {
-   "total_missed": 24,
+   "total_missed": 16,
    "scan_run": 6,
    "functions": {
     "CgroupFs<GROUPS>::attach": 13,
@@ -799,19 +796,11 @@
    "survivors": [
     "crates/ginux-kernel-views/src/cgroup.rs:117:29: replace + with * in CgroupFs<GROUPS>::attach",
     "crates/ginux-kernel-views/src/cgroup.rs:117:33: replace < with <= in CgroupFs<GROUPS>::attach",
-    "crates/ginux-kernel-views/src/cgroup.rs:160:13: delete match arm b\"cgroup.controllers\" in CgroupFs<GROUPS>::read",
-    "crates/ginux-kernel-views/src/cgroup.rs:161:13: delete match arm b\"cgroup.subtree_control\" in CgroupFs<GROUPS>::read",
     "crates/ginux-kernel-views/src/cgroup.rs:162:38: replace & with ^ in CgroupFs<GROUPS>::read",
     "crates/ginux-kernel-views/src/cgroup.rs:162:38: replace & with | in CgroupFs<GROUPS>::read",
-    "crates/ginux-kernel-views/src/cgroup.rs:162:44: replace != with == in CgroupFs<GROUPS>::read",
-    "crates/ginux-kernel-views/src/cgroup.rs:165:38: replace & with ^ in CgroupFs<GROUPS>::read",
-    "crates/ginux-kernel-views/src/cgroup.rs:165:38: replace & with | in CgroupFs<GROUPS>::read",
-    "crates/ginux-kernel-views/src/cgroup.rs:165:47: replace != with == in CgroupFs<GROUPS>::read",
     "crates/ginux-kernel-views/src/cgroup.rs:168:38: replace & with ^ in CgroupFs<GROUPS>::read",
     "crates/ginux-kernel-views/src/cgroup.rs:168:38: replace & with | in CgroupFs<GROUPS>::read",
-    "crates/ginux-kernel-views/src/cgroup.rs:168:45: replace != with == in CgroupFs<GROUPS>::read",
     "crates/ginux-kernel-views/src/cgroup.rs:180:13: delete match arm b\"pids.max\" in CgroupFs<GROUPS>::read",
-    "crates/ginux-kernel-views/src/cgroup.rs:208:23: replace > with >= in validate_group_path",
     "crates/ginux-kernel-views/src/cgroup.rs:236:14: replace + with * in split_file",
     "crates/ginux-kernel-views/src/cgroup.rs:278:5: replace parse_limit_u32 -> Result<u32, ViewError> with Ok(1)",
     "crates/ginux-kernel-views/src/cgroup.rs:340:30: replace || with && in ByteWriter<'a>::limit",
@@ -824,7 +813,7 @@
    ]
   },
   "ginux-oci": {
-   "total_missed": 44,
+   "total_missed": 42,
    "scan_run": 7,
    "functions": {
     "?": 19,
@@ -958,9 +947,7 @@
     "crates/ginux-oci/src/lib.rs:297:70: replace * with + in fetch_blob",
     "crates/ginux-oci/src/lib.rs:297:70: replace * with / in fetch_blob",
     "crates/ginux-oci/src/lib.rs:42:9: replace || with && in parse_reference",
-    "crates/ginux-oci/src/lib.rs:469:35: replace match guard error.kind() == io::ErrorKind::NotFound with false in safe_whiteout_dir",
     "crates/ginux-oci/src/lib.rs:469:35: replace match guard error.kind() == io::ErrorKind::NotFound with true in safe_whiteout_dir",
-    "crates/ginux-oci/src/lib.rs:469:48: replace == with != in safe_whiteout_dir",
     "crates/ginux-oci/src/lib.rs:506:23: replace match guard error.kind() == io::ErrorKind::NotFound with true in remove_path",
     "crates/ginux-oci/src/lib.rs:521:13: delete match arm Component::CurDir in safe_tar_path",
     "crates/ginux-oci/src/lib.rs:535:5: replace manifest_url -> String with \"xyzzy\".into()",
@@ -980,7 +967,7 @@
    ]
   },
   "ginux-process": {
-   "total_missed": 81,
+   "total_missed": 57,
    "functions": {
     "PipeSpace<TASKS, FDS, PIPES>::release": 14,
     "PipeSpace<TASKS, FDS, PIPES>::retain": 8,
@@ -1175,29 +1162,15 @@
     "crates/ginux-process/src/lib.rs:105:40: replace > with >= in Credentials::set_groups",
     "crates/ginux-process/src/lib.rs:1093:26: replace -= with += in EventFd::read",
     "crates/ginux-process/src/lib.rs:1093:26: replace -= with /= in EventFd::read",
-    "crates/ginux-process/src/lib.rs:1181:30: replace && with || in FutexTable<WAITERS>::wake",
-    "crates/ginux-process/src/lib.rs:1191:9: replace FutexTable<WAITERS>::remove_task with ()",
-    "crates/ginux-process/src/lib.rs:1192:30: replace && with || in FutexTable<WAITERS>::remove_task",
-    "crates/ginux-process/src/lib.rs:1192:45: replace == with != in FutexTable<WAITERS>::remove_task",
-    "crates/ginux-process/src/lib.rs:129:33: replace != with == in Credentials::set_gid",
-    "crates/ginux-process/src/lib.rs:129:9: replace Credentials::set_gid -> Result<(), ProcessError> with Ok(())",
-    "crates/ginux-process/src/lib.rs:1315:18: replace < with <= in PipeSpace<TASKS, FDS, PIPES>::retain",
-    "crates/ginux-process/src/lib.rs:1315:26: replace && with || in PipeSpace<TASKS, FDS, PIPES>::retain",
     "crates/ginux-process/src/lib.rs:1321:43: replace || with && in PipeSpace<TASKS, FDS, PIPES>::release",
     "crates/ginux-process/src/lib.rs:1325:18: replace < with <= in PipeSpace<TASKS, FDS, PIPES>::release",
     "crates/ginux-process/src/lib.rs:1325:26: replace && with || in PipeSpace<TASKS, FDS, PIPES>::release",
     "crates/ginux-process/src/lib.rs:1325:52: replace && with || in PipeSpace<TASKS, FDS, PIPES>::release",
     "crates/ginux-process/src/lib.rs:1325:78: replace > with >= in PipeSpace<TASKS, FDS, PIPES>::release",
-    "crates/ginux-process/src/lib.rs:137:27: replace &= with |= in Credentials::drop_capabilities",
-    "crates/ginux-process/src/lib.rs:137:9: replace Credentials::drop_capabilities with ()",
     "crates/ginux-process/src/lib.rs:1388:41: replace == with != in PipeSpace<TASKS, FDS, PIPES>::create_pipe",
     "crates/ginux-process/src/lib.rs:1438:21: replace match guard old_fd <= 2 with true in PipeSpace<TASKS, FDS, PIPES>::duplicate",
     "crates/ginux-process/src/lib.rs:1451:61: replace == with != in PipeSpace<TASKS, FDS, PIPES>::duplicate",
     "crates/ginux-process/src/lib.rs:1452:12: delete ! in PipeSpace<TASKS, FDS, PIPES>::duplicate",
-    "crates/ginux-process/src/lib.rs:1492:9: replace PipeSpace<TASKS, FDS, PIPES>::set_cloexec -> Result<(), ProcessError> with Ok(())",
-    "crates/ginux-process/src/lib.rs:1496:25: replace == with != in PipeSpace<TASKS, FDS, PIPES>::set_cloexec",
-    "crates/ginux-process/src/lib.rs:1550:9: replace PipeSpace<TASKS, FDS, PIPES>::rename_task with ()",
-    "crates/ginux-process/src/lib.rs:1552:28: replace == with != in PipeSpace<TASKS, FDS, PIPES>::rename_task",
     "crates/ginux-process/src/lib.rs:1590:65: replace != with == in PipeSpace<TASKS, FDS, PIPES>::release_task",
     "crates/ginux-process/src/lib.rs:1621:9: replace PipeSpace<TASKS, FDS, PIPES>::task_fds -> usize with 0",
     "crates/ginux-process/src/lib.rs:205:48: replace | with &",
@@ -1215,11 +1188,6 @@
     "crates/ginux-process/src/lib.rs:344:9: replace ProcessTable<TASKS>::lookup -> Option<TaskView> with None",
     "crates/ginux-process/src/lib.rs:346:40: replace && with || in ProcessTable<TASKS>::lookup",
     "crates/ginux-process/src/lib.rs:346:55: replace == with != in ProcessTable<TASKS>::lookup",
-    "crates/ginux-process/src/lib.rs:446:9: replace ProcessTable<TASKS>::reap_thread -> Result<(), ProcessError> with Ok(())",
-    "crates/ginux-process/src/lib.rs:448:37: replace || with && in ProcessTable<TASKS>::reap_thread",
-    "crates/ginux-process/src/lib.rs:533:9: replace ProcessTable<TASKS>::has_waitable_child -> Result<bool, ProcessError> with Ok(false)",
-    "crates/ginux-process/src/lib.rs:533:9: replace ProcessTable<TASKS>::has_waitable_child -> Result<bool, ProcessError> with Ok(true)",
-    "crates/ginux-process/src/lib.rs:534:43: replace != with == in ProcessTable<TASKS>::has_waitable_child",
     "crates/ginux-process/src/lib.rs:57:9: replace TaskId::generation -> u32 with 0",
     "crates/ginux-process/src/lib.rs:57:9: replace TaskId::generation -> u32 with 1",
     "crates/ginux-process/src/lib.rs:584:36: replace == with != in ProcessTable<TASKS>::wait",
@@ -1242,19 +1210,14 @@
     "crates/ginux-process/src/lib.rs:730:61: replace - with / in ProcessTable<TASKS>::begin_signal",
     "crates/ginux-process/src/lib.rs:762:30: replace && with || in ProcessTable<TASKS>::shutdown",
     "crates/ginux-process/src/lib.rs:773:30: replace && with || in ProcessTable<TASKS>::reap_all",
-    "crates/ginux-process/src/lib.rs:787:9: replace ProcessTable<TASKS>::views -> usize with 0",
-    "crates/ginux-process/src/lib.rs:787:9: replace ProcessTable<TASKS>::views -> usize with 1",
-    "crates/ginux-process/src/lib.rs:789:22: replace == with != in ProcessTable<TASKS>::views",
     "crates/ginux-process/src/lib.rs:7:49: replace | with ^",
-    "crates/ginux-process/src/lib.rs:802:19: replace += with *= in ProcessTable<TASKS>::views",
-    "crates/ginux-process/src/lib.rs:802:19: replace += with -= in ProcessTable<TASKS>::views",
     "crates/ginux-process/src/lib.rs:845:40: replace - with + in VirtualClock::set_realtime_ns",
     "crates/ginux-process/src/lib.rs:922:40: replace && with || in TimerTable<TIMERS>::timer_mut",
     "crates/ginux-process/src/lib.rs:977:9: replace TimerTable<TIMERS>::close -> Result<(), ProcessError> with Ok(())"
    ]
   },
   "ginux-vfs": {
-   "total_missed": 26,
+   "total_missed": 24,
    "functions": {
     "VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::open": 9,
     "encode_record": 7,
@@ -1416,8 +1379,6 @@
     "crates/ginux-vfs/src/lib.rs:432:50: replace & with ^ in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::open",
     "crates/ginux-vfs/src/lib.rs:432:50: replace & with | in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::open",
     "crates/ginux-vfs/src/lib.rs:489:28: replace || with && in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::write",
-    "crates/ginux-vfs/src/lib.rs:495:16: replace > with == in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::write",
-    "crates/ginux-vfs/src/lib.rs:495:16: replace > with >= in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::write",
     "crates/ginux-vfs/src/lib.rs:539:31: replace && with || in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::referenced",
     "crates/ginux-vfs/src/lib.rs:543:9: replace VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::release_unlinked with ()",
     "crates/ginux-vfs/src/lib.rs:622:27: replace match guard self.overlay[slot].state == 2 && !self.referenced(slot) with false in VirtualFs<'a, R, FILES, FILE_SIZE, FDS>::create_overlay",

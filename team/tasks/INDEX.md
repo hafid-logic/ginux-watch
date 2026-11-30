@@ -1,27 +1,27 @@
-# Task index — contribution pipeline (phase-14, GENERATED — do not edit)
+# Task index — contribution pipeline (phase-12, auto-refreshed)
 
-Rendered 2026-11-30T10:23:42Z by team/scripts/gen-index.py. Cap: 5 open upstream PRs.
-Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait sessions.
+Read `docs/PIPELINE-PLAYBOOK.md` first. Cap: 5 open upstream PRs; preparation uncapped.
+Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait: no runner polling in sessions.
 
-## QUEUE (top harvest candidates, task-level)
-- ginux-instance:apply_override_inner (score 183, 56 ready mutants)
-- ginux-instance:derive_contract_grants (score 36, 10 ready mutants)
-- ginux-process:retain (score 32, 2 ready mutants)
-- ginux-vfs:resolve_components (score 24, 4 ready mutants)
-- ginux-instance:validate_policy_path (score 22, 2 ready mutants)
+## STOCK (auto-authored, awaiting proof)
+- packages: (empty)
 
-## ACTIVE TASK LEASES
-- (none)
+## RESERVES (pushed to fork, ready for owner to open)
+- branches: (empty)
 
-## STOCK (approved/pending, awaiting runner proof)
-- c8-instance-parse-hook-list-skips-comments
-- c8-instance-validate-policy-path-components
-- c8-instance-validate-volume-extra-and-root
-- c8-vfs-resolve-components-dot-and-anchor-guards
+## PROVEN
+- proven total: 0
 
-## PROVEN (runner-approved)
-- total: 0
+## READY TO BUILD (measured survivors, screened for value)
+- T-live-apply_override_inner  (ginux-instance:apply_override_inner, 46 live mutants, score 153)
+- T-live-validate_policy_path  (ginux-instance:validate_policy_path, 2 live mutants, score 22)
+- T-live-parse_multiline_hook_list  (ginux-instance:parse_multiline_hook_list, 2 live mutants, score 21)
+- T-live-validate_volume  (ginux-instance:validate_volume, 2 live mutants, score 21)
+- T-live-registry_token  (ginux-oci:registry_token, 7 live mutants, score 20)
+- T-live-main  (ginux-fs-policy:main, 6 live mutants, score 14)
 
-## PUSHED RESERVES (fork branches, ready for owner to open)
-- fork tests/* branches: غير مقاس | our open upstream PRs: غير مقاس | logged pushes: 10
+## REJECTED (do not retry)
+- display/format mutants (init name rendering, human_size) — out of scope by policy
+- allocator c_char — fixed upstream; also overlaps contributor PR #313
+- blanket `RUSTFLAGS=''` in Makefile — breaks freestanding builds
 
