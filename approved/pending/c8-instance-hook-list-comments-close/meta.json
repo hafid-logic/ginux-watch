@@ -1,0 +1,20 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "multiline_hook_list_skips",
+ "mutants": [
+  {
+   "name": "comment-and",
+   "old": "        if candidate.is_empty() || candidate.first().copied() == Some(b'#') {",
+   "new": "        if candidate.is_empty() && candidate.first().copied() == Some(b'#') {",
+   "line": 1939
+  },
+  {
+   "name": "close-neq",
+   "old": "            return if line == b\"]\" {",
+   "new": "            return if line != b\"]\" {",
+   "line": 1944
+  }
+ ],
+ "insert_line": 2480
+}

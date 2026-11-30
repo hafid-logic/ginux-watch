@@ -1,0 +1,59 @@
+From 5b5d00a296c7c1aaf6ee3de3ac3ad761bd196be1 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 14:21:14 +0000
+Subject: [PATCH] tests(instance): pin multiline hook comment skipping and
+ bracket close
+
+### What
+Multiline pre_boot lists skip blank and comment lines and require the closing bracket; a missing bracket fails.
+
+### Why it matters
+The existing multiline test uses triple-quoted scripts, not comment lines or a bare list; loosening the comment predicate or inverting the close check survives it.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| `is_empty() ||` -> `is_empty() &&` | PASS (survives) | FAIL (killed) |
+| `line == b"]"` -> `line != b"]"` | PASS (survives) | FAIL (killed) |
+
+Baseline: PASS. Reproduce: `cargo test -p ginux-instance --lib multiline_hook_list_skips`.
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-instance/src/lib.rs | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
+index a2acd07a..17980f2e 100644
+--- a/crates/ginux-instance/src/lib.rs
++++ b/crates/ginux-instance/src/lib.rs
+@@ -2478,6 +2478,26 @@ policy = "stop"
+         assert_eq!(reparsed, config);
+     }
+ 
++    #[test]
++    fn multiline_hook_list_skips_comments_and_requires_close() {
++        let recipe = VALID.replace(
++            "[audit]",
++            "[hooks]\npre_boot = [\n  # leading comment\n\n  \"/usr/bin/true\",\n  # trailing comment\n]\ntimeout_seconds = 20\nfailure = \"stop\"\n\n[audit]",
++        );
++        let config = InstanceConfig::parse(recipe.as_bytes()).unwrap();
++        assert_eq!(config.pre_boot_hooks.as_slice().len(), 1);
++        assert_eq!(
++            config.pre_boot_hooks.as_slice()[0].as_bytes(),
++            b"/usr/bin/true"
++        );
++        // a missing closing bracket must fail, not silently accept
++        let bad = VALID.replace(
++            "[audit]",
++            "[hooks]\npre_boot = [\n  \"/usr/bin/true\",\n\n[audit]",
++        );
++        assert!(InstanceConfig::parse(bad.as_bytes()).is_err());
++    }
++
+     #[test]
+     fn parses_readable_multiline_pre_boot_hooks() {
+         let recipe = VALID.replace(
+-- 
+2.47.3
+

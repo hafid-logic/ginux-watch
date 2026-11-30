@@ -1,0 +1,53 @@
+From 2e9934e2d2d7399208296df5cd41f39ab8590dd7 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 14:21:14 +0000
+Subject: [PATCH] tests(instance): pin instance.root and balanced-profile
+ override arms
+
+### What
+Pins the instance.root override arm and the balanced execution-profile arm; unquoted values fail closed atomically.
+
+### Why it matters
+Deleting either arm silently ignores operator overrides; existing override tests cover id/vcpus/hostname but not root or the balanced profile value.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| delete `instance.root` arm | PASS (survives) | FAIL (killed) |
+| delete `b"balanced"` arm | PASS (survives) | FAIL (killed) |
+
+Baseline: PASS. Reproduce: `cargo test -p ginux-instance --lib override_root_and_balanced`.
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-instance/src/lib.rs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
+index a2acd07a..6e5650fb 100644
+--- a/crates/ginux-instance/src/lib.rs
++++ b/crates/ginux-instance/src/lib.rs
+@@ -2465,6 +2465,20 @@ policy = "stop"
+         ));
+     }
+ 
++    #[test]
++    fn override_root_and_balanced_profile_apply_exactly() {
++        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();
++        c.apply_override(b"instance.root", b"\"rocky-10.3\"")
++            .unwrap();
++        assert_eq!(c.root.as_bytes(), b"rocky-10.3");
++        c.apply_override(b"execution.profile", b"\"balanced\"")
++            .unwrap();
++        assert_eq!(c.execution_profile, ExecutionProfile::Balanced);
++        // unknown root value type fails closed without partial mutation
++        assert!(c.apply_override(b"instance.root", b"bare").is_err());
++        assert_eq!(c.root.as_bytes(), b"rocky-10.3");
++    }
++
+     #[test]
+     fn parses_and_normalizes_versioned_config() {
+         let config = InstanceConfig::parse(VALID.as_bytes()).unwrap();
+-- 
+2.47.3
+

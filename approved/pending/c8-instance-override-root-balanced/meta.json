@@ -1,0 +1,20 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "override_root_and_balanced",
+ "mutants": [
+  {
+   "name": "del-root",
+   "old": "            b\"instance.root\" => self.root = parse_string(value)?,\n",
+   "new": "",
+   "line": 680
+  },
+  {
+   "name": "del-balanced",
+   "old": "                    b\"balanced\" => ExecutionProfile::Balanced,\n",
+   "new": "",
+   "line": 691
+  }
+ ],
+ "insert_line": 2467
+}
