@@ -1,6 +1,6 @@
 # Task index — contribution pipeline (phase-14, GENERATED — do not edit)
 
-Rendered 2026-11-30T14:26:11Z by team/scripts/gen-index.py. Cap: 5 open upstream PRs.
+Rendered 2026-11-30T15:54:52Z by team/scripts/gen-index.py. Cap: 5 open upstream PRs.
 Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait sessions.
 
 ## QUEUE (top harvest candidates, task-level)
@@ -14,8 +14,8 @@ Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait sessions.
 - (none)
 
 ## STOCK (approved/pending, awaiting runner proof)
-- c8-instance-override-profile-arms
-- c8-instance-recipe-completeness-gate
+- c8-instance-hook-list-comments-close
+- c8-instance-override-root-balanced
 
 ## PROVEN (runner-approved)
 - total: 0
