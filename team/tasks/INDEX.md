@@ -4,7 +4,7 @@ Read `docs/PIPELINE-PLAYBOOK.md` first. Cap: 5 open upstream PRs; preparation un
 Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait: no runner polling in sessions.
 
 ## STOCK (auto-authored, awaiting proof)
-- packages: (empty)
+- packages: c8-instance-override-profile-arms, c8-instance-recipe-completeness-gate, c8-process-setpgid-session-isolation
 
 ## RESERVES (pushed to fork, ready for owner to open)
 - branches: (empty)

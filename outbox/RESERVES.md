@@ -10,3 +10,8 @@ Opening upstream is ALWAYS human. Each link opens GitHub's PR form pre-filled (E
 
 
 ### All reserves grouped by target file
+
+## fix/init-ftruncate-fallocate-write-deny @ f860a6c6 — CI GREEN 100% (run 46427928004)
+Open (owner only): https://github.com/gmkurtzer/ginux/compare/main...hafid-logic:fix/init-ftruncate-fallocate-write-deny?expand=1
+Title+body ready: outbox/proposals/fix-ftruncate-PR-ready.md (update head SHA to f860a6c6).
+Fail-Then-Pass proven on runner: denied ftruncate/fallocate=-1 (were 0 pre-fix); allowed controls=0 via O_WRONLY fd.
