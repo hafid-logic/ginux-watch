@@ -1,5 +1,5 @@
 {
- "generated_at_utc": "2026-11-29T23:57:04Z",
+ "generated_at_utc": "2026-11-30T07:43:56Z",
  "source_repo": "gmkurtzer/ginux",
  "item_count": 424,
  "items": {
@@ -71,8 +71,8 @@
   "428": {
    "kind": "pr",
    "title": "fix(init): report a configured workload's own files as its own",
-   "state": "open",
-   "merged_at": null,
+   "state": "closed",
+   "merged_at": "2026-11-30T00:46:15Z",
    "files": [
     "crates/ginux-init/src/main.rs",
     "docs/gate-9.75-instance-specification.md",
