@@ -1,35 +1,5 @@
 [
  {
-  "name": "vfs-resolve-components-dot-and-anchor-guards",
-  "crate": "ginux-vfs",
-  "file": "crates/ginux-vfs/src/lib.rs",
-  "fn": "resolve_components_walks_dots_and_root_exactly",
-  "filter": "resolve_components_walks_dots_and_root_exactly",
-  "insert_before_test": "validates_lookup_and_symlink_components",
-  "mutants": [
-   {
-    "name": "del-dot-skip",
-    "old": "        if component.is_empty() || component == b\".\" {",
-    "new": "        if component.is_empty() {"
-   },
-   {
-    "name": "gt-ge-root-anchor",
-    "old": "        if current.len > 1 {",
-    "new": "        if current.len >= 1 {",
-    "context": "        let parent_len = current.len;\n        if current.len > 1 {"
-   },
-   {
-    "name": "del-nul-guard",
-    "old": "    if input.first() != Some(&b'/') || input.contains(&0) {",
-    "new": "    if input.first() != Some(&b'/') {"
-   }
-  ],
-  "test": "    #[test]\n    fn resolve_components_walks_dots_and_root_exactly() {\n        fn table_lookup(\n            path: &[u8],\n            _link: &mut [u8; MAX_PATH],\n        ) -> Result<(NodeKind, usize), VfsError> {\n            let table: [(&[u8], NodeKind); 3] = [\n                (b\"/a\", NodeKind::Directory),\n                (b\"/a/b\", NodeKind::Directory),\n                (b\"/a/link\", NodeKind::Directory),\n            ];\n            for (known, kind) in table.iter() {\n                if *known == path {\n                    return Ok((*kind, 0));\n                }\n            }\n            Err(VfsError::NotFound)\n        }\n        // dot segments are skipped without a lookup; every component stays\n        // anchored behind exactly one root slash\n        let resolved = resolve_components(&b\"/a/./b\"[..], false, false, table_lookup).unwrap();\n        assert_eq!(resolved.as_bytes(), &b\"/a/b\"[..]);\n        // a NUL byte anywhere fails closed with InvalidPath\n        if let Err(err) = resolve_components(&b\"/a/\\x00b\"[..], false, false, table_lookup) {\n            assert_eq!(err, VfsError::InvalidPath);\n        } else {\n            panic!(\"NUL byte path must fail closed\");\n        }\n    }",
-  "title": "tests(vfs): pin resolve_components dot skipping and root anchoring",
-  "body": "### What\nPins the path-walking contract of `resolve_components`: dot segments are\nskipped without a lookup, every component is anchored behind exactly one\nroot slash, and a NUL byte anywhere fails closed with `InvalidPath`.\n\n### Why it matters\nDropping the dot-skip arm or widening the root-anchor comparison makes\nevery ordinary path miss the directory lookup (or double the root slash),\nand removing the NUL guard lets invalid paths reach the node walk. The\nexisting suite never drives these guards.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete dot-skip arm | PASS (survives) | FAIL (killed) |\n| root anchor `> 1` -> `>= 1` | PASS (survives) | FAIL (killed) |\n| delete NUL guard | PASS (survives) | FAIL (killed) |\n\nBaseline (clean tree + new test): PASS. Reproduce: `cargo test -p ginux-vfs --lib resolve_components_walks_dots_and_root_exactly`.",
-  "spec_ref": "crates/ginux-vfs/src/lib.rs resolve_components - harvest T-live score 24, 4 live mutants; single walking contract, 3 same-behavior guards"
- },
- {
   "name": "instance-derive-grants-device-read-write",
   "crate": "ginux-instance",
   "file": "crates/ginux-instance/src/lib.rs",
@@ -76,72 +46,5 @@
   "title": "tests(process): pin retain live-pipe increment and out-of-range guard",
   "body": "### What\nPins PipeSpace::retain: a live in-range pipe has its end count incremented, while an out-of-range pipe id is a safe no-op.\n\n### Why it matters\nWeakening the range guard (< to <=) or the conjunction (&& to ||) indexes past the pipe array on an out-of-range id, panicking the mirror loop.\n\n### Mutation evidence\nTargeted mutants op2val-1315c18 and op2val-1315c26 survive the existing suite; this test kills both by retaining an out-of-range id and asserting no panic and no count change.",
   "spec_ref": "pipe end retention contract (live in-range increment, out-of-range safe no-op)"
- },
- {
-  "name": "instance-validate-volume-extra-and-root",
-  "crate": "ginux-instance",
-  "file": "crates/ginux-instance/src/lib.rs",
-  "fn": "validate_volume_rejects_extra_field_and_root_target",
-  "filter": "validate_volume_rejects_extra_field_and_root_target",
-  "insert_before_test": "derive_contract_grants_device_read_and_write_yield_device_rules",
-  "mutants": [
-   {
-    "name": "op2val-2213c31",
-    "old": "    if parts.next().is_some() || !matches!(mode, b\"ro\" | b\"rw\") {",
-    "new": "    if parts.next().is_some() && !matches!(mode, b\"ro\" | b\"rw\") {"
-   },
-   {
-    "name": "op2val-2219c9",
-    "old": "    if source == b\"/\"\n        || target == b\"/\"",
-    "new": "    if source == b\"/\"\n        && target == b\"/\""
-   }
-  ],
-  "test": "\n    #[test]\n    fn validate_volume_rejects_extra_field_and_root_target() {\n        assert!(validate_volume(b\"/src:/dst:ro\").is_ok());\n        assert!(validate_volume(b\"/src:/dst:ro:extra\").is_err());\n        assert!(matches!(\n            validate_volume(b\"/src:/:ro\"),\n            Err(ConfigError::HostAuthority)\n        ));\n    }\n",
-  "title": "tests(instance): pin validate_volume extra-field and root-target rejection",
-  "body": "### What\nPins validate_volume: a well-formed source:target:mode is accepted, an extra fourth field is rejected, and a root target is rejected with HostAuthority.\n\n### Why it matters\nWeakening the extra-field disjunction or the root-target disjunction to conjunctions admits malformed volumes or mounts over the host root, breaking isolation.\n\n### Mutation evidence\nTargeted mutants op2val-2213c31 and op2val-2219c9 survive the existing suite; this test kills both by asserting extra-field rejection and root-target HostAuthority.",
-  "spec_ref": "volume mount validation (exact three fields, no host-root target)"
- },
- {
-  "name": "instance-validate-policy-path-components",
-  "crate": "ginux-instance",
-  "file": "crates/ginux-instance/src/lib.rs",
-  "fn": "validate_policy_path_rejects_trailing_double_and_dot_components",
-  "filter": "validate_policy_path_rejects_trailing_double_and_dot_components",
-  "insert_before_test": "finish_preserves_explicit_workdir_and_rejects_partial_recipe",
-  "mutants": [
-   {
-    "name": "op2val-2094c20",
-    "old": "    if bytes.len() > 1",
-    "new": "    if bytes.len() >= 1"
-   },
-   {
-    "name": "op2val-2097c41",
-    "old": "            || bytes.split(|byte| *byte == b'/').any(|part| part == b\".\")",
-    "new": "            || bytes.split(|byte| *byte != b'/').any(|part| part == b\".\")"
-   }
-  ],
-  "test": "\n    #[test]\n    fn validate_policy_path_rejects_trailing_double_and_dot_components() {\n        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        assert!(c.apply_override(b\"contract.filesystem.read\", b\"[\\\"/a/\\\"]\").is_err());\n        assert!(c.apply_override(b\"contract.filesystem.read\", b\"[\\\"/a//b\\\"]\").is_err());\n        assert!(c.apply_override(b\"contract.filesystem.read\", b\"[\\\"/a/./b\\\"]\").is_err());\n        assert!(c.apply_override(b\"contract.filesystem.read\", b\"[\\\"/a/b\\\"]\").is_ok());\n    }\n",
-  "title": "tests(instance): pin validate_policy_path rejects trailing/double/dot components",
-  "body": "### What\nPins validate_policy_path: a policy path with a trailing slash, a double slash, or a dot component is rejected, while a clean multi-component path is accepted.\n\n### Why it matters\nWeakening the length guard or the separator split admits malformed policy paths, undermining path-based confinement.\n\n### Mutation evidence\nTargeted mutants op2val-2094c20 and op2val-2097c41 survive the existing suite; this test kills them by asserting rejection of trailing/double/dot forms and acceptance of a clean path.",
-  "spec_ref": "policy path validation (no trailing/double/dot components, clean paths admitted)"
- },
- {
-  "name": "instance-parse-hook-list-skips-comments",
-  "crate": "ginux-instance",
-  "file": "crates/ginux-instance/src/lib.rs",
-  "fn": "parse_multiline_hook_list_skips_comments_and_blank_lines",
-  "filter": "parse_multiline_hook_list_skips_comments_and_blank_lines",
-  "insert_before_test": "parses_readable_multiline_pre_boot_hooks",
-  "mutants": [
-   {
-    "name": "op2val-1939c33",
-    "old": "        if candidate.is_empty() || candidate.first().copied() == Some(b'#') {",
-    "new": "        if candidate.is_empty() && candidate.first().copied() == Some(b'#') {"
-   }
-  ],
-  "test": "\n    #[test]\n    fn parse_multiline_hook_list_skips_comments_and_blank_lines() {\n        let recipe = VALID.replace(\n            \"[audit]\",\n            \"[hooks]\\npre_boot = [\\n  # a comment line\\n\\n  \\\"/usr/bin/true\\\",\\n]\\ntimeout_seconds = 20\\nfailure = \\\"stop\\\"\\n\\n[audit]\",\n        );\n        let config = InstanceConfig::parse(recipe.as_bytes()).unwrap();\n        assert_eq!(config.pre_boot_hooks.as_slice().len(), 1);\n        assert_eq!(config.pre_boot_hooks.as_slice()[0].as_bytes(), b\"/usr/bin/true\");\n    }\n",
-  "title": "tests(instance): pin parse_multiline_hook_list skips comment and blank lines",
-  "body": "### What\nPins the comment/blank-line skip in parse_multiline_hook_list: a '#' comment line and an empty line inside a hook list are skipped, leaving only the real entries.\n\n### Why it matters\nTurning the OR skip into an AND never skips comments or blanks, so they are parsed as entries, corrupting the hook list.\n\n### Mutation evidence\nTargeted mutant op2val-1939c33 survives the existing suite; this test kills it by asserting a list with a comment and a blank line yields exactly one real hook.",
-  "spec_ref": "multiline hook list parsing (comment and blank lines skipped, real entries retained)"
  }
 ]

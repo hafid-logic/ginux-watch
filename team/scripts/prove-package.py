@@ -119,7 +119,21 @@ def main():
         bsha=run(U,"git","rev-parse","origin/main").stdout.strip()
         rec={"proven":good,"baseline":True,"base_sha":bsha,"mutants":muts,
              "patch_sha256": hashlib.sha256((d/"PR.patch").read_bytes()).hexdigest()}
-        if hard_fail: rec["why"]=hard_fail
+        if hard_fail:
+            rec["why"]=hard_fail
+        elif not good:
+            # explicit rejection reason — never leave why unset (phase-27 fix)
+            if len(muts)<2:
+                rec["why"]="too-few-mutants"
+            else:
+                nk=[x["name"] for x in muts if x.get("anchor_ok") and not x["killed"]]
+                ns=[x["name"] for x in muts if x.get("anchor_ok") and not x["survives"]]
+                bad=[x["name"] for x in muts if not x.get("anchor_ok")]
+                parts=[]
+                if bad: parts.append("anchor-fail:"+",".join(bad))
+                if ns: parts.append("not-surviving:"+",".join(ns))
+                if nk: parts.append("not-killed:"+",".join(nk))
+                rec["why"]="; ".join(parts) or "unknown-rejection"
         out[d.name]=rec
         print(d.name,"PROVEN" if good else "NOT-PROVEN")
     (ROOT/"state/proven.json").write_text(json.dumps(out,indent=1))
