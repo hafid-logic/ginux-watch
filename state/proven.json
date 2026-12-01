@@ -19,13 +19,30 @@
     "killed": true
    }
   ],
-  "patch_sha256": "bb9b5883908bf04ca9233c3e7e63fde33528bed9fc09565b23e59cd04e45886a"
+  "patch_sha256": "7a2e3c830241591d2146dcbdc3da6dfd1228559b007db1145ad9fb6dbf0d6865"
  },
  "c8-process-duplicate-fd-guards": {
   "proven": false,
-  "baseline": false,
-  "why": "baseline-fail",
-  "baseline_err": "\nrunning 1 test\ntest tests::duplicate_missing_high_fd_fails_and_collision_detected ... FAILED\n\nfailures:\n\n---- tests::duplicate_missing_high_fd_fails_and_collision_detected stdout ----\n\nthread 'tests::duplicate_missing_high_fd_fails_and_collision_detected' (2703) panicked at crates/ginux-process/src/lib.rs:1940:9:\nassertion failed: pipes.duplicate(1, 0, 1, false).is_err()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::duplicate_missing_high_fd_fails_and_collision_detected\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.00s\n\n\n\u001b[1m\u001b[92m   Compiling\u001b[0m ginux-process v0.1.0 (/tmp/prover-upstream/crates/ginux-process)\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.33s\n\u001b[1m\u001b[92m     Running\u001b[0m unittests src/lib.rs (target/debug/build/ginux-process/0e53000883c97124/out/ginux_process-0e53000883c97124)\n\u001b[1m\u001b[91merror\u001b[0m: test failed, to rerun pass `-p ginux-process --lib`"
+  "baseline": true,
+  "base_sha": "272845a90647de9d309bf93e11305b5c3b609020",
+  "mutants": [
+   {
+    "name": "guard-true",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "collision-neq",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": false
+   }
+  ],
+  "patch_sha256": "30f309131b0a5089a62e9e49fb139e43e09e0f9d21c1aaf92583043baf7104cd",
+  "why": "not-killed:collision-neq"
  },
  "c8-kernel-views-subtree-enabled-only": {
   "proven": true,
