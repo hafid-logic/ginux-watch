@@ -1,8 +1,27 @@
 {
- "generated_at_utc": "2026-11-30T21:08:45Z",
+ "generated_at_utc": "2026-12-01T09:56:36Z",
  "source_repo": "gmkurtzer/ginux",
- "item_count": 426,
+ "item_count": 427,
  "items": {
+  "434": {
+   "kind": "issue",
+   "title": "Proposal: Add a CONTRIBUTORS.md for which AI models are OK",
+   "state": "open",
+   "merged_at": null,
+   "files": [],
+   "keywords": [
+    "models",
+    "you",
+    "contributors",
+    "used",
+    "like",
+    "objections",
+    "what",
+    "would",
+    "agents",
+    "any"
+   ]
+  },
   "433": {
    "kind": "pr",
    "title": "tests(process): pin setpgid group-exists session isolation and occupancy",
@@ -9977,6 +9996,43 @@
   }
  },
  "keywords": {
+  "models": [
+   434
+  ],
+  "you": [
+   434
+  ],
+  "contributors": [
+   434
+  ],
+  "used": [
+   434
+  ],
+  "like": [
+   434
+  ],
+  "objections": [
+   434
+  ],
+  "what": [
+   434
+  ],
+  "would": [
+   434,
+   230
+  ],
+  "agents": [
+   434,
+   60
+  ],
+  "any": [
+   434,
+   427,
+   331,
+   298,
+   253,
+   50
+  ],
   "session": [
    433
   ],
@@ -10833,13 +10889,6 @@
    236,
    231,
    36
-  ],
-  "any": [
-   427,
-   331,
-   298,
-   253,
-   50
   ],
   "denial": [
    427,
@@ -14906,9 +14955,6 @@
   "model": [
    230
   ],
-  "would": [
-   230
-  ],
   "formal": [
    230
   ],
@@ -16458,9 +16504,6 @@
    61
   ],
   "agentic": [
-   60
-  ],
-  "agents": [
    60
   ],
   "couple": [
