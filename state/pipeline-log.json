@@ -164,6 +164,10 @@
   "c8-vfs-open-create-admission": "skipped:not-proven",
   "c8-kernel-views-subtree-enabled-only": "skipped:already-pushed",
   "c8-process-signal-action-range": "skipped:already-pushed",
-  "c8-process-duplicate-fd-guards": "skipped:not-proven"
+  "c8-process-duplicate-fd-guards": "skipped:not-proven",
+  "c8-apply-override-inner-guards": "skipped:not-proven",
+  "c8-open-guards": "skipped:not-proven",
+  "c8-parse-field-guards": "skipped:not-proven",
+  "c8-validate-guards": "skipped:not-proven"
  }
 }
