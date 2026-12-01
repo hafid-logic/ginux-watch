@@ -246,5 +246,55 @@
     "line": 373
    }
   ]
+ },
+ {
+  "name": "process-signal-range-edges",
+  "crate": "ginux-process",
+  "file": "crates/ginux-process/src/lib.rs",
+  "fn": "signal_action_range_edges_zero_max_unblockable",
+  "filter": "signal_action_range_edges",
+  "insert_before_test": "parent_establishes_child_job_control_group",
+  "title": "tests(process): pin signal-action zero, max, and unblockable edges",
+  "test": "    #[test]\n    fn signal_action_range_edges_zero_max_unblockable() {\n        let mut table: ProcessTable<8> = ProcessTable::new();\n        let init = table.create_init(Credentials::root()).unwrap();\n        assert_eq!(table.set_signal_action(init, 0, SignalAction::Ignore), Err(ProcessError::InvalidSignal));\n        assert_eq!(table.set_signal_action(init, 65, SignalAction::Ignore), Err(ProcessError::InvalidSignal));\n        assert_eq!(table.set_signal_action(init, 64, SignalAction::Ignore), Ok(()));\n        assert_eq!(table.set_signal_action(init, 9, SignalAction::Ignore), Err(ProcessError::InvalidSignal));\n    }\n",
+  "mutants": [
+   {
+    "name": "op2val-692c24",
+    "old": "        if signal == 0 || signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+    "new": "        if signal == 0 && signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+    "line": 692
+   },
+   {
+    "name": "op2val-692c34",
+    "old": "        if signal == 0 || signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+    "new": "        if signal == 0 || signal == MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+    "line": 692
+   }
+  ],
+  "body": "### What\nset_signal_action rejects 0 and >64, admits exactly 64, keeps unblockable 9 denied.\n\n### Why it matters\nExisting tests use 10/13/9 only; zero guard and upper bound unpinned.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `signal == 0 ||` -> `&&` | PASS (survives) | FAIL (killed) |\n| `signal > MAX_SIGNAL` -> `==` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-process --lib signal_action_range_edges`.\n\nPrepared with AI assistance; reviewed by me.\n"
+ },
+ {
+  "name": "process-signal-requeue-active-frame",
+  "crate": "ginux-process",
+  "file": "crates/ginux-process/src/lib.rs",
+  "fn": "begin_signal_requeues_during_active_frame",
+  "filter": "begin_signal_requeues",
+  "insert_before_test": "parent_establishes_child_job_control_group",
+  "title": "tests(process): pin signal requeue during an active handler frame",
+  "test": "    #[test]\n    fn begin_signal_requeues_during_active_frame() {\n        let mut table: ProcessTable<8> = ProcessTable::new();\n        let init = table.create_init(Credentials::root()).unwrap();\n        table.set_signal_action(init, 10, SignalAction::Handler(0x4000)).unwrap();\n        table.signal(init, 10).unwrap();\n        assert!(matches!(table.begin_signal(init), Ok(Some(SignalDelivery::Handler { signal: 10, .. }))));\n        // second arrival while frame active must be queued, not lost\n        table.signal(init, 10).unwrap();\n        table.signal_return(init).unwrap();\n        assert!(matches!(table.begin_signal(init), Ok(Some(SignalDelivery::Handler { signal: 10, .. }))));\n    }\n",
+  "mutants": [
+   {
+    "name": "op2val-730c42",
+    "old": "                    task.pending_signals |= 1u64 << (signal - 1);",
+    "new": "                    task.pending_signals &= 1u64 << (signal - 1);",
+    "line": 730
+   },
+   {
+    "name": "op2val-730c50",
+    "old": "                    task.pending_signals |= 1u64 << (signal - 1);",
+    "new": "                    task.pending_signals |= 1u64 >> (signal - 1);",
+    "line": 730
+   }
+  ],
+  "body": "### What\nA signal arriving during an active handler frame is queued and redelivered after return.\n\n### Why it matters\nCorrupting the pending-bit update loses signals silently.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `pending |= 1 << (s-1)` -> `&=` | PASS (survives) | FAIL (killed) |\n| `1 << (s-1)` -> `1 >> (s-1)` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-process --lib begin_signal_requeues`.\n\nPrepared with AI assistance; reviewed by me.\n"
  }
 ]

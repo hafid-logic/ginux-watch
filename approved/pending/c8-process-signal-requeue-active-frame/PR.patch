@@ -1,0 +1,62 @@
+From dc8b3e9d807dc4c9ac26550e0312318c1d2f8e05 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 18:54:22 +0000
+Subject: [PATCH] tests(process): pin signal requeue during an active handler
+ frame
+
+### What
+A signal arriving during an active handler frame is queued and redelivered after return.
+
+### Why it matters
+Corrupting the pending-bit update loses signals silently.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| `pending |= 1 << (s-1)` -> `&=` | PASS (survives) | FAIL (killed) |
+| `1 << (s-1)` -> `1 >> (s-1)` | PASS (survives) | FAIL (killed) |
+
+Baseline: PASS. Reproduce: `cargo test -p ginux-process --lib begin_signal_requeues`.
+
+Spec-Ref: docs/abi-contract-coverage.md
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-process/src/lib.rs | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/crates/ginux-process/src/lib.rs b/crates/ginux-process/src/lib.rs
+index 3167d5bb..23442b7e 100644
+--- a/crates/ginux-process/src/lib.rs
++++ b/crates/ginux-process/src/lib.rs
+@@ -1929,6 +1929,27 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn begin_signal_requeues_during_active_frame() {
++        let mut table: ProcessTable<8> = ProcessTable::new();
++        let init = table.create_init(Credentials::root()).unwrap();
++        table
++            .set_signal_action(init, 10, SignalAction::Handler(0x4000))
++            .unwrap();
++        table.signal(init, 10).unwrap();
++        assert!(matches!(
++            table.begin_signal(init),
++            Ok(Some(SignalDelivery::Handler { signal: 10, .. }))
++        ));
++        // second arrival while frame active must be queued, not lost
++        table.signal(init, 10).unwrap();
++        table.signal_return(init).unwrap();
++        assert!(matches!(
++            table.begin_signal(init),
++            Ok(Some(SignalDelivery::Handler { signal: 10, .. }))
++        ));
++    }
++
+     #[test]
+     fn parent_establishes_child_job_control_group() {
+         let mut table: ProcessTable<8> = ProcessTable::new();
+-- 
+2.47.3
+

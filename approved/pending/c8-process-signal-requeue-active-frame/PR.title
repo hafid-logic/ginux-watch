@@ -1,0 +1,1 @@
+tests(process): pin signal requeue during an active handler frame

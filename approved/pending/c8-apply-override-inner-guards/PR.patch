@@ -1,6 +1,6 @@
-From 3a7b54510b79ae19ae827f8657ec723826df61e3 Mon Sep 17 00:00:00 2001
+From ff9a59224e5f4acdd84e97719db8d0ac29fe318f Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Tue, 1 Dec 2026 18:53:27 +0000
+Date: Tue, 1 Dec 2026 18:54:21 +0000
 Subject: [PATCH] tests(instance): pin apply_override_inner guards
 
 ### What

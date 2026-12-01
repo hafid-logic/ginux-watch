@@ -1,6 +1,6 @@
-From 367a3a8a694e95600769488087e659db8de6b6b6 Mon Sep 17 00:00:00 2001
+From 8244afc535661b7648ef481d1098e26a2a0bd971 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Tue, 1 Dec 2026 18:53:28 +0000
+Date: Tue, 1 Dec 2026 18:54:21 +0000
 Subject: [PATCH] tests(vfs): pin open guards
 
 ### What

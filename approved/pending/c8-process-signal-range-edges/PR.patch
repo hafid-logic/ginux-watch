@@ -1,0 +1,63 @@
+From 7b2b2658788ba085463876fecab4e3c53bf12e03 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 18:54:22 +0000
+Subject: [PATCH] tests(process): pin signal-action zero, max, and unblockable
+ edges
+
+### What
+set_signal_action rejects 0 and >64, admits exactly 64, keeps unblockable 9 denied.
+
+### Why it matters
+Existing tests use 10/13/9 only; zero guard and upper bound unpinned.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| `signal == 0 ||` -> `&&` | PASS (survives) | FAIL (killed) |
+| `signal > MAX_SIGNAL` -> `==` | PASS (survives) | FAIL (killed) |
+
+Baseline: PASS. Reproduce: `cargo test -p ginux-process --lib signal_action_range_edges`.
+
+Spec-Ref: docs/abi-contract-coverage.md
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-process/src/lib.rs | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/crates/ginux-process/src/lib.rs b/crates/ginux-process/src/lib.rs
+index 3167d5bb..769165cd 100644
+--- a/crates/ginux-process/src/lib.rs
++++ b/crates/ginux-process/src/lib.rs
+@@ -1929,6 +1929,28 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn signal_action_range_edges_zero_max_unblockable() {
++        let mut table: ProcessTable<8> = ProcessTable::new();
++        let init = table.create_init(Credentials::root()).unwrap();
++        assert_eq!(
++            table.set_signal_action(init, 0, SignalAction::Ignore),
++            Err(ProcessError::InvalidSignal)
++        );
++        assert_eq!(
++            table.set_signal_action(init, 65, SignalAction::Ignore),
++            Err(ProcessError::InvalidSignal)
++        );
++        assert_eq!(
++            table.set_signal_action(init, 64, SignalAction::Ignore),
++            Ok(())
++        );
++        assert_eq!(
++            table.set_signal_action(init, 9, SignalAction::Ignore),
++            Err(ProcessError::InvalidSignal)
++        );
++    }
++
+     #[test]
+     fn parent_establishes_child_job_control_group() {
+         let mut table: ProcessTable<8> = ProcessTable::new();
+-- 
+2.47.3
+

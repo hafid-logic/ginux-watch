@@ -1,0 +1,20 @@
+{
+ "crate": "ginux-process",
+ "file": "crates/ginux-process/src/lib.rs",
+ "filter": "signal_action_range_edges",
+ "mutants": [
+  {
+   "name": "op2val-692c24",
+   "old": "        if signal == 0 || signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+   "new": "        if signal == 0 && signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+   "line": 692
+  },
+  {
+   "name": "op2val-692c34",
+   "old": "        if signal == 0 || signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+   "new": "        if signal == 0 || signal == MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+   "line": 692
+  }
+ ],
+ "insert_line": 1931
+}

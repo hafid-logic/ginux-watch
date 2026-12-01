@@ -1,0 +1,20 @@
+{
+ "crate": "ginux-process",
+ "file": "crates/ginux-process/src/lib.rs",
+ "filter": "begin_signal_requeues",
+ "mutants": [
+  {
+   "name": "op2val-730c42",
+   "old": "                    task.pending_signals |= 1u64 << (signal - 1);",
+   "new": "                    task.pending_signals &= 1u64 << (signal - 1);",
+   "line": 730
+  },
+  {
+   "name": "op2val-730c50",
+   "old": "                    task.pending_signals |= 1u64 << (signal - 1);",
+   "new": "                    task.pending_signals |= 1u64 >> (signal - 1);",
+   "line": 730
+  }
+ ],
+ "insert_line": 1931
+}

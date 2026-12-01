@@ -1,6 +1,6 @@
-From 8951c049e3026880a0f435d729f0be70fa0008da Mon Sep 17 00:00:00 2001
+From e0f6ba3134d49e6586fa3ca752bdac7b0840406e Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Tue, 1 Dec 2026 18:53:27 +0000
+Date: Tue, 1 Dec 2026 18:54:21 +0000
 Subject: [PATCH] tests(instance): pin parse_field guards
 
 ### What
