@@ -12,4 +12,6 @@ Deleting either arm silently ignores operator overrides; existing override tests
 
 Baseline: PASS. Reproduce: `cargo test -p ginux-instance --lib override_root_and_balanced`.
 
+Spec-Ref: docs/gate-9.75-instance-specification.md
+
 Prepared with AI assistance; reviewed by me.

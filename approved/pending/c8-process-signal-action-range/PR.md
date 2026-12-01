@@ -12,4 +12,6 @@ Existing tests use signals 10/13/9 only; the zero guard, the upper bound, and th
 
 Baseline: PASS. Reproduce: `cargo test -p ginux-process --lib signal_action_rejects_zero`.
 
+Spec-Ref: docs/abi-contract-coverage.md
+
 Prepared with AI assistance; reviewed by me.

@@ -12,4 +12,6 @@ The existing multiline test uses triple-quoted scripts, not comment lines or a b
 
 Baseline: PASS. Reproduce: `cargo test -p ginux-instance --lib multiline_hook_list_skips`.
 
+Spec-Ref: docs/gate-9.75-instance-specification.md
+
 Prepared with AI assistance; reviewed by me.

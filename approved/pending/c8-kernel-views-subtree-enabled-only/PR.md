@@ -12,4 +12,6 @@ The existing read test enables cpu+pids together, so an always-on PIDS bit is eq
 
 Baseline: PASS. Reproduce: `cargo test -p ginux-kernel-views --lib subtree_control_lists_only`.
 
+Spec-Ref: docs/abi-contract-coverage.md
+
 Prepared with AI assistance; reviewed by me.

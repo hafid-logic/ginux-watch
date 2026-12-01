@@ -1,6 +1,6 @@
-From 8683cc50acc6aa00280d60b52c19e5ac2227a66d Mon Sep 17 00:00:00 2001
+From 610d2242734e9c05ad87be86aff7ac5dd93fcd37 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Tue, 1 Dec 2026 08:50:38 +0000
+Date: Tue, 1 Dec 2026 09:49:16 +0000
 Subject: [PATCH] tests(instance): pin multiline hook comment skipping and
  bracket close
 
@@ -17,6 +17,8 @@ The existing multiline test uses triple-quoted scripts, not comment lines or a b
 | `line == b"]"` -> `line != b"]"` | PASS (survives) | FAIL (killed) |
 
 Baseline: PASS. Reproduce: `cargo test -p ginux-instance --lib multiline_hook_list_skips`.
+
+Spec-Ref: docs/gate-9.75-instance-specification.md
 
 Prepared with AI assistance; reviewed by me.
 ---

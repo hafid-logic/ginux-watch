@@ -1,6 +1,6 @@
-From 5604bec268614d93401ba496ec8ef47c575c3725 Mon Sep 17 00:00:00 2001
+From 839cad18703baa5fb26914602cdcb5832362e2e2 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Mon, 30 Nov 2026 15:54:30 +0000
+Date: Tue, 1 Dec 2026 09:49:17 +0000
 Subject: [PATCH] tests(process): pin signal-action range edges zero, max, and
  unblockable
 
@@ -18,17 +18,19 @@ Existing tests use signals 10/13/9 only; the zero guard, the upper bound, and th
 
 Baseline: PASS. Reproduce: `cargo test -p ginux-process --lib signal_action_rejects_zero`.
 
+Spec-Ref: docs/abi-contract-coverage.md
+
 Prepared with AI assistance; reviewed by me.
 ---
  crates/ginux-process/src/lib.rs | 22 ++++++++++++++++++++++
  1 file changed, 22 insertions(+)
 
 diff --git a/crates/ginux-process/src/lib.rs b/crates/ginux-process/src/lib.rs
-index 2ab86975..3167d5bb 100644
+index 2ab86975..0bdaa76c 100644
 --- a/crates/ginux-process/src/lib.rs
 +++ b/crates/ginux-process/src/lib.rs
-@@ -1907,6 +1907,28 @@ mod tests {
-         );
+@@ -1943,6 +1943,28 @@ mod tests {
+         assert_eq!(credentials.set_uid(0), Err(ProcessError::PermissionDenied));
      }
  
 +    #[test]
@@ -54,8 +56,8 @@ index 2ab86975..3167d5bb 100644
 +    }
 +
      #[test]
-     fn parent_establishes_child_job_control_group() {
-         let mut table: ProcessTable<8> = ProcessTable::new();
+     fn signals_are_masked_queued_and_delivered_deterministically() {
+         let mut table: ProcessTable<2> = ProcessTable::new();
 -- 
 2.47.3
 

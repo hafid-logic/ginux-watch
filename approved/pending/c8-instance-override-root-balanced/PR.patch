@@ -1,6 +1,6 @@
-From 809d4b25389caeb6d15a55dfe886123a3094dc9d Mon Sep 17 00:00:00 2001
+From ca6e05733c872750f519ae72b83374ea7a7c415e Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Tue, 1 Dec 2026 08:50:38 +0000
+Date: Tue, 1 Dec 2026 09:49:16 +0000
 Subject: [PATCH] tests(instance): pin instance.root and balanced-profile
  override arms
 
@@ -17,6 +17,8 @@ Deleting either arm silently ignores operator overrides; existing override tests
 | delete `b"balanced"` arm | PASS (survives) | FAIL (killed) |
 
 Baseline: PASS. Reproduce: `cargo test -p ginux-instance --lib override_root_and_balanced`.
+
+Spec-Ref: docs/gate-9.75-instance-specification.md
 
 Prepared with AI assistance; reviewed by me.
 ---

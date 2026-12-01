@@ -96,5 +96,80 @@
    }
   ],
   "insert_before_test": ""
+ },
+ {
+  "name": "kernel-views-subtree-enabled-only",
+  "crate": "ginux-kernel-views",
+  "file": "crates/ginux-kernel-views/src/cgroup.rs",
+  "fn": "subtree_control_lists_only_enabled_and_pids_max_reads",
+  "filter": "subtree_control_lists_only",
+  "title": "tests(kernel-views): pin subtree_control enabled-only listing and pids.max read",
+  "test": "\n    #[test]\n    fn subtree_control_lists_only_enabled_and_pids_max_reads() {\n        let mut cgroups: CgroupFs<4> = CgroupFs::new();\n        cgroups.create(b\"/only.slice\", 0).unwrap();\n        cgroups\n            .write(b\"/only.slice/cgroup.subtree_control\", b\"+cpu\\n\", 0)\n            .unwrap();\n        let mut output = [0u8; 64];\n        let len = cgroups\n            .read(b\"/only.slice/cgroup.subtree_control\", &mut output)\n            .unwrap();\n        assert_eq!(&output[..len], b\"cpu \\n\");\n        let len = cgroups.read(b\"/only.slice/pids.max\", &mut output).unwrap();\n        assert!(len > 0);\n    }\n\n",
+  "body": "### What\nsubtree_control lists only enabled controllers (cpu-only stays cpu-only); pids.max remains readable.\n\n### Why it matters\nThe existing read test enables cpu+pids together, so an always-on PIDS bit is equivalent there; a cpu-only group exposes it. pids.max read arm is unpinned.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `controllers & PIDS` -> `| PIDS` | PASS (survives) | FAIL (killed) |\n| delete `pids.max` read arm | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-kernel-views --lib subtree_control_lists_only`.\n\nSpec-Ref: docs/abi-contract-coverage.md\n\nPrepared with AI assistance; reviewed by me.\n",
+  "mutants": [
+   {
+    "name": "pids-or",
+    "old": "                if group.controllers & PIDS != 0 {",
+    "new": "                if group.controllers | PIDS != 0 {",
+    "line": 168
+   },
+   {
+    "name": "del-pids-max",
+    "old": "            b\"pids.max\" => writer.limit(u64::from(group.pids_max))?,\n",
+    "new": "",
+    "line": 180
+   }
+  ],
+  "insert_before_test": ""
+ },
+ {
+  "name": "process-signal-action-range",
+  "crate": "ginux-process",
+  "file": "crates/ginux-process/src/lib.rs",
+  "fn": "signal_action_rejects_zero_and_out_of_range_admits_max",
+  "filter": "signal_action_rejects_zero",
+  "title": "tests(process): pin signal-action range edges zero, max, and unblockable",
+  "test": "\n    #[test]\n    fn signal_action_rejects_zero_and_out_of_range_admits_max() {\n        let mut table: ProcessTable<8> = ProcessTable::new();\n        let init = table.create_init(Credentials::root()).unwrap();\n        assert_eq!(\n            table.set_signal_action(init, 0, SignalAction::Ignore),\n            Err(ProcessError::InvalidSignal)\n        );\n        assert_eq!(\n            table.set_signal_action(init, 65, SignalAction::Ignore),\n            Err(ProcessError::InvalidSignal)\n        );\n        assert_eq!(\n            table.set_signal_action(init, 64, SignalAction::Ignore),\n            Ok(())\n        );\n        assert_eq!(\n            table.set_signal_action(init, 9, SignalAction::Ignore),\n            Err(ProcessError::InvalidSignal)\n        );\n    }\n\n",
+  "body": "### What\nset_signal_action rejects signal 0 and >64, admits exactly 64, and keeps unblockable 9 denied.\n\n### Why it matters\nExisting tests use signals 10/13/9 only; the zero guard, the upper bound, and the 64 boundary are unpinned, so loosening either comparison survives.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `signal == 0 ||` -> `&&` | PASS (survives) | FAIL (killed) |\n| `signal > MAX_SIGNAL` -> `>=` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-process --lib signal_action_rejects_zero`.\n\nSpec-Ref: docs/abi-contract-coverage.md\n\nPrepared with AI assistance; reviewed by me.\n",
+  "mutants": [
+   {
+    "name": "zero-and",
+    "old": "        if signal == 0 || signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+    "new": "        if signal == 0 && signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+    "line": 692
+   },
+   {
+    "name": "max-ge",
+    "old": "        if signal == 0 || signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+    "new": "        if signal == 0 || signal >= MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+    "line": 692
+   }
+  ],
+  "insert_before_test": ""
+ },
+ {
+  "name": "vfs-open-create-admission",
+  "crate": "ginux-vfs",
+  "file": "crates/ginux-vfs/src/lib.rs",
+  "fn": "open_without_create_requires_existing_path",
+  "filter": "open_without_create",
+  "title": "tests(vfs): pin open create-flag admission for missing paths",
+  "test": "\n    #[test]\n    fn open_without_create_requires_existing_path() {\n        let bytes = index_bytes();\n        let mut vfs: VirtualFs<'_, Reader, 2, 32, 4> =\n            VirtualFs::new(Index::new(&bytes).unwrap(), Reader(*b\"BASETOOL\"));\n        assert_eq!(vfs.open(b\"/no-such-file\", O_READ), Err(VfsError::NotFound));\n        assert_eq!(vfs.open(b\"/no-such-file\", O_WRITE), Err(VfsError::NotFound));\n        let fd = vfs.open(b\"/no-such-file\", O_WRITE | O_CREATE).unwrap();\n        assert!(fd >= 0);\n    }\n\n",
+  "body": "### What\nopen without O_CREATE on a missing path fails NotFound; with O_CREATE it succeeds.\n\n### Why it matters\nExisting open tests always pair O_CREATE with O_WRITE on fresh paths; the allow_missing gate keyed on O_CREATE is unpinned for read-only opens.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `flags & O_CREATE` -> `| O_CREATE` | PASS (survives) | FAIL (killed) |\n| `flags & O_CREATE` -> `^ O_CREATE` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-vfs --lib open_without_create`.\n\nSpec-Ref: docs/abi-contract-coverage.md\n\nPrepared with AI assistance; reviewed by me.\n",
+  "mutants": [
+   {
+    "name": "create-or",
+    "old": "        let path = self.resolved_path(path, true, flags & O_CREATE != 0)?;",
+    "new": "        let path = self.resolved_path(path, true, flags | O_CREATE != 0)?;",
+    "line": 373
+   },
+   {
+    "name": "create-xor",
+    "old": "        let path = self.resolved_path(path, true, flags & O_CREATE != 0)?;",
+    "new": "        let path = self.resolved_path(path, true, flags ^ O_CREATE != 0)?;",
+    "line": 373
+   }
+  ],
+  "insert_before_test": ""
  }
 ]
