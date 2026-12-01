@@ -3,25 +3,71 @@
   "proven": false,
   "baseline": false,
   "why": "baseline-fail",
-  "baseline_err": "\nrunning 1 test\ntest tests::apply_override_inner_pins_boundary_and_logic ... FAILED\n\nfailures:\n\n---- tests::apply_override_inner_pins_boundary_and_logic stdout ----\n\nthread 'tests::apply_override_inner_pins_boundary_and_logic' (2476) panicked at crates/ginux-instance/src/lib.rs:2777:9:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::apply_override_inner_pins_boundary_and_logic\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 50 filtered out; finished in 0.00s\n\n\n\u001b[1m\u001b[92m   Compiling\u001b[0m ginux-contract v0.1.0 (/tmp/prover-upstream/crates/ginux-contract)\n\u001b[1m\u001b[92m   Compiling\u001b[0m ginux-instance v0.1.0 (/tmp/prover-upstream/crates/ginux-instance)\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.76s\n\u001b[1m\u001b[92m     Running\u001b[0m unittests src/lib.rs (target/debug/build/ginux-instance/f48c2932834b0f98/out/ginux_instance-f48c2932834b0f98)\n\u001b[1m\u001b[91merror\u001b[0m: test failed, to rerun pass `-p ginux-instance --lib`"
+  "baseline_err": "\nrunning 1 test\ntest tests::apply_override_inner_pins_boundary_and_logic ... FAILED\n\nfailures:\n\n---- tests::apply_override_inner_pins_boundary_and_logic stdout ----\n\nthread 'tests::apply_override_inner_pins_boundary_and_logic' (2691) panicked at crates/ginux-instance/src/lib.rs:2777:9:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::apply_override_inner_pins_boundary_and_logic\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 50 filtered out; finished in 0.00s\n\n\n\u001b[1m\u001b[92m   Compiling\u001b[0m ginux-contract v0.1.0 (/tmp/prover-upstream/crates/ginux-contract)\n\u001b[1m\u001b[92m   Compiling\u001b[0m ginux-instance v0.1.0 (/tmp/prover-upstream/crates/ginux-instance)\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 1.01s\n\u001b[1m\u001b[92m     Running\u001b[0m unittests src/lib.rs (target/debug/build/ginux-instance/f48c2932834b0f98/out/ginux_instance-f48c2932834b0f98)\n\u001b[1m\u001b[91merror\u001b[0m: test failed, to rerun pass `-p ginux-instance --lib`"
  },
  "c8-open-guards": {
   "proven": false,
   "baseline": false,
   "why": "baseline-fail",
-  "baseline_err": "\nrunning 1 test\ntest tests::open_pins_boundary_and_logic ... FAILED\n\nfailures:\n\n---- tests::open_pins_boundary_and_logic stdout ----\n\nthread 'tests::open_pins_boundary_and_logic' (2544) panicked at crates/ginux-vfs/src/lib.rs:1214:9:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::open_pins_boundary_and_logic\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.00s\n\n\n\u001b[1m\u001b[92m   Compiling\u001b[0m ginux-vfs v0.1.0 (/tmp/prover-upstream/crates/ginux-vfs)\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.34s\n\u001b[1m\u001b[92m     Running\u001b[0m unittests src/lib.rs (target/debug/build/ginux-vfs/ccb6c21ddf8ee049/out/ginux_vfs-ccb6c21ddf8ee049)\n\u001b[1m\u001b[91merror\u001b[0m: test failed, to rerun pass `-p ginux-vfs --lib`"
+  "baseline_err": "\nrunning 1 test\ntest tests::open_pins_boundary_and_logic ... FAILED\n\nfailures:\n\n---- tests::open_pins_boundary_and_logic stdout ----\n\nthread 'tests::open_pins_boundary_and_logic' (2759) panicked at crates/ginux-vfs/src/lib.rs:1214:9:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::open_pins_boundary_and_logic\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.00s\n\n\n\u001b[1m\u001b[92m   Compiling\u001b[0m ginux-vfs v0.1.0 (/tmp/prover-upstream/crates/ginux-vfs)\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.46s\n\u001b[1m\u001b[92m     Running\u001b[0m unittests src/lib.rs (target/debug/build/ginux-vfs/ccb6c21ddf8ee049/out/ginux_vfs-ccb6c21ddf8ee049)\n\u001b[1m\u001b[91merror\u001b[0m: test failed, to rerun pass `-p ginux-vfs --lib`"
  },
  "c8-parse-field-guards": {
   "proven": false,
   "baseline": false,
   "why": "baseline-fail",
-  "baseline_err": "\nrunning 1 test\ntest tests::parse_field_pins_boundary_and_logic ... FAILED\n\nfailures:\n\n---- tests::parse_field_pins_boundary_and_logic stdout ----\n\nthread 'tests::parse_field_pins_boundary_and_logic' (2614) panicked at crates/ginux-instance/src/lib.rs:3185:9:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::parse_field_pins_boundary_and_logic\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 50 filtered out; finished in 0.00s\n\n\n\u001b[1m\u001b[92m   Compiling\u001b[0m ginux-instance v0.1.0 (/tmp/prover-upstream/crates/ginux-instance)\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.51s\n\u001b[1m\u001b[92m     Running\u001b[0m unittests src/lib.rs (target/debug/build/ginux-instance/f48c2932834b0f98/out/ginux_instance-f48c2932834b0f98)\n\u001b[1m\u001b[91merror\u001b[0m: test failed, to rerun pass `-p ginux-instance --lib`"
+  "baseline_err": "\nrunning 1 test\ntest tests::parse_field_pins_boundary_and_logic ... FAILED\n\nfailures:\n\n---- tests::parse_field_pins_boundary_and_logic stdout ----\n\nthread 'tests::parse_field_pins_boundary_and_logic' (2831) panicked at crates/ginux-instance/src/lib.rs:3185:9:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::parse_field_pins_boundary_and_logic\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 50 filtered out; finished in 0.00s\n\n\n\u001b[1m\u001b[92m   Compiling\u001b[0m ginux-instance v0.1.0 (/tmp/prover-upstream/crates/ginux-instance)\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.71s\n\u001b[1m\u001b[92m     Running\u001b[0m unittests src/lib.rs (target/debug/build/ginux-instance/f48c2932834b0f98/out/ginux_instance-f48c2932834b0f98)\n\u001b[1m\u001b[91merror\u001b[0m: test failed, to rerun pass `-p ginux-instance --lib`"
+ },
+ "c8-process-signal-range-edges": {
+  "proven": false,
+  "baseline": true,
+  "base_sha": "ccb051e45ca01cb2784823027b362678c09764a7",
+  "mutants": [
+   {
+    "name": "op2val-692c24",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": false,
+    "killed": true
+   },
+   {
+    "name": "op2val-692c34",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": false,
+    "killed": true
+   }
+  ],
+  "patch_sha256": "ab018301f46cf5d5eb173e06f344c0b4227a205c157cecb55004a3ed890c4a44",
+  "why": "not-surviving:op2val-692c24,op2val-692c34"
+ },
+ "c8-process-signal-requeue-active-frame": {
+  "proven": false,
+  "baseline": true,
+  "base_sha": "ccb051e45ca01cb2784823027b362678c09764a7",
+  "mutants": [
+   {
+    "name": "op2val-730c42",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": false
+   },
+   {
+    "name": "op2val-730c50",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": false
+   }
+  ],
+  "patch_sha256": "0f696b282fe8b7ca5ff88ac6a7892bd9ac3ca09913a033ada344f4dbcc9a3d3c",
+  "why": "not-killed:op2val-730c42,op2val-730c50"
  },
  "c8-validate-guards": {
   "proven": false,
   "baseline": false,
   "why": "baseline-fail",
-  "baseline_err": "\nrunning 2 tests\ntest tests::validate_pins_boundary_and_logic ... FAILED\ntest tests::validate_pins_identifier_and_hostname_edges ... ok\n\nfailures:\n\n---- tests::validate_pins_boundary_and_logic stdout ----\n\nthread 'tests::validate_pins_boundary_and_logic' (2685) panicked at crates/ginux-instance/src/lib.rs:2702:9:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::validate_pins_boundary_and_logic\n\ntest result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 49 filtered out; finished in 0.00s\n\n\n\u001b[1m\u001b[92m   Compiling\u001b[0m ginux-instance v0.1.0 (/tmp/prover-upstream/crates/ginux-instance)\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.52s\n\u001b[1m\u001b[92m     Running\u001b[0m unittests src/lib.rs (target/debug/build/ginux-instance/f48c2932834b0f98/out/ginux_instance-f48c2932834b0f98)\n\u001b[1m\u001b[91merror\u001b[0m: test failed, to rerun pass `-p ginux-instance --lib`"
+  "baseline_err": "\nrunning 2 tests\ntest tests::validate_pins_boundary_and_logic ... FAILED\ntest tests::validate_pins_identifier_and_hostname_edges ... ok\n\nfailures:\n\n---- tests::validate_pins_boundary_and_logic stdout ----\n\nthread 'tests::validate_pins_boundary_and_logic' (3454) panicked at crates/ginux-instance/src/lib.rs:2702:9:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::validate_pins_boundary_and_logic\n\ntest result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 49 filtered out; finished in 0.00s\n\n\n\u001b[1m\u001b[92m   Compiling\u001b[0m ginux-instance v0.1.0 (/tmp/prover-upstream/crates/ginux-instance)\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.75s\n\u001b[1m\u001b[92m     Running\u001b[0m unittests src/lib.rs (target/debug/build/ginux-instance/f48c2932834b0f98/out/ginux_instance-f48c2932834b0f98)\n\u001b[1m\u001b[91merror\u001b[0m: test failed, to rerun pass `-p ginux-instance --lib`"
  },
  "c8-instance-override-root-balanced": {
   "proven": true,
