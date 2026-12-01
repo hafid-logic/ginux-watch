@@ -1,0 +1,20 @@
+{
+ "crate": "ginux-vfs",
+ "file": "crates/ginux-vfs/src/lib.rs",
+ "filter": "open_without_create",
+ "mutants": [
+  {
+   "name": "create-or",
+   "old": "        let path = self.resolved_path(path, true, flags & O_CREATE != 0)?;",
+   "new": "        let path = self.resolved_path(path, true, flags | O_CREATE != 0)?;",
+   "line": 373
+  },
+  {
+   "name": "create-xor",
+   "old": "        let path = self.resolved_path(path, true, flags & O_CREATE != 0)?;",
+   "new": "        let path = self.resolved_path(path, true, flags ^ O_CREATE != 0)?;",
+   "line": 373
+  }
+ ],
+ "insert_line": 862
+}

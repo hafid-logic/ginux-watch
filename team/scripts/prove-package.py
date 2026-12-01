@@ -33,7 +33,7 @@ def cargo(crate, *filt):
     """One cargo test call with a hard timeout. Returns (ok, tail, timed_out)."""
     try:
         r = run(U, "cargo", "test", "-p", crate, "--lib", *filt, timeout=CARGO_TIMEOUT)
-        tail = "\n".join((r.stderr or "").splitlines()[-15:])
+        tail = "\n".join(((r.stdout or "")+chr(10)+(r.stderr or "")).splitlines()[-25:])
         return r.returncode == 0, tail, False
     except subprocess.TimeoutExpired as e:
         err = e.stderr or b""
@@ -71,7 +71,7 @@ def main():
         r=run(U,"git","apply","--3way",str((d/"PR.patch").resolve()))
         if r.returncode!=0:
             out[d.name]={"proven":False,"why":"apply-fail",
-                         "apply_err":"\n".join((r.stderr or "").splitlines()[-15:])}
+                         "apply_err":"\n".join(((r.stdout or "")+chr(10)+(r.stderr or "")).splitlines()[-25:])}
             print(d.name,"APPLY-FAIL"); continue
         fmtchk=run(U,"cargo","fmt","-p",crate,"--","--check")
         if fmtchk.returncode!=0:

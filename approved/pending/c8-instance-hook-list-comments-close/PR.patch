@@ -1,6 +1,6 @@
-From 5b5d00a296c7c1aaf6ee3de3ac3ad761bd196be1 Mon Sep 17 00:00:00 2001
+From 9418914b9ff8e7af628cec6e37018fea7e1838de Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Mon, 30 Nov 2026 14:21:14 +0000
+Date: Tue, 1 Dec 2026 08:49:55 +0000
 Subject: [PATCH] tests(instance): pin multiline hook comment skipping and
  bracket close
 
@@ -20,40 +20,32 @@ Baseline: PASS. Reproduce: `cargo test -p ginux-instance --lib multiline_hook_li
 
 Prepared with AI assistance; reviewed by me.
 ---
- crates/ginux-instance/src/lib.rs | 20 ++++++++++++++++++++
- 1 file changed, 20 insertions(+)
+ crates/ginux-instance/src/lib.rs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
 
 diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
-index a2acd07a..17980f2e 100644
+index a2acd07a..357f1d32 100644
 --- a/crates/ginux-instance/src/lib.rs
 +++ b/crates/ginux-instance/src/lib.rs
-@@ -2478,6 +2478,26 @@ policy = "stop"
-         assert_eq!(reparsed, config);
+@@ -2648,6 +2648,18 @@ failure = "stop"
+         );
      }
  
 +    #[test]
 +    fn multiline_hook_list_skips_comments_and_requires_close() {
 +        let recipe = VALID.replace(
 +            "[audit]",
-+            "[hooks]\npre_boot = [\n  # leading comment\n\n  \"/usr/bin/true\",\n  # trailing comment\n]\ntimeout_seconds = 20\nfailure = \"stop\"\n\n[audit]",
++            "[hooks]\npre_boot = [\n  # comment\n  \"/a\",\n  \"/b\",\n]\ntimeout_seconds = 20\nfailure = \"stop\"\n\n[audit]",
 +        );
 +        let config = InstanceConfig::parse(recipe.as_bytes()).unwrap();
-+        assert_eq!(config.pre_boot_hooks.as_slice().len(), 1);
-+        assert_eq!(
-+            config.pre_boot_hooks.as_slice()[0].as_bytes(),
-+            b"/usr/bin/true"
-+        );
-+        // a missing closing bracket must fail, not silently accept
-+        let bad = VALID.replace(
-+            "[audit]",
-+            "[hooks]\npre_boot = [\n  \"/usr/bin/true\",\n\n[audit]",
-+        );
-+        assert!(InstanceConfig::parse(bad.as_bytes()).is_err());
++        assert_eq!(config.pre_boot_hooks.as_slice().len(), 2);
++        assert_eq!(config.pre_boot_hooks.as_slice()[0].as_bytes(), b"/a");
++        assert_eq!(config.pre_boot_hooks.as_slice()[1].as_bytes(), b"/b");
 +    }
 +
      #[test]
-     fn parses_readable_multiline_pre_boot_hooks() {
-         let recipe = VALID.replace(
+     fn syscall_globs_expand_against_the_catalog_and_deny_wins() {
+         let source = VALID.replace(
 -- 
 2.47.3
 

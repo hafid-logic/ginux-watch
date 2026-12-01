@@ -161,6 +161,10 @@ def main():
         if single_spec_ref_gate(_pr):
             print("DUPLICATE_SPEC_REF",e["name"]); continue
         made.append(e["name"])
+    subprocess.run(["git","add","--","approved/pending"],cwd=ROOT,check=True)
+    st=subprocess.run(["git","status","--porcelain","approved/pending"],cwd=ROOT,capture_output=True,text=True,check=True)
+    if any(l.startswith("??") for l in st.stdout.splitlines()):
+        raise RuntimeError("UNTRACKED_PENDING_ERROR: "+st.stdout)
     print("auto-authored:",made)
     print("skipped:",skipped)
 if __name__=="__main__": main()

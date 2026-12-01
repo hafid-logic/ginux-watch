@@ -1,0 +1,55 @@
+From 21dea6d0540a6d91785c9b24efe7a54d5a5776af Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 15:54:30 +0000
+Subject: [PATCH] tests(kernel-views): pin subtree_control enabled-only listing
+ and pids.max read
+
+### What
+subtree_control lists only enabled controllers (cpu-only stays cpu-only); pids.max remains readable.
+
+### Why it matters
+The existing read test enables cpu+pids together, so an always-on PIDS bit is equivalent there; a cpu-only group exposes it. pids.max read arm is unpinned.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| `controllers & PIDS` -> `| PIDS` | PASS (survives) | FAIL (killed) |
+| delete `pids.max` read arm | PASS (survives) | FAIL (killed) |
+
+Baseline: PASS. Reproduce: `cargo test -p ginux-kernel-views --lib subtree_control_lists_only`.
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-kernel-views/src/cgroup.rs | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/crates/ginux-kernel-views/src/cgroup.rs b/crates/ginux-kernel-views/src/cgroup.rs
+index 71021b1b..12424b63 100644
+--- a/crates/ginux-kernel-views/src/cgroup.rs
++++ b/crates/ginux-kernel-views/src/cgroup.rs
+@@ -399,6 +399,22 @@ mod tests {
+         assert_eq!(cgroups.create(b"/../host", 0), Err(ViewError::InvalidPath));
+     }
+ 
++    #[test]
++    fn subtree_control_lists_only_enabled_and_pids_max_reads() {
++        let mut cgroups: CgroupFs<4> = CgroupFs::new();
++        cgroups.create(b"/only.slice", 0).unwrap();
++        cgroups
++            .write(b"/only.slice/cgroup.subtree_control", b"+cpu\n", 0)
++            .unwrap();
++        let mut output = [0u8; 64];
++        let len = cgroups
++            .read(b"/only.slice/cgroup.subtree_control", &mut output)
++            .unwrap();
++        assert_eq!(&output[..len], b"cpu \n");
++        let len = cgroups.read(b"/only.slice/pids.max", &mut output).unwrap();
++        assert!(len > 0);
++    }
++
+     #[test]
+     fn controller_files_enumerate_exactly_and_paths_cap_at_max() {
+         let mut cgroups: CgroupFs<4> = CgroupFs::new();
+-- 
+2.47.3
+

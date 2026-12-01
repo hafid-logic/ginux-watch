@@ -1,0 +1,49 @@
+From c1763a22fd0adbb244ec861b54637f378959d1af Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 15:54:31 +0000
+Subject: [PATCH] tests(vfs): pin open create-flag admission for missing paths
+
+### What
+open without O_CREATE on a missing path fails NotFound; with O_CREATE it succeeds.
+
+### Why it matters
+Existing open tests always pair O_CREATE with O_WRITE on fresh paths; the allow_missing gate keyed on O_CREATE is unpinned for read-only opens.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| `flags & O_CREATE` -> `| O_CREATE` | PASS (survives) | FAIL (killed) |
+| `flags & O_CREATE` -> `^ O_CREATE` | PASS (survives) | FAIL (killed) |
+
+Baseline: PASS. Reproduce: `cargo test -p ginux-vfs --lib open_without_create`.
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-vfs/src/lib.rs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/crates/ginux-vfs/src/lib.rs b/crates/ginux-vfs/src/lib.rs
+index c292409c..50f19d26 100644
+--- a/crates/ginux-vfs/src/lib.rs
++++ b/crates/ginux-vfs/src/lib.rs
+@@ -860,6 +860,17 @@ mod tests {
+         assert!(vfs.open(b"/usr/bin/tool", O_READ).is_ok());
+     }
+ 
++    #[test]
++    fn open_without_create_requires_existing_path() {
++        let bytes = index_bytes();
++        let mut vfs: VirtualFs<'_, Reader, 2, 32, 4> =
++            VirtualFs::new(Index::new(&bytes).unwrap(), Reader(*b"BASETOOL"));
++        assert_eq!(vfs.open(b"/no-such-file", O_READ), Err(VfsError::NotFound));
++        assert_eq!(vfs.open(b"/no-such-file", O_WRITE), Err(VfsError::NotFound));
++        let fd = vfs.open(b"/no-such-file", O_WRITE | O_CREATE).unwrap();
++        assert!(fd >= 0);
++    }
++
+     #[test]
+     fn validates_lookup_and_symlink_components() {
+         let bytes = index_bytes();
+-- 
+2.47.3
+

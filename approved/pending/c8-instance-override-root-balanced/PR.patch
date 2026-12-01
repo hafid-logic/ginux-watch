@@ -1,6 +1,6 @@
-From 2e9934e2d2d7399208296df5cd41f39ab8590dd7 Mon Sep 17 00:00:00 2001
+From b09a086e57df0c5232960f4c743cbdbf4b42dc80 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Mon, 30 Nov 2026 14:21:14 +0000
+Date: Tue, 1 Dec 2026 08:49:55 +0000
 Subject: [PATCH] tests(instance): pin instance.root and balanced-profile
  override arms
 
@@ -20,34 +20,42 @@ Baseline: PASS. Reproduce: `cargo test -p ginux-instance --lib override_root_and
 
 Prepared with AI assistance; reviewed by me.
 ---
- crates/ginux-instance/src/lib.rs | 14 ++++++++++++++
- 1 file changed, 14 insertions(+)
+ crates/ginux-instance/src/lib.rs | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
 
 diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
-index a2acd07a..6e5650fb 100644
+index a2acd07a..7ab2db6e 100644
 --- a/crates/ginux-instance/src/lib.rs
 +++ b/crates/ginux-instance/src/lib.rs
-@@ -2465,6 +2465,20 @@ policy = "stop"
-         ));
+@@ -2478,6 +2478,28 @@ policy = "stop"
+         assert_eq!(reparsed, config);
      }
  
 +    #[test]
 +    fn override_root_and_balanced_profile_apply_exactly() {
 +        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();
-+        c.apply_override(b"instance.root", b"\"rocky-10.3\"")
-+            .unwrap();
-+        assert_eq!(c.root.as_bytes(), b"rocky-10.3");
++        c.apply_override(
++            b"instance.root",
++            b"\"docker.io/rockylinux/rockylinux@sha256:e372170ca863\"",
++        )
++        .unwrap();
++        assert_eq!(
++            c.root.as_bytes(),
++            b"docker.io/rockylinux/rockylinux@sha256:e372170ca863"
++        );
 +        c.apply_override(b"execution.profile", b"\"balanced\"")
 +            .unwrap();
 +        assert_eq!(c.execution_profile, ExecutionProfile::Balanced);
-+        // unknown root value type fails closed without partial mutation
 +        assert!(c.apply_override(b"instance.root", b"bare").is_err());
-+        assert_eq!(c.root.as_bytes(), b"rocky-10.3");
++        assert_eq!(
++            c.root.as_bytes(),
++            b"docker.io/rockylinux/rockylinux@sha256:e372170ca863"
++        );
 +    }
 +
      #[test]
-     fn parses_and_normalizes_versioned_config() {
-         let config = InstanceConfig::parse(VALID.as_bytes()).unwrap();
+     fn parses_readable_multiline_pre_boot_hooks() {
+         let recipe = VALID.replace(
 -- 
 2.47.3
 

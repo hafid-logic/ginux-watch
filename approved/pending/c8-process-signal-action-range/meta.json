@@ -1,0 +1,20 @@
+{
+ "crate": "ginux-process",
+ "file": "crates/ginux-process/src/lib.rs",
+ "filter": "signal_action_rejects_zero",
+ "mutants": [
+  {
+   "name": "zero-and",
+   "old": "        if signal == 0 || signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+   "new": "        if signal == 0 && signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+   "line": 692
+  },
+  {
+   "name": "max-ge",
+   "old": "        if signal == 0 || signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+   "new": "        if signal == 0 || signal >= MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
+   "line": 692
+  }
+ ],
+ "insert_line": 1909
+}

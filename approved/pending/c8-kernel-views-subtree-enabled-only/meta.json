@@ -1,0 +1,20 @@
+{
+ "crate": "ginux-kernel-views",
+ "file": "crates/ginux-kernel-views/src/cgroup.rs",
+ "filter": "subtree_control_lists_only",
+ "mutants": [
+  {
+   "name": "pids-or",
+   "old": "                if group.controllers & PIDS != 0 {",
+   "new": "                if group.controllers | PIDS != 0 {",
+   "line": 168
+  },
+  {
+   "name": "del-pids-max",
+   "old": "            b\"pids.max\" => writer.limit(u64::from(group.pids_max))?,\n",
+   "new": "",
+   "line": 180
+  }
+ ],
+ "insert_line": 401
+}
