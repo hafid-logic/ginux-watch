@@ -151,3 +151,4 @@
 {"ts": "2026-12-01T09:54:50Z", "event": "proof-approved", "pkg": "c8-kernel-views-subtree-enabled-only"}
 {"ts": "2026-12-01T09:54:50Z", "event": "proof-approved", "pkg": "c8-process-signal-action-range"}
 {"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46621148898-20261201T095450Z", "ts": "2026-12-01T09:54:51Z"}
+{"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46630887943-20261201T105252Z", "ts": "2026-12-01T10:52:52Z"}
