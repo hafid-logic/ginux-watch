@@ -160,7 +160,7 @@
   "c8-instance-recipe-completeness-gate": "skipped:not-proven",
   "c8-process-setpgid-session-isolation": "skipped:already-pushed",
   "c8-instance-hook-list-comments-close": "skipped:not-proven",
-  "c8-instance-override-root-balanced": "skipped:stale-proof",
+  "c8-instance-override-root-balanced": "skipped:already-pushed",
   "c8-vfs-open-create-admission": "skipped:not-proven",
   "c8-kernel-views-subtree-enabled-only": "skipped:already-pushed",
   "c8-process-signal-action-range": "skipped:already-pushed",
