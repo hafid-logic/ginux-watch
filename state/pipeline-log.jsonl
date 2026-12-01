@@ -161,7 +161,4 @@
 {"ts": "2026-12-01T11:05:44Z", "event": "proof-approved", "pkg": "c8-kernel-views-subtree-enabled-only"}
 {"ts": "2026-12-01T11:05:44Z", "event": "proof-approved", "pkg": "c8-process-signal-action-range"}
 {"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46632892315-20261201T110544Z", "ts": "2026-12-01T11:05:44Z"}
-{"ts": "2026-12-01T11:07:14Z", "event": "proof-approved", "pkg": "c8-instance-override-root-balanced"}
-{"ts": "2026-12-01T11:07:14Z", "event": "proof-approved", "pkg": "c8-kernel-views-subtree-enabled-only"}
-{"ts": "2026-12-01T11:07:14Z", "event": "proof-approved", "pkg": "c8-process-signal-action-range"}
-{"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46633242101-20261201T110714Z", "ts": "2026-12-01T11:07:14Z"}
+{"ts": "2026-12-01T11:07:51Z", "event": "push", "pushed": "tests/instance-override-root-balanced", "pkg": "c8-instance-override-root-balanced", "ok": true, "correlation": "46633113146"}
