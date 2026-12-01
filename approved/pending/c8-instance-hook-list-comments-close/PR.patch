@@ -1,6 +1,6 @@
-From 610d2242734e9c05ad87be86aff7ac5dd93fcd37 Mon Sep 17 00:00:00 2001
+From 4188cf4c8be9d52e99826bbe63bd279054336e78 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Tue, 1 Dec 2026 09:49:16 +0000
+Date: Tue, 1 Dec 2026 10:58:01 +0000
 Subject: [PATCH] tests(instance): pin multiline hook comment skipping and
  bracket close
 
@@ -22,14 +22,14 @@ Spec-Ref: docs/gate-9.75-instance-specification.md
 
 Prepared with AI assistance; reviewed by me.
 ---
- crates/ginux-instance/src/lib.rs | 12 ++++++++++++
- 1 file changed, 12 insertions(+)
+ crates/ginux-instance/src/lib.rs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
 
 diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
-index a2acd07a..357f1d32 100644
+index a2acd07a..88181695 100644
 --- a/crates/ginux-instance/src/lib.rs
 +++ b/crates/ginux-instance/src/lib.rs
-@@ -2648,6 +2648,18 @@ failure = "stop"
+@@ -2648,6 +2648,23 @@ failure = "stop"
          );
      }
  
@@ -43,6 +43,11 @@ index a2acd07a..357f1d32 100644
 +        assert_eq!(config.pre_boot_hooks.as_slice().len(), 2);
 +        assert_eq!(config.pre_boot_hooks.as_slice()[0].as_bytes(), b"/a");
 +        assert_eq!(config.pre_boot_hooks.as_slice()[1].as_bytes(), b"/b");
++        let bad = VALID.replace(
++            "[audit]",
++            "[hooks]\npre_boot = [\n  \"/a\",\nx\ntimeout_seconds = 20\nfailure = \"stop\"\n\n[audit]",
++        );
++        assert!(InstanceConfig::parse(bad.as_bytes()).is_err());
 +    }
 +
      #[test]
