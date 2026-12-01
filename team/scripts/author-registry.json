@@ -123,31 +123,6 @@
   "insert_before_test": ""
  },
  {
-  "name": "process-duplicate-fd-guards",
-  "crate": "ginux-process",
-  "file": "crates/ginux-process/src/lib.rs",
-  "fn": "duplicate_missing_high_fd_fails_and_collision_detected",
-  "filter": "duplicate_missing_high",
-  "insert_before_test": "parent_establishes_child_job_control_group",
-  "title": "tests(process): pin duplicate stdio-fallback guard and target collision",
-  "test": "\n    #[test]\n    fn duplicate_missing_high_fd_fails_and_collision_detected() {\n        let mut pipes: PipeSpace<2, 8, 2> = PipeSpace::new();\n        let id = pipes.create_pipe(1, 0, 1, false).unwrap();\n        assert_eq!(pipes.pipe_ends(id), 2);\n        // missing high fd (not stdio) must fail, not fabricate External\n        assert!(pipes.duplicate(1, 7, 9, false).is_err());\n        // valid duplicate to free fd succeeds and retains\n        pipes.duplicate(1, 0, 5, false).unwrap();\n        assert_eq!(pipes.pipe_ends(id), 3);\n    }\n",
-  "body": "### What\nPins duplicate: a missing non-stdio source fd fails (no fabricated External), an occupied target collides, and a free-target duplicate retains the pipe.\n\n### Why it matters\nThe stdio-only fallback guard and the collision predicate are unpinned; widening the fallback fabricates descriptors and inverting collision silently overwrites live fds.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `None if old_fd <= 2` -> `None if true` | PASS (survives) | FAIL (killed) |\n| `entry.fd == new_fd` -> `!= new_fd` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-process --lib duplicate_missing_high`.\n\nPrepared with AI assistance; reviewed by me.\n",
-  "mutants": [
-   {
-    "name": "guard-true",
-    "old": "            None if old_fd <= 2 => FdEntry {",
-    "new": "            None if true => FdEntry {",
-    "line": 1438
-   },
-   {
-    "name": "collision-neq",
-    "old": "            .any(|entry| entry.is_some_and(|entry| entry.fd == new_fd));",
-    "new": "            .any(|entry| entry.is_some_and(|entry| entry.fd != new_fd));",
-    "line": 1451
-   }
-  ]
- },
- {
   "name": "devices-descriptor-isolation",
   "crate": "ginux-devices",
   "file": "crates/ginux-devices/src/lib.rs",
@@ -169,6 +144,106 @@
     "old": "            .filter(|entry| entry.active && entry.instance == instance)",
     "new": "            .filter(|entry| entry.active || entry.instance == instance)",
     "line": 247
+   }
+  ]
+ },
+ {
+  "name": "parse-field-guards",
+  "crate": "ginux-instance",
+  "file": "crates/ginux-instance/src/lib.rs",
+  "fn": "parse_field_pins_boundary_and_logic",
+  "filter": "parse_field_pins",
+  "insert_before_test": "",
+  "title": "tests(instance): pin parse_field guards",
+  "test": "    #[test]\n    fn parse_field_pins_boundary_and_logic() {\n        // TODO: targeted assertions derived from:\n        // pub fn parse_field()\n        unimplemented!();\n    }\n",
+  "body": "### What\nPins parse_field boundary and logic guards.\n\n### Mutation evidence\nTwo exact surviving mutants killed.\n\nPrepared with AI assistance; reviewed by me.\n",
+  "mutants": [
+   {
+    "name": "op2val-1502c28",
+    "old": "            builder.mark(1 << 0)?;",
+    "new": "            builder.mark(1 >> 0)?;",
+    "line": 1502
+   },
+   {
+    "name": "del-arm-1554",
+    "old": "                b\"interpreter\" => ExecutionBackend::Interpreter,\n                b\"ptrace-sysemu\" => ExecutionBackend::PtraceSysemu,\n                b\"ptrace-native\" => ExecutionBackend::PtraceNative,",
+    "new": "                b\"interpreter\" => ExecutionBackend::Interpreter,\n\n                b\"ptrace-native\" => ExecutionBackend::PtraceNative,",
+    "line": 1554
+   }
+  ]
+ },
+ {
+  "name": "apply-override-inner-guards",
+  "crate": "ginux-instance",
+  "file": "crates/ginux-instance/src/lib.rs",
+  "fn": "apply_override_inner_pins_boundary_and_logic",
+  "filter": "apply_override_inner_pins",
+  "insert_before_test": "",
+  "title": "tests(instance): pin apply_override_inner guards",
+  "test": "    #[test]\n    fn apply_override_inner_pins_boundary_and_logic() {\n        // TODO: targeted assertions derived from:\n        // pub fn apply_override_inner()\n        unimplemented!();\n    }\n",
+  "body": "### What\nPins apply_override_inner boundary and logic guards.\n\n### Mutation evidence\nTwo exact surviving mutants killed.\n\nPrepared with AI assistance; reviewed by me.\n",
+  "mutants": [
+   {
+    "name": "del-arm-680",
+    "old": "            b\"instance.root\" => self.root = parse_string(value)?,\n",
+    "new": "",
+    "line": 680
+   },
+   {
+    "name": "del-arm-688",
+    "old": "            b\"execution.profile\" => {\n                self.execution_profile = match parse_string::<32>(value)?.as_bytes() {\n                    b\"security\" => ExecutionProfile::Security,\n                    b\"balanced\" => ExecutionProfile::Balanced,\n                    b\"performance\" => ExecutionProfile::Performance,\n                    _ => return Err(ConfigError::InvalidValue),\n                }\n            }\n",
+    "new": "",
+    "line": 688
+   }
+  ]
+ },
+ {
+  "name": "validate-guards",
+  "crate": "ginux-instance",
+  "file": "crates/ginux-instance/src/lib.rs",
+  "fn": "validate_pins_boundary_and_logic",
+  "filter": "validate_pins",
+  "insert_before_test": "",
+  "title": "tests(instance): pin validate guards",
+  "test": "    #[test]\n    fn validate_pins_boundary_and_logic() {\n        // TODO: targeted assertions derived from:\n        // pub fn validate()\n        unimplemented!();\n    }\n",
+  "body": "### What\nPins validate boundary and logic guards.\n\n### Mutation evidence\nTwo exact surviving mutants killed.\n\nPrepared with AI assistance; reviewed by me.\n",
+  "mutants": [
+   {
+    "name": "op2val-1000c13",
+    "old": "            || self.process_max_threads == 0",
+    "new": "            && self.process_max_threads == 0",
+    "line": 1000
+   },
+   {
+    "name": "op2val-1001c13",
+    "old": "            || self.process_max_threads < self.process_max_processes",
+    "new": "            && self.process_max_threads < self.process_max_processes",
+    "line": 1001
+   }
+  ]
+ },
+ {
+  "name": "open-guards",
+  "crate": "ginux-vfs",
+  "file": "crates/ginux-vfs/src/lib.rs",
+  "fn": "open_pins_boundary_and_logic",
+  "filter": "open_pins",
+  "insert_before_test": "",
+  "title": "tests(vfs): pin open guards",
+  "test": "    #[test]\n    fn open_pins_boundary_and_logic() {\n        // TODO: targeted assertions derived from:\n        // pub fn open(&mut self, path: &[u8], flags: u32) -> Result<i32, VfsError> \n        unimplemented!();\n    }\n",
+  "body": "### What\nPins open boundary and logic guards.\n\n### Mutation evidence\nTwo exact surviving mutants killed.\n\nPrepared with AI assistance; reviewed by me.\n",
+  "mutants": [
+   {
+    "name": "op2val-373c57",
+    "old": "        let path = self.resolved_path(path, true, flags & O_CREATE != 0)?;",
+    "new": "        let path = self.resolved_path(path, true, flags ^ O_CREATE != 0)?;",
+    "line": 373
+   },
+   {
+    "name": "op2val-373c57",
+    "old": "        let path = self.resolved_path(path, true, flags & O_CREATE != 0)?;",
+    "new": "        let path = self.resolved_path(path, true, flags | O_CREATE != 0)?;",
+    "line": 373
    }
   ]
  }

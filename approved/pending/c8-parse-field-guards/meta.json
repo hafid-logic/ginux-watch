@@ -1,0 +1,20 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "parse_field_pins",
+ "mutants": [
+  {
+   "name": "op2val-1502c28",
+   "old": "            builder.mark(1 << 0)?;",
+   "new": "            builder.mark(1 >> 0)?;",
+   "line": 1502
+  },
+  {
+   "name": "del-arm-1554",
+   "old": "                b\"interpreter\" => ExecutionBackend::Interpreter,\n                b\"ptrace-sysemu\" => ExecutionBackend::PtraceSysemu,\n                b\"ptrace-native\" => ExecutionBackend::PtraceNative,",
+   "new": "                b\"interpreter\" => ExecutionBackend::Interpreter,\n\n                b\"ptrace-native\" => ExecutionBackend::PtraceNative,",
+   "line": 1554
+  }
+ ],
+ "insert_line": 3180
+}

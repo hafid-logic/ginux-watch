@@ -1,0 +1,20 @@
+{
+ "crate": "ginux-instance",
+ "file": "crates/ginux-instance/src/lib.rs",
+ "filter": "apply_override_inner_pins",
+ "mutants": [
+  {
+   "name": "del-arm-680",
+   "old": "            b\"instance.root\" => self.root = parse_string(value)?,\n",
+   "new": "",
+   "line": 680
+  },
+  {
+   "name": "del-arm-688",
+   "old": "            b\"execution.profile\" => {\n                self.execution_profile = match parse_string::<32>(value)?.as_bytes() {\n                    b\"security\" => ExecutionProfile::Security,\n                    b\"balanced\" => ExecutionProfile::Balanced,\n                    b\"performance\" => ExecutionProfile::Performance,\n                    _ => return Err(ConfigError::InvalidValue),\n                }\n            }\n",
+   "new": "",
+   "line": 688
+  }
+ ],
+ "insert_line": 2772
+}
