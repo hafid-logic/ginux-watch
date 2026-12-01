@@ -136,6 +136,5 @@
 {"ts": "2026-12-01T08:52:11Z", "event": "proof-approved", "pkg": "c8-kernel-views-subtree-enabled-only"}
 {"ts": "2026-12-01T08:52:11Z", "event": "proof-approved", "pkg": "c8-process-signal-action-range"}
 {"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46610730952-20261201T085211Z", "ts": "2026-12-01T08:52:11Z"}
-{"ts": "2026-12-01T08:53:22Z", "event": "proof-approved", "pkg": "c8-kernel-views-subtree-enabled-only"}
-{"ts": "2026-12-01T08:53:22Z", "event": "proof-approved", "pkg": "c8-process-signal-action-range"}
-{"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46611007270-20261201T085322Z", "ts": "2026-12-01T08:53:23Z"}
+{"ts": "2026-12-01T08:53:42Z", "event": "push", "pushed": "tests/kernel-views-subtree-enabled-only", "pkg": "c8-kernel-views-subtree-enabled-only", "ok": true, "correlation": "46610947485"}
+{"ts": "2026-12-01T08:53:44Z", "event": "push", "pushed": "tests/process-signal-action-range", "pkg": "c8-process-signal-action-range", "ok": true, "correlation": "46610947485"}
