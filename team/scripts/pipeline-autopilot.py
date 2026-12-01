@@ -297,6 +297,15 @@ def additive_diff_gate(work, target_file):
     added="\n".join(l for l in d.splitlines() if l.startswith("+") and not l.startswith("+++"))
     if "#[test]" not in added or "fn " not in added: return "NO_NEW_TEST_FN"
     return None
+
+def specref_needs_repush(work, branch):
+    # SPECREF_REPUSH: already-pushed is NOT a skip when the fork head message
+    # violates the binding exactly-once Spec-Ref gate (phase 34).
+    import subprocess as _sp
+    r=_sp.run(['git','-C',str(work),'log','-1','--format=%B','forkhead'],capture_output=True,text=True)
+    msg=r.stdout
+    return msg.count('Spec-Ref:')!=1 or msg.count('Prepared with AI assistance; reviewed by me.')!=1
+
 def main():
     global UP
     if "--selftest" in sys.argv: return selftest()

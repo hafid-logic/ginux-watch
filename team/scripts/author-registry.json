@@ -54,7 +54,7 @@
   "fn": "multiline_hook_list_skips_comments_and_requires_close",
   "filter": "multiline_hook_list_skips",
   "title": "tests(instance): pin multiline hook comment skipping and bracket close",
-  "test": "\n    #[test]\n    fn multiline_hook_list_skips_comments_and_requires_close() {\n        let recipe = VALID.replace(\n            \"[audit]\",\n            \"[hooks]\\npre_boot = [\\n  # comment\\n  \\\"/a\\\",\\n  \\\"/b\\\",\\n]\\ntimeout_seconds = 20\\nfailure = \\\"stop\\\"\\n\\n[audit]\",\n        );\n        let config = InstanceConfig::parse(recipe.as_bytes()).unwrap();\n        assert_eq!(config.pre_boot_hooks.as_slice().len(), 2);\n        assert_eq!(config.pre_boot_hooks.as_slice()[0].as_bytes(), b\"/a\");\n        assert_eq!(config.pre_boot_hooks.as_slice()[1].as_bytes(), b\"/b\");\n    }\n",
+  "test": "\n    #[test]\n    fn multiline_hook_list_skips_comments_and_requires_close() {\n        let recipe = VALID.replace(\n            \"[audit]\",\n            \"[hooks]\\npre_boot = [\\n  # comment\\n  \\\"/a\\\",\\n  \\\"/b\\\",\\n]\\ntimeout_seconds = 20\\nfailure = \\\"stop\\\"\\n\\n[audit]\",\n        );\n        let config = InstanceConfig::parse(recipe.as_bytes()).unwrap();\n        assert_eq!(config.pre_boot_hooks.as_slice().len(), 2);\n        assert_eq!(config.pre_boot_hooks.as_slice()[0].as_bytes(), b\"/a\");\n        assert_eq!(config.pre_boot_hooks.as_slice()[1].as_bytes(), b\"/b\");\n    }\n        let bad = VALID.replace(\n            \"[audit]\",\n            \"[hooks]\\npre_boot = [\\n  \\\"/a\\\",\\nx\\ntimeout_seconds = 20\\nfailure = \\\"stop\\\"\\n\\n[audit]\",\n        );\n        assert!(InstanceConfig::parse(bad.as_bytes()).is_err());\n    }\n",
   "body": "### What\nMultiline pre_boot lists skip blank and comment lines and require the closing bracket; a missing bracket fails.\n\n### Why it matters\nThe existing multiline test uses triple-quoted scripts, not comment lines or a bare list; loosening the comment predicate or inverting the close check survives it.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `is_empty() ||` -> `is_empty() &&` | PASS (survives) | FAIL (killed) |\n| `line == b\"]\"` -> `line != b\"]\"` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-instance --lib multiline_hook_list_skips`.\n\nPrepared with AI assistance; reviewed by me.\n",
   "mutants": [
    {
@@ -79,7 +79,7 @@
   "fn": "override_root_and_balanced_profile_apply_exactly",
   "filter": "override_root_and_balanced",
   "title": "tests(instance): pin instance.root and balanced-profile override arms",
-  "test": "\n    #[test]\n    fn override_root_and_balanced_profile_apply_exactly() {\n        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        c.apply_override(b\"instance.root\", b\"\\\"docker.io/rockylinux/rockylinux@sha256:e372170ca863\\\"\").unwrap();\n        assert_eq!(c.root.as_bytes(), b\"docker.io/rockylinux/rockylinux@sha256:e372170ca863\");\n        c.apply_override(b\"execution.profile\", b\"\\\"balanced\\\"\").unwrap();\n        assert_eq!(c.execution_profile, ExecutionProfile::Balanced);\n        assert!(c.apply_override(b\"instance.root\", b\"bare\").is_err());\n        assert_eq!(c.root.as_bytes(), b\"docker.io/rockylinux/rockylinux@sha256:e372170ca863\");\n    }\n",
+  "test": "\n    #[test]\n    fn override_root_and_balanced_profile_apply_exactly() {\n        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        c.apply_override(b\"instance.root\", b\"\\\"rocky-10.2\\\"\").unwrap();\n        assert_eq!(c.root.as_bytes(), b\"rocky-10.2\");\n        c.apply_override(b\"execution.profile\", b\"\\\"balanced\\\"\").unwrap();\n        assert_eq!(c.execution_profile, ExecutionProfile::Balanced);\n        assert!(c.apply_override(b\"instance.root\", b\"bare\").is_err());\n        assert_eq!(c.root.as_bytes(), b\"rocky-10.2\");\n    }\n",
   "body": "### What\nPins the instance.root override arm and the balanced execution-profile arm; unquoted values fail closed atomically.\n\n### Why it matters\nDeleting either arm silently ignores operator overrides; existing override tests cover id/vcpus/hostname but not root or the balanced profile value.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete `instance.root` arm | PASS (survives) | FAIL (killed) |\n| delete `b\"balanced\"` arm | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-instance --lib override_root_and_balanced`.\n\nPrepared with AI assistance; reviewed by me.\n",
   "mutants": [
    {
@@ -143,31 +143,6 @@
     "old": "        if signal == 0 || signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
     "new": "        if signal == 0 || signal >= MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
     "line": 692
-   }
-  ],
-  "insert_before_test": ""
- },
- {
-  "name": "vfs-open-create-admission",
-  "crate": "ginux-vfs",
-  "file": "crates/ginux-vfs/src/lib.rs",
-  "fn": "open_without_create_requires_existing_path",
-  "filter": "open_without_create",
-  "title": "tests(vfs): pin open create-flag admission for missing paths",
-  "test": "\n    #[test]\n    fn open_without_create_requires_existing_path() {\n        let bytes = index_bytes();\n        let mut vfs: VirtualFs<'_, Reader, 2, 32, 4> =\n            VirtualFs::new(Index::new(&bytes).unwrap(), Reader(*b\"BASETOOL\"));\n        assert_eq!(vfs.open(b\"/no-such-file\", O_READ), Err(VfsError::NotFound));\n        assert_eq!(vfs.open(b\"/no-such-file\", O_WRITE), Err(VfsError::NotFound));\n        let fd = vfs.open(b\"/no-such-file\", O_WRITE | O_CREATE).unwrap();\n        assert!(fd >= 0);\n    }\n\n",
-  "body": "### What\nopen without O_CREATE on a missing path fails NotFound; with O_CREATE it succeeds.\n\n### Why it matters\nExisting open tests always pair O_CREATE with O_WRITE on fresh paths; the allow_missing gate keyed on O_CREATE is unpinned for read-only opens.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `flags & O_CREATE` -> `| O_CREATE` | PASS (survives) | FAIL (killed) |\n| `flags & O_CREATE` -> `^ O_CREATE` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-vfs --lib open_without_create`.\n\nSpec-Ref: docs/abi-contract-coverage.md\n\nPrepared with AI assistance; reviewed by me.\n",
-  "mutants": [
-   {
-    "name": "create-or",
-    "old": "        let path = self.resolved_path(path, true, flags & O_CREATE != 0)?;",
-    "new": "        let path = self.resolved_path(path, true, flags | O_CREATE != 0)?;",
-    "line": 373
-   },
-   {
-    "name": "create-xor",
-    "old": "        let path = self.resolved_path(path, true, flags & O_CREATE != 0)?;",
-    "new": "        let path = self.resolved_path(path, true, flags ^ O_CREATE != 0)?;",
-    "line": 373
    }
   ],
   "insert_before_test": ""

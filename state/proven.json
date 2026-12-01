@@ -71,28 +71,5 @@
    }
   ],
   "patch_sha256": "09504cb77470eabbc62f137628d34302ffb60e284a64a5b212a6aca0b52405a2"
- },
- "c8-vfs-open-create-admission": {
-  "proven": false,
-  "baseline": true,
-  "base_sha": "2c657ed9cdfcdd4ff2248bd29a10fdac932ee8cf",
-  "mutants": [
-   {
-    "name": "create-or",
-    "anchor_ok": true,
-    "anchor_count": 1,
-    "survives": true,
-    "killed": false
-   },
-   {
-    "name": "create-xor",
-    "anchor_ok": true,
-    "anchor_count": 1,
-    "survives": true,
-    "killed": false
-   }
-  ],
-  "patch_sha256": "27e9226abdc579477a556193dea5511ff37c0e877341564100a62c7382a1a51b",
-  "why": "not-killed:create-or,create-xor"
  }
 }

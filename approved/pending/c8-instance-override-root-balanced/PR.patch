@@ -1,6 +1,6 @@
-From ca6e05733c872750f519ae72b83374ea7a7c415e Mon Sep 17 00:00:00 2001
+From 1425844fd8e4d2b06627a3aee7a90083e07ae192 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Tue, 1 Dec 2026 09:49:16 +0000
+Date: Tue, 1 Dec 2026 10:52:03 +0000
 Subject: [PATCH] tests(instance): pin instance.root and balanced-profile
  override arms
 
@@ -22,37 +22,28 @@ Spec-Ref: docs/gate-9.75-instance-specification.md
 
 Prepared with AI assistance; reviewed by me.
 ---
- crates/ginux-instance/src/lib.rs | 22 ++++++++++++++++++++++
- 1 file changed, 22 insertions(+)
+ crates/ginux-instance/src/lib.rs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
 
 diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
-index a2acd07a..7ab2db6e 100644
+index a2acd07a..6e5debbf 100644
 --- a/crates/ginux-instance/src/lib.rs
 +++ b/crates/ginux-instance/src/lib.rs
-@@ -2478,6 +2478,28 @@ policy = "stop"
+@@ -2478,6 +2478,19 @@ policy = "stop"
          assert_eq!(reparsed, config);
      }
  
 +    #[test]
 +    fn override_root_and_balanced_profile_apply_exactly() {
 +        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();
-+        c.apply_override(
-+            b"instance.root",
-+            b"\"docker.io/rockylinux/rockylinux@sha256:e372170ca863\"",
-+        )
-+        .unwrap();
-+        assert_eq!(
-+            c.root.as_bytes(),
-+            b"docker.io/rockylinux/rockylinux@sha256:e372170ca863"
-+        );
++        c.apply_override(b"instance.root", b"\"rocky-10.2\"")
++            .unwrap();
++        assert_eq!(c.root.as_bytes(), b"rocky-10.2");
 +        c.apply_override(b"execution.profile", b"\"balanced\"")
 +            .unwrap();
 +        assert_eq!(c.execution_profile, ExecutionProfile::Balanced);
 +        assert!(c.apply_override(b"instance.root", b"bare").is_err());
-+        assert_eq!(
-+            c.root.as_bytes(),
-+            b"docker.io/rockylinux/rockylinux@sha256:e372170ca863"
-+        );
++        assert_eq!(c.root.as_bytes(), b"rocky-10.2");
 +    }
 +
      #[test]
