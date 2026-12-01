@@ -154,4 +154,4 @@
 {"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46630886930-20261201T105333Z", "ts": "2026-12-01T10:53:33Z"}
 {"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46631280937-20261201T105518Z", "ts": "2026-12-01T10:55:18Z"}
 {"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46631564750-20261201T105657Z", "ts": "2026-12-01T10:56:57Z"}
-{"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46631855911-20261201T105849Z", "ts": "2026-12-01T10:58:49Z"}
+{"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46631855386-20261201T105927Z", "ts": "2026-12-01T10:59:27Z"}
