@@ -133,3 +133,6 @@
 {"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46535362291-20261130T231842Z", "ts": "2026-11-30T23:18:42Z"}
 {"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46537030146-20261130T232948Z", "ts": "2026-11-30T23:29:48Z"}
 {"event": "autopilot-dispatch", "ok": false, "why": "nothing-proven", "correlation": "proof-46537350578-20261130T233159Z", "ts": "2026-11-30T23:31:59Z"}
+{"ts": "2026-12-01T08:51:25Z", "event": "proof-approved", "pkg": "c8-kernel-views-subtree-enabled-only"}
+{"ts": "2026-12-01T08:51:25Z", "event": "proof-approved", "pkg": "c8-process-signal-action-range"}
+{"event": "autopilot-dispatch", "ok": false, "why": "HTTP Error 403: Forbidden", "correlation": "proof-46610692818-20261201T085125Z", "ts": "2026-12-01T08:51:25Z"}

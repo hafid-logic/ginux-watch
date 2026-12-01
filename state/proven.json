@@ -19,13 +19,80 @@
     "killed": false
    }
   ],
-  "patch_sha256": "b2966d21034061b9664055ee7c60aab4394be2ad78052936a72b72c5b2981bae",
+  "patch_sha256": "63842c790d561dba4862ba2724396cc869d72ca8c0931bd9377acf33ed115e7f",
   "why": "not-killed:close-neq"
  },
  "c8-instance-override-root-balanced": {
   "proven": false,
   "baseline": false,
   "why": "baseline-fail",
-  "baseline_err": "\u001b[1m\u001b[92m   Compiling\u001b[0m ginux-instance v0.1.0 (/tmp/prover-upstream/crates/ginux-instance)\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.53s\n\u001b[1m\u001b[92m     Running\u001b[0m unittests src/lib.rs (target/debug/build/ginux-instance/f48c2932834b0f98/out/ginux_instance-f48c2932834b0f98)\n\u001b[1m\u001b[91merror\u001b[0m: test failed, to rerun pass `-p ginux-instance --lib`"
+  "baseline_err": "\nrunning 1 test\ntest tests::override_root_and_balanced_profile_apply_exactly ... FAILED\n\nfailures:\n\n---- tests::override_root_and_balanced_profile_apply_exactly stdout ----\n\nthread 'tests::override_root_and_balanced_profile_apply_exactly' (2758) panicked at crates/ginux-instance/src/lib.rs:2494:14:\ncalled `Result::unwrap()` on an `Err` value: UnsupportedExecution\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::override_root_and_balanced_profile_apply_exactly\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 49 filtered out; finished in 0.00s\n\n\n\u001b[1m\u001b[92m   Compiling\u001b[0m ginux-instance v0.1.0 (/tmp/prover-upstream/crates/ginux-instance)\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.49s\n\u001b[1m\u001b[92m     Running\u001b[0m unittests src/lib.rs (target/debug/build/ginux-instance/f48c2932834b0f98/out/ginux_instance-f48c2932834b0f98)\n\u001b[1m\u001b[91merror\u001b[0m: test failed, to rerun pass `-p ginux-instance --lib`"
+ },
+ "c8-kernel-views-subtree-enabled-only": {
+  "proven": true,
+  "baseline": true,
+  "base_sha": "2c657ed9cdfcdd4ff2248bd29a10fdac932ee8cf",
+  "mutants": [
+   {
+    "name": "pids-or",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "del-pids-max",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   }
+  ],
+  "patch_sha256": "c415f490a8c210bc48dcb4ac97e5588977d58d3e4d7aae528fea8394ea7e3d8e"
+ },
+ "c8-process-signal-action-range": {
+  "proven": true,
+  "baseline": true,
+  "base_sha": "2c657ed9cdfcdd4ff2248bd29a10fdac932ee8cf",
+  "mutants": [
+   {
+    "name": "zero-and",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "max-ge",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   }
+  ],
+  "patch_sha256": "70a4047f790ba5d5ed37c1e87bd5cffd9190da8157ad322106b2c6f18cd51a17"
+ },
+ "c8-vfs-open-create-admission": {
+  "proven": false,
+  "baseline": true,
+  "base_sha": "2c657ed9cdfcdd4ff2248bd29a10fdac932ee8cf",
+  "mutants": [
+   {
+    "name": "create-or",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": false
+   },
+   {
+    "name": "create-xor",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": false
+   }
+  ],
+  "patch_sha256": "f7ed7bf36fa3f11df9e50e1b6c982ffe0ec0af930361ef430372943971531c2e",
+  "why": "not-killed:create-or,create-xor"
  }
 }
