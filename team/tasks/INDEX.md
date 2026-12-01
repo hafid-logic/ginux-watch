@@ -1,6 +1,6 @@
 # Task index — contribution pipeline (phase-14, GENERATED — do not edit)
 
-Rendered 2026-12-01T19:18:26Z by team/scripts/gen-index.py. Cap: 5 open upstream PRs.
+Rendered 2026-12-01T19:19:04Z by team/scripts/gen-index.py. Cap: 5 open upstream PRs.
 Invariant: open(5) + pushed-reserve(5) = 10. Zero-wait sessions.
 
 ## QUEUE (top harvest candidates, task-level)
