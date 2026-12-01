@@ -1,6 +1,6 @@
-From ae4c8823f4bbc74e6832332b57e5a2b027ecea3e Mon Sep 17 00:00:00 2001
+From 9d8b4899feaecd0010d2eab480f24950d9594291 Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Tue, 1 Dec 2026 11:03:45 +0000
+Date: Tue, 1 Dec 2026 12:00:32 +0000
 Subject: [PATCH] tests(instance): pin instance.root and balanced-profile
  override arms
 

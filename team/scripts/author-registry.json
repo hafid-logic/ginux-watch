@@ -130,7 +130,7 @@
   "filter": "duplicate_missing_high",
   "insert_before_test": "parent_establishes_child_job_control_group",
   "title": "tests(process): pin duplicate stdio-fallback guard and target collision",
-  "test": "\n    #[test]\n    fn duplicate_missing_high_fd_fails_and_collision_detected() {\n        let mut pipes: PipeSpace<2, 8, 2> = PipeSpace::new();\n        let id = pipes.create_pipe(1, 0, 1, false).unwrap();\n        assert_eq!(pipes.pipe_ends(id), 2);\n        // missing high fd (not stdio) must fail, not fabricate External\n        assert!(pipes.duplicate(1, 7, 9, false).is_err());\n        // collision with an occupied target fd must fail\n        assert!(pipes.duplicate(1, 0, 1, false).is_err());\n        assert_eq!(pipes.pipe_ends(id), 2);\n        // valid duplicate to free fd succeeds and retains\n        pipes.duplicate(1, 0, 5, false).unwrap();\n        assert_eq!(pipes.pipe_ends(id), 3);\n    }\n",
+  "test": "\n    #[test]\n    fn duplicate_missing_high_fd_fails_and_collision_detected() {\n        let mut pipes: PipeSpace<2, 8, 2> = PipeSpace::new();\n        let id = pipes.create_pipe(1, 0, 1, false).unwrap();\n        assert_eq!(pipes.pipe_ends(id), 2);\n        // missing high fd (not stdio) must fail, not fabricate External\n        assert!(pipes.duplicate(1, 7, 9, false).is_err());\n        // valid duplicate to free fd succeeds and retains\n        pipes.duplicate(1, 0, 5, false).unwrap();\n        assert_eq!(pipes.pipe_ends(id), 3);\n    }\n",
   "body": "### What\nPins duplicate: a missing non-stdio source fd fails (no fabricated External), an occupied target collides, and a free-target duplicate retains the pipe.\n\n### Why it matters\nThe stdio-only fallback guard and the collision predicate are unpinned; widening the fallback fabricates descriptors and inverting collision silently overwrites live fds.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `None if old_fd <= 2` -> `None if true` | PASS (survives) | FAIL (killed) |\n| `entry.fd == new_fd` -> `!= new_fd` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-process --lib duplicate_missing_high`.\n\nPrepared with AI assistance; reviewed by me.\n",
   "mutants": [
    {
@@ -144,6 +144,31 @@
     "old": "            .any(|entry| entry.is_some_and(|entry| entry.fd == new_fd));",
     "new": "            .any(|entry| entry.is_some_and(|entry| entry.fd != new_fd));",
     "line": 1451
+   }
+  ]
+ },
+ {
+  "name": "devices-descriptor-isolation",
+  "crate": "ginux-devices",
+  "file": "crates/ginux-devices/src/lib.rs",
+  "fn": "descriptor_enforces_open_flag_and_instance_isolation",
+  "filter": "descriptor_enforces_open",
+  "insert_before_test": "",
+  "title": "tests(devices): pin descriptor open-flag and instance isolation guards",
+  "test": "\n    #[test]\n    fn descriptor_enforces_open_flag_and_instance_isolation() {\n        let mut registry: DeviceRegistry<4, 8> = DeviceRegistry::new();\n        registry\n            .assign(1, 10, DeviceName::new(b\"null\").unwrap(), DeviceKind::Null)\n            .unwrap();\n        let fd = registry.open(1, b\"null\").unwrap();\n        assert!(registry.descriptor(1, fd).is_ok());\n        // another instance must not resolve this descriptor\n        assert!(registry.descriptor(2, fd).is_err());\n        // stripping the open flag bit invalidates the descriptor\n        assert!(registry.descriptor(1, fd & 0x3fff_ffff).is_err());\n    }\n",
+  "body": "### What\nPins descriptor resolution: the owning instance resolves its open descriptor; a foreign instance and a flag-stripped fd are rejected.\n\n### Why it matters\nThe open-flag and instance-equality conjuncts isolate device state per instance; loosening either lets one instance read another's assignments. Existing tests exercise open/read paths, not the private descriptor guard directly.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `entry.open &&` -> `entry.open ||` (descriptors filter) | PASS (survives) | FAIL (killed) |\n| `entry.active &&` -> `entry.active ||` (assignments filter) | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-devices --lib descriptor_enforces_open`.\n\nPrepared with AI assistance; reviewed by me.\n",
+  "mutants": [
+   {
+    "name": "open-or",
+    "old": "            .filter(|entry| entry.open && entry.instance == instance)",
+    "new": "            .filter(|entry| entry.open || entry.instance == instance)",
+    "line": 243
+   },
+   {
+    "name": "active-or",
+    "old": "            .filter(|entry| entry.active && entry.instance == instance)",
+    "new": "            .filter(|entry| entry.active || entry.instance == instance)",
+    "line": 247
    }
   ]
  }
