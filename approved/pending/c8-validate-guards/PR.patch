@@ -1,6 +1,6 @@
-From 80a224d406dcd70ea47793a240db08d35836aaa8 Mon Sep 17 00:00:00 2001
+From bb65da36b4715bb63943dd386b424086fa6d139e Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Tue, 1 Dec 2026 18:54:21 +0000
+Date: Tue, 1 Dec 2026 19:15:34 +0000
 Subject: [PATCH] tests(instance): pin validate guards
 
 ### What
@@ -13,22 +13,32 @@ Spec-Ref: docs/gate-9.75-instance-specification.md
 
 Prepared with AI assistance; reviewed by me.
 ---
- crates/ginux-instance/src/lib.rs | 7 +++++++
- 1 file changed, 7 insertions(+)
+ crates/ginux-instance/src/lib.rs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
 
 diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
-index 755a16a4..ee01e94d 100644
+index 755a16a4..35bf3920 100644
 --- a/crates/ginux-instance/src/lib.rs
 +++ b/crates/ginux-instance/src/lib.rs
-@@ -2695,6 +2695,13 @@ failure = "stop"
+@@ -2695,6 +2695,23 @@ failure = "stop"
          );
      }
  
 +    #[test]
 +    fn validate_pins_boundary_and_logic() {
-+        // TODO: targeted assertions derived from:
-+        // pub fn validate()
-+        unimplemented!();
++        // Inject process limits: threads == 0 must fail even when processes > 0;
++        // && would require both zero, wrongly accepting this config.
++        let zero_threads = VALID.replace(
++            "[audit]",
++            "[contract.process]\nmax_processes = 4\nmax_threads = 0\n\n[audit]",
++        );
++        assert!(InstanceConfig::parse(zero_threads.as_bytes()).is_err());
++        // threads < processes must fail; && would skip this check when processes != 0.
++        let low_threads = VALID.replace(
++            "[audit]",
++            "[contract.process]\nmax_processes = 4\nmax_threads = 2\n\n[audit]",
++        );
++        assert!(InstanceConfig::parse(low_threads.as_bytes()).is_err());
 +    }
 +
      #[test]

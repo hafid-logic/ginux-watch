@@ -155,7 +155,7 @@
   "filter": "parse_field_pins",
   "insert_before_test": "",
   "title": "tests(instance): pin parse_field guards",
-  "test": "    #[test]\n    fn parse_field_pins_boundary_and_logic() {\n        // TODO: targeted assertions derived from:\n        // pub fn parse_field()\n        unimplemented!();\n    }\n",
+  "test": "\n    #[test]\n    fn parse_field_pins_boundary_and_logic() {\n        // Duplicate schema_version must be rejected: mark(1<<0) tracks the bit;\n        // a zeroed mask (1>>0) would silently accept the second occurrence.\n        let dup = VALID.replace(\"schema_version = 1\", \"schema_version = 1\\nschema_version = 1\");\n        assert!(InstanceConfig::parse(dup.as_bytes()).is_err());\n        // The interpreter backend arm must resolve; deleting it falls to InvalidValue.\n        let interp = VALID.replace(\"backend = \\\"interpreter\\\"\", \"backend = \\\"interpreter\\\"\");\n        let c = InstanceConfig::parse(interp.as_bytes()).unwrap();\n        assert_eq!(c.execution_backend, ExecutionBackend::Interpreter);\n    }\n",
   "body": "### What\nPins parse_field boundary and logic guards.\n\n### Mutation evidence\nTwo exact surviving mutants killed.\n\nPrepared with AI assistance; reviewed by me.\n",
   "mutants": [
    {
@@ -180,7 +180,7 @@
   "filter": "apply_override_inner_pins",
   "insert_before_test": "",
   "title": "tests(instance): pin apply_override_inner guards",
-  "test": "    #[test]\n    fn apply_override_inner_pins_boundary_and_logic() {\n        // TODO: targeted assertions derived from:\n        // pub fn apply_override_inner()\n        unimplemented!();\n    }\n",
+  "test": "\n    #[test]\n    fn apply_override_inner_pins_boundary_and_logic() {\n        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        // instance.root arm must apply the quoted value; a deleted arm yields unknown-key error.\n        assert!(c.apply_override(b\"instance.root\", b\"\\\"rocky-10.2\\\"\").is_ok());\n        assert_eq!(c.root.as_bytes(), b\"rocky-10.2\");\n        // execution.profile arm must apply security; deleting the block yields unknown-key error.\n        assert!(c.apply_override(b\"execution.profile\", b\"\\\"security\\\"\").is_ok());\n        assert_eq!(c.execution_profile, ExecutionProfile::Security);\n    }\n",
   "body": "### What\nPins apply_override_inner boundary and logic guards.\n\n### Mutation evidence\nTwo exact surviving mutants killed.\n\nPrepared with AI assistance; reviewed by me.\n",
   "mutants": [
    {
@@ -205,7 +205,7 @@
   "filter": "validate_pins",
   "insert_before_test": "",
   "title": "tests(instance): pin validate guards",
-  "test": "    #[test]\n    fn validate_pins_boundary_and_logic() {\n        // TODO: targeted assertions derived from:\n        // pub fn validate()\n        unimplemented!();\n    }\n",
+  "test": "\n    #[test]\n    fn validate_pins_boundary_and_logic() {\n        // Inject process limits: threads == 0 must fail even when processes > 0;\n        // && would require both zero, wrongly accepting this config.\n        let zero_threads = VALID.replace(\n            \"[audit]\",\n            \"[contract.process]\\nmax_processes = 4\\nmax_threads = 0\\n\\n[audit]\",\n        );\n        assert!(InstanceConfig::parse(zero_threads.as_bytes()).is_err());\n        // threads < processes must fail; && would skip this check when processes != 0.\n        let low_threads = VALID.replace(\n            \"[audit]\",\n            \"[contract.process]\\nmax_processes = 4\\nmax_threads = 2\\n\\n[audit]\",\n        );\n        assert!(InstanceConfig::parse(low_threads.as_bytes()).is_err());\n    }\n",
   "body": "### What\nPins validate boundary and logic guards.\n\n### Mutation evidence\nTwo exact surviving mutants killed.\n\nPrepared with AI assistance; reviewed by me.\n",
   "mutants": [
    {
@@ -221,80 +221,5 @@
     "line": 1001
    }
   ]
- },
- {
-  "name": "open-guards",
-  "crate": "ginux-vfs",
-  "file": "crates/ginux-vfs/src/lib.rs",
-  "fn": "open_pins_boundary_and_logic",
-  "filter": "open_pins",
-  "insert_before_test": "",
-  "title": "tests(vfs): pin open guards",
-  "test": "    #[test]\n    fn open_pins_boundary_and_logic() {\n        // TODO: targeted assertions derived from:\n        // pub fn open(&mut self, path: &[u8], flags: u32) -> Result<i32, VfsError> \n        unimplemented!();\n    }\n",
-  "body": "### What\nPins open boundary and logic guards.\n\n### Mutation evidence\nTwo exact surviving mutants killed.\n\nPrepared with AI assistance; reviewed by me.\n",
-  "mutants": [
-   {
-    "name": "op2val-373c57",
-    "old": "        let path = self.resolved_path(path, true, flags & O_CREATE != 0)?;",
-    "new": "        let path = self.resolved_path(path, true, flags ^ O_CREATE != 0)?;",
-    "line": 373
-   },
-   {
-    "name": "op2val-373c57",
-    "old": "        let path = self.resolved_path(path, true, flags & O_CREATE != 0)?;",
-    "new": "        let path = self.resolved_path(path, true, flags | O_CREATE != 0)?;",
-    "line": 373
-   }
-  ]
- },
- {
-  "name": "process-signal-range-edges",
-  "crate": "ginux-process",
-  "file": "crates/ginux-process/src/lib.rs",
-  "fn": "signal_action_range_edges_zero_max_unblockable",
-  "filter": "signal_action_range_edges",
-  "insert_before_test": "parent_establishes_child_job_control_group",
-  "title": "tests(process): pin signal-action zero, max, and unblockable edges",
-  "test": "    #[test]\n    fn signal_action_range_edges_zero_max_unblockable() {\n        let mut table: ProcessTable<8> = ProcessTable::new();\n        let init = table.create_init(Credentials::root()).unwrap();\n        assert_eq!(table.set_signal_action(init, 0, SignalAction::Ignore), Err(ProcessError::InvalidSignal));\n        assert_eq!(table.set_signal_action(init, 65, SignalAction::Ignore), Err(ProcessError::InvalidSignal));\n        assert_eq!(table.set_signal_action(init, 64, SignalAction::Ignore), Ok(()));\n        assert_eq!(table.set_signal_action(init, 9, SignalAction::Ignore), Err(ProcessError::InvalidSignal));\n    }\n",
-  "mutants": [
-   {
-    "name": "op2val-692c24",
-    "old": "        if signal == 0 || signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
-    "new": "        if signal == 0 && signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
-    "line": 692
-   },
-   {
-    "name": "op2val-692c34",
-    "old": "        if signal == 0 || signal > MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
-    "new": "        if signal == 0 || signal == MAX_SIGNAL || UNBLOCKABLE_SIGNALS & (1u64 << (signal - 1)) != 0 {",
-    "line": 692
-   }
-  ],
-  "body": "### What\nset_signal_action rejects 0 and >64, admits exactly 64, keeps unblockable 9 denied.\n\n### Why it matters\nExisting tests use 10/13/9 only; zero guard and upper bound unpinned.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `signal == 0 ||` -> `&&` | PASS (survives) | FAIL (killed) |\n| `signal > MAX_SIGNAL` -> `==` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-process --lib signal_action_range_edges`.\n\nPrepared with AI assistance; reviewed by me.\n"
- },
- {
-  "name": "process-signal-requeue-active-frame",
-  "crate": "ginux-process",
-  "file": "crates/ginux-process/src/lib.rs",
-  "fn": "begin_signal_requeues_during_active_frame",
-  "filter": "begin_signal_requeues",
-  "insert_before_test": "parent_establishes_child_job_control_group",
-  "title": "tests(process): pin signal requeue during an active handler frame",
-  "test": "    #[test]\n    fn begin_signal_requeues_during_active_frame() {\n        let mut table: ProcessTable<8> = ProcessTable::new();\n        let init = table.create_init(Credentials::root()).unwrap();\n        table.set_signal_action(init, 10, SignalAction::Handler(0x4000)).unwrap();\n        table.signal(init, 10).unwrap();\n        assert!(matches!(table.begin_signal(init), Ok(Some(SignalDelivery::Handler { signal: 10, .. }))));\n        // second arrival while frame active must be queued, not lost\n        table.signal(init, 10).unwrap();\n        table.signal_return(init).unwrap();\n        assert!(matches!(table.begin_signal(init), Ok(Some(SignalDelivery::Handler { signal: 10, .. }))));\n    }\n",
-  "mutants": [
-   {
-    "name": "op2val-730c42",
-    "old": "                    task.pending_signals |= 1u64 << (signal - 1);",
-    "new": "                    task.pending_signals &= 1u64 << (signal - 1);",
-    "line": 730
-   },
-   {
-    "name": "op2val-730c50",
-    "old": "                    task.pending_signals |= 1u64 << (signal - 1);",
-    "new": "                    task.pending_signals |= 1u64 >> (signal - 1);",
-    "line": 730
-   }
-  ],
-  "body": "### What\nA signal arriving during an active handler frame is queued and redelivered after return.\n\n### Why it matters\nCorrupting the pending-bit update loses signals silently.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `pending |= 1 << (s-1)` -> `&=` | PASS (survives) | FAIL (killed) |\n| `1 << (s-1)` -> `1 >> (s-1)` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-process --lib begin_signal_requeues`.\n\nPrepared with AI assistance; reviewed by me.\n"
  }
 ]

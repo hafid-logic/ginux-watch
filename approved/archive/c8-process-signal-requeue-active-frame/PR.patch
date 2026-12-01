@@ -1,6 +1,6 @@
-From dc8b3e9d807dc4c9ac26550e0312318c1d2f8e05 Mon Sep 17 00:00:00 2001
+From 384cc619cea62166e78bd78d2b8611f7f16f25ed Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Tue, 1 Dec 2026 18:54:22 +0000
+Date: Tue, 1 Dec 2026 19:15:34 +0000
 Subject: [PATCH] tests(process): pin signal requeue during an active handler
  frame
 

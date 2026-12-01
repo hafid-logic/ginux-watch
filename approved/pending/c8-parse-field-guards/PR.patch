@@ -1,6 +1,6 @@
-From e0f6ba3134d49e6586fa3ca752bdac7b0840406e Mon Sep 17 00:00:00 2001
+From da334f0674f9f0715783ea550edb21a3f9f5578b Mon Sep 17 00:00:00 2001
 From: ginux-watch-agent <actions@users.noreply.github.com>
-Date: Tue, 1 Dec 2026 18:54:21 +0000
+Date: Tue, 1 Dec 2026 19:15:34 +0000
 Subject: [PATCH] tests(instance): pin parse_field guards
 
 ### What
@@ -13,22 +13,30 @@ Spec-Ref: docs/gate-9.75-instance-specification.md
 
 Prepared with AI assistance; reviewed by me.
 ---
- crates/ginux-instance/src/lib.rs | 7 +++++++
- 1 file changed, 7 insertions(+)
+ crates/ginux-instance/src/lib.rs | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
 
 diff --git a/crates/ginux-instance/src/lib.rs b/crates/ginux-instance/src/lib.rs
-index 755a16a4..54804794 100644
+index 755a16a4..35d15420 100644
 --- a/crates/ginux-instance/src/lib.rs
 +++ b/crates/ginux-instance/src/lib.rs
-@@ -3178,6 +3178,13 @@ failure = "stop"
+@@ -3178,6 +3178,21 @@ failure = "stop"
          }
      }
  
 +    #[test]
 +    fn parse_field_pins_boundary_and_logic() {
-+        // TODO: targeted assertions derived from:
-+        // pub fn parse_field()
-+        unimplemented!();
++        // Duplicate schema_version must be rejected: mark(1<<0) tracks the bit;
++        // a zeroed mask (1>>0) would silently accept the second occurrence.
++        let dup = VALID.replace(
++            "schema_version = 1",
++            "schema_version = 1\nschema_version = 1",
++        );
++        assert!(InstanceConfig::parse(dup.as_bytes()).is_err());
++        // The interpreter backend arm must resolve; deleting it falls to InvalidValue.
++        let interp = VALID.replace("backend = \"interpreter\"", "backend = \"interpreter\"");
++        let c = InstanceConfig::parse(interp.as_bytes()).unwrap();
++        assert_eq!(c.execution_backend, ExecutionBackend::Interpreter);
 +    }
 +
      #[test]
