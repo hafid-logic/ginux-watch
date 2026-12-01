@@ -48,38 +48,13 @@
   "spec_ref": "pipe end retention contract (live in-range increment, out-of-range safe no-op)"
  },
  {
-  "name": "instance-hook-list-comments-close",
-  "crate": "ginux-instance",
-  "file": "crates/ginux-instance/src/lib.rs",
-  "fn": "multiline_hook_list_skips_comments_and_requires_close",
-  "filter": "multiline_hook_list_skips",
-  "title": "tests(instance): pin multiline hook comment skipping and bracket close",
-  "test": "\n    #[test]\n    fn multiline_hook_list_skips_comments_and_requires_close() {\n        let recipe = VALID.replace(\n            \"[audit]\",\n            \"[hooks]\\npre_boot = [\\n  # comment\\n  \\\"/a\\\",\\n  \\\"/b\\\",\\n]\\ntimeout_seconds = 20\\nfailure = \\\"stop\\\"\\n\\n[audit]\",\n        );\n        let config = InstanceConfig::parse(recipe.as_bytes()).unwrap();\n        assert_eq!(config.pre_boot_hooks.as_slice().len(), 2);\n        assert_eq!(config.pre_boot_hooks.as_slice()[0].as_bytes(), b\"/a\");\n        assert_eq!(config.pre_boot_hooks.as_slice()[1].as_bytes(), b\"/b\");\n        let bad = VALID.replace(\n            \"[audit]\",\n            \"[hooks]\\npre_boot = [\\n  \\\"/a\\\",\\nx\\ntimeout_seconds = 20\\nfailure = \\\"stop\\\"\\n\\n[audit]\",\n        );\n        assert!(InstanceConfig::parse(bad.as_bytes()).is_err());\n    }\n",
-  "body": "### What\nMultiline pre_boot lists skip blank and comment lines and require the closing bracket; a missing bracket fails.\n\n### Why it matters\nThe existing multiline test uses triple-quoted scripts, not comment lines or a bare list; loosening the comment predicate or inverting the close check survives it.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `is_empty() ||` -> `is_empty() &&` | PASS (survives) | FAIL (killed) |\n| `line == b\"]\"` -> `line != b\"]\"` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-instance --lib multiline_hook_list_skips`.\n\nPrepared with AI assistance; reviewed by me.\n",
-  "mutants": [
-   {
-    "name": "comment-and",
-    "old": "        if candidate.is_empty() || candidate.first().copied() == Some(b'#') {",
-    "new": "        if candidate.is_empty() && candidate.first().copied() == Some(b'#') {",
-    "line": 1939
-   },
-   {
-    "name": "close-neq",
-    "old": "            return if line == b\"]\" {",
-    "new": "            return if line != b\"]\" {",
-    "line": 1944
-   }
-  ],
-  "insert_before_test": ""
- },
- {
   "name": "instance-override-root-balanced",
   "crate": "ginux-instance",
   "file": "crates/ginux-instance/src/lib.rs",
   "fn": "override_root_and_balanced_profile_apply_exactly",
   "filter": "override_root_and_balanced",
   "title": "tests(instance): pin instance.root and balanced-profile override arms",
-  "test": "\n    #[test]\n    fn override_root_and_balanced_profile_apply_exactly() {\n        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        assert!(c.apply_override(b\"instance.root\", b\"\\\"rocky-10.2\\\"\").is_ok());\n        assert_eq!(c.root.as_bytes(), b\"rocky-10.2\");\n        assert!(c.apply_override(b\"instance.root\", b\"bare\").is_err());\n        // Balanced requires ptrace-native backend (validate supported_execution)\n        c.apply_override(b\"execution.backend\", b\"\\\"ptrace-native\\\"\").unwrap();\n        c.apply_override(b\"execution.profile\", b\"\\\"balanced\\\"\").unwrap();\n        assert_eq!(c.execution_profile, ExecutionProfile::Balanced);\n    }\n",
+  "test": "\n    #[test]\n    fn override_root_and_balanced_profile_apply_exactly() {\n        let mut c = InstanceConfig::parse(VALID.as_bytes()).unwrap();\n        assert!(c.apply_override(b\"instance.root\", b\"\\\"rocky-10.2\\\"\").is_ok());\n        assert_eq!(c.root.as_bytes(), b\"rocky-10.2\");\n        assert!(c.apply_override(b\"instance.root\", b\"bare\").is_err());\n        // Balanced pairs only with ptrace-native; reach it via an atomic recipe\n        let native = VALID\n            .replace(\"profile = \\\"security\\\"\", \"profile = \\\"balanced\\\"\")\n            .replace(\"backend = \\\"interpreter\\\"\", \"backend = \\\"ptrace-native\\\"\");\n        let mut b = InstanceConfig::parse(native.as_bytes()).unwrap();\n        assert!(b.apply_override(b\"execution.profile\", b\"\\\"balanced\\\"\").is_ok());\n        assert_eq!(b.execution_profile, ExecutionProfile::Balanced);\n    }\n",
   "body": "### What\nPins the instance.root override arm and the balanced execution-profile arm; unquoted values fail closed atomically.\n\n### Why it matters\nDeleting either arm silently ignores operator overrides; existing override tests cover id/vcpus/hostname but not root or the balanced profile value.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| delete `instance.root` arm | PASS (survives) | FAIL (killed) |\n| delete `b\"balanced\"` arm | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-instance --lib override_root_and_balanced`.\n\nPrepared with AI assistance; reviewed by me.\n",
   "mutants": [
    {
@@ -146,5 +121,30 @@
    }
   ],
   "insert_before_test": ""
+ },
+ {
+  "name": "process-duplicate-fd-guards",
+  "crate": "ginux-process",
+  "file": "crates/ginux-process/src/lib.rs",
+  "fn": "duplicate_missing_high_fd_fails_and_collision_detected",
+  "filter": "duplicate_missing_high",
+  "insert_before_test": "parent_establishes_child_job_control_group",
+  "title": "tests(process): pin duplicate stdio-fallback guard and target collision",
+  "test": "\n    #[test]\n    fn duplicate_missing_high_fd_fails_and_collision_detected() {\n        let mut pipes: PipeSpace<2, 8, 2> = PipeSpace::new();\n        let id = pipes.create_pipe(1, 0, 1, false).unwrap();\n        assert_eq!(pipes.pipe_ends(id), 2);\n        // missing high fd (not stdio) must fail, not fabricate External\n        assert!(pipes.duplicate(1, 7, 9, false).is_err());\n        // collision with an occupied target fd must fail\n        assert!(pipes.duplicate(1, 0, 1, false).is_err());\n        assert_eq!(pipes.pipe_ends(id), 2);\n        // valid duplicate to free fd succeeds and retains\n        pipes.duplicate(1, 0, 5, false).unwrap();\n        assert_eq!(pipes.pipe_ends(id), 3);\n    }\n",
+  "body": "### What\nPins duplicate: a missing non-stdio source fd fails (no fabricated External), an occupied target collides, and a free-target duplicate retains the pipe.\n\n### Why it matters\nThe stdio-only fallback guard and the collision predicate are unpinned; widening the fallback fabricates descriptors and inverting collision silently overwrites live fds.\n\n### Mutation evidence (fail-then-pass)\n| Mutant | Existing suite | New test |\n|---|---|---|\n| `None if old_fd <= 2` -> `None if true` | PASS (survives) | FAIL (killed) |\n| `entry.fd == new_fd` -> `!= new_fd` | PASS (survives) | FAIL (killed) |\n\nBaseline: PASS. Reproduce: `cargo test -p ginux-process --lib duplicate_missing_high`.\n\nPrepared with AI assistance; reviewed by me.\n",
+  "mutants": [
+   {
+    "name": "guard-true",
+    "old": "            None if old_fd <= 2 => FdEntry {",
+    "new": "            None if true => FdEntry {",
+    "line": 1438
+   },
+   {
+    "name": "collision-neq",
+    "old": "            .any(|entry| entry.is_some_and(|entry| entry.fd == new_fd));",
+    "new": "            .any(|entry| entry.is_some_and(|entry| entry.fd != new_fd));",
+    "line": 1451
+   }
+  ]
  }
 ]

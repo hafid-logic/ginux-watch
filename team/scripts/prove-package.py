@@ -136,7 +136,15 @@ def main():
                 rec["why"]="; ".join(parts) or "unknown-rejection"
         out[d.name]=rec
         print(d.name,"PROVEN" if good else "NOT-PROVEN")
-    (ROOT/"state/proven.json").write_text(json.dumps(out,indent=1))
+    # CUMULATIVE_PROVEN_STATE (phase 36): preserve prior proven:true entries
+    # whose packages were archived after push; only this-run results override.
+    pf=ROOT/"state/proven.json"
+    if pf.exists():
+        prev=json.loads(pf.read_text())
+        for k,v in prev.items():
+            if k not in out and v.get("proven"):
+                out[k]=v
+    pf.write_text(json.dumps(out,indent=1))
     print("proven:",sum(1 for v in out.values() if v["proven"]))
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for k, v in out.items():

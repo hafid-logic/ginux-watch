@@ -25,6 +25,8 @@ def api(tok, path):
 def proposal_url(up, fo, branch, title, body):
     q=urllib.parse.urlencode({"quick_pull":"1","title":title,"body":body}, quote_via=urllib.parse.quote_plus)
     return f"https://github.com/{up}/compare/main...{fo}:{branch}?{q}"
+# CUMULATIVE_RESERVES (phase36): a pushed reserve stays while its fork branch is
+# ahead==1 and unmerged on upstream main, even after its pending dir is archived.
 def main():
     c=cfg(); up=c["upstream"]; fork=c["fork"]; prefix=c["branch_prefix"]; stock=c["stock_dir"]
     fo=fork.split("/")[0]

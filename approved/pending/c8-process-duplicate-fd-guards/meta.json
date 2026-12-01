@@ -1,0 +1,20 @@
+{
+ "crate": "ginux-process",
+ "file": "crates/ginux-process/src/lib.rs",
+ "filter": "duplicate_missing_high",
+ "mutants": [
+  {
+   "name": "guard-true",
+   "old": "            None if old_fd <= 2 => FdEntry {",
+   "new": "            None if true => FdEntry {",
+   "line": 1438
+  },
+  {
+   "name": "collision-neq",
+   "old": "            .any(|entry| entry.is_some_and(|entry| entry.fd == new_fd));",
+   "new": "            .any(|entry| entry.is_some_and(|entry| entry.fd != new_fd));",
+   "line": 1451
+  }
+ ],
+ "insert_line": 1931
+}

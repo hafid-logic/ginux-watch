@@ -1,0 +1,56 @@
+From f38879b53ce22c7570a86a798a71d54c86ffe798 Mon Sep 17 00:00:00 2001
+From: ginux-watch-agent <actions@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 11:03:45 +0000
+Subject: [PATCH] tests(process): pin duplicate stdio-fallback guard and target
+ collision
+
+### What
+Pins duplicate: a missing non-stdio source fd fails (no fabricated External), an occupied target collides, and a free-target duplicate retains the pipe.
+
+### Why it matters
+The stdio-only fallback guard and the collision predicate are unpinned; widening the fallback fabricates descriptors and inverting collision silently overwrites live fds.
+
+### Mutation evidence (fail-then-pass)
+| Mutant | Existing suite | New test |
+|---|---|---|
+| `None if old_fd <= 2` -> `None if true` | PASS (survives) | FAIL (killed) |
+| `entry.fd == new_fd` -> `!= new_fd` | PASS (survives) | FAIL (killed) |
+
+Baseline: PASS. Reproduce: `cargo test -p ginux-process --lib duplicate_missing_high`.
+
+Spec-Ref: docs/abi-contract-coverage.md
+
+Prepared with AI assistance; reviewed by me.
+---
+ crates/ginux-process/src/lib.rs | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/crates/ginux-process/src/lib.rs b/crates/ginux-process/src/lib.rs
+index 3167d5bb..cca17748 100644
+--- a/crates/ginux-process/src/lib.rs
++++ b/crates/ginux-process/src/lib.rs
+@@ -1929,6 +1929,21 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn duplicate_missing_high_fd_fails_and_collision_detected() {
++        let mut pipes: PipeSpace<2, 8, 2> = PipeSpace::new();
++        let id = pipes.create_pipe(1, 0, 1, false).unwrap();
++        assert_eq!(pipes.pipe_ends(id), 2);
++        // missing high fd (not stdio) must fail, not fabricate External
++        assert!(pipes.duplicate(1, 7, 9, false).is_err());
++        // collision with an occupied target fd must fail
++        assert!(pipes.duplicate(1, 0, 1, false).is_err());
++        assert_eq!(pipes.pipe_ends(id), 2);
++        // valid duplicate to free fd succeeds and retains
++        pipes.duplicate(1, 0, 5, false).unwrap();
++        assert_eq!(pipes.pipe_ends(id), 3);
++    }
++
+     #[test]
+     fn parent_establishes_child_job_control_group() {
+         let mut table: ProcessTable<8> = ProcessTable::new();
+-- 
+2.47.3
+
