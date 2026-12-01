@@ -1,20 +1,6 @@
 {
- "generated_utc": "phase37-local-rebuild",
- "reserves": [
-  {
-   "branch": "tests/instance-override-root-balanced",
-   "head": "d79fd091",
-   "name": "instance-override-root-balanced"
-  },
-  {
-   "branch": "tests/kernel-views-subtree-enabled-only",
-   "head": "ad6d11ec",
-   "name": "kernel-views-subtree-enabled-only"
-  },
-  {
-   "branch": "tests/process-signal-action-range",
-   "head": "450efbb5",
-   "name": "process-signal-action-range"
-  }
- ]
+ "generated_utc": "2026-12-01T12:02:23Z",
+ "reserves": [],
+ "conflict_free_batch": [],
+ "by_target_file": {}
 }

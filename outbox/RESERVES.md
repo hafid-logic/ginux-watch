@@ -1,18 +1,12 @@
 # Reserves ready for owner to open (one click, pre-filled title+body)
 
-Opening upstream is ALWAYS human. Each link opens GitHub compare pre-filled from the branch commit message.
+Opening upstream is ALWAYS human. Each link opens GitHub's PR form pre-filled (English, GFM, AI footer). No manual copying.
 
-## tests/instance-override-root-balanced @ d79fd091
-**Title:** tests(instance): pin instance.root and balanced-profile override arms
-**Open (owner only):** https://github.com/gmkurtzer/ginux/compare/main...hafid-logic:tests/instance-override-root-balanced?expand=1
-**Spec-Ref=1 verified on fork head.**
+## Zero-Conflict Matrix (phase 4)
 
-## tests/kernel-views-subtree-enabled-only @ ad6d11ec
-**Title:** tests(kernel-views): pin subtree_control enabled-only listing and pids.max read
-**Open (owner only):** https://github.com/gmkurtzer/ginux/compare/main...hafid-logic:tests/kernel-views-subtree-enabled-only?expand=1
-**Spec-Ref=1 verified on fork head.**
+**Rule (phase 11):** same-file reserves are batch-compatible when their injection hunks are ≥15 lines apart (Hunk-Disjoint). Same-crate different-file is always safe. Hold only when hunks overlap.
 
-## tests/process-signal-action-range @ 450efbb5
-**Title:** tests(process): pin signal-action range edges zero, max, and unblockable
-**Open (owner only):** https://github.com/gmkurtzer/ginux/compare/main...hafid-logic:tests/process-signal-action-range?expand=1
-**Spec-Ref=1 verified on fork head.**
+### Recommended Conflict-Free Batch (open these together)
+
+
+### All reserves grouped by target file
