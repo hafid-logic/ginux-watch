@@ -170,6 +170,7 @@
   "c8-parse-field-guards": "skipped:not-proven",
   "c8-process-signal-range-edges": "skipped:not-proven",
   "c8-process-signal-requeue-active-frame": "skipped:not-proven",
-  "c8-validate-guards": "skipped:not-proven"
+  "c8-validate-guards": "skipped:not-proven",
+  "c8-process-eventfd-semaphore-decrement": "skipped:already-pushed"
  }
 }
