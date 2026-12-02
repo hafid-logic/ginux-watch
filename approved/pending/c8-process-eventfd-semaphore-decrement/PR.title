@@ -1,0 +1,1 @@
+tests(process): pin EventFd semaphore read decrements exactly one

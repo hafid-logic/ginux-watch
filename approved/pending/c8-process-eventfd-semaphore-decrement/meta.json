@@ -1,0 +1,20 @@
+{
+ "crate": "ginux-process",
+ "file": "crates/ginux-process/src/lib.rs",
+ "filter": "eventfd_semaphore_read",
+ "mutants": [
+  {
+   "name": "inc-instead-of-dec",
+   "old": "            self.counter -= 1;",
+   "new": "            self.counter += 1;",
+   "line": 1093
+  },
+  {
+   "name": "div-instead-of-dec",
+   "old": "            self.counter -= 1;",
+   "new": "            self.counter /= 1;",
+   "line": 1093
+  }
+ ],
+ "insert_line": 1931
+}
