@@ -1,4 +1,26 @@
 {
+ "c8-process-eventfd-semaphore-decrement": {
+  "proven": true,
+  "baseline": true,
+  "base_sha": "ccb051e45ca01cb2784823027b362678c09764a7",
+  "mutants": [
+   {
+    "name": "inc-instead-of-dec",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   },
+   {
+    "name": "div-instead-of-dec",
+    "anchor_ok": true,
+    "anchor_count": 1,
+    "survives": true,
+    "killed": true
+   }
+  ],
+  "patch_sha256": "1372e1239001c0827ccaee4ace6a675930798725003bbff9ea972c51d9c8a6ff"
+ },
  "c8-instance-override-root-balanced": {
   "proven": true,
   "baseline": true,
