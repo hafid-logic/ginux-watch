@@ -35,9 +35,12 @@ def main():
         tok=subprocess.run(["gh","auth","token"],capture_output=True,text=True).stdout.strip()
     opened={p["head"]["ref"] for p in api(tok,f"/repos/{up}/pulls?state=open&per_page=100") if p["user"]["login"]==c["author"]}
     pushed=[b["name"] for b in api(tok,f"/repos/{fork}/branches?per_page=100") if b["name"].startswith(prefix)]
+    try: proven=json.loads((ROOT/"state/proven.json").read_text())
+    except Exception: proven={}
     rows=[]
     for b in pushed:
         if b in opened: continue
+        if proven and not proven.get("c8-"+b[len(prefix):],{}).get("proven"): continue
         try:
             if api(tok,f"/repos/{up}/compare/main...{fo}:{b}").get("ahead_by",0)<=0: continue
         except Exception: continue
@@ -89,22 +92,6 @@ def main():
         "### Recommended Conflict-Free Batch (open these together)", ""]
     for r in batch:
         md += [f"- `{r['branch']}` ({r['crate']} → `{r['target_file']}`) — [Open]({r['url']})"]
-    md += ["", "### All reserves grouped by target file", ""]
-    for f, rs in sorted(by_file.items()):
-        md += [f"#### `{f}`" + ("  ⚠ same-file conflict: open sequentially" if len(rs)>1 else "")]
-        for r in rs:
-            if r in batch:
-                others = [b for b in batch if b["target_file"]==r["target_file"] and b["branch"]!=r["branch"]]
-                if others:
-                    ol = others[0].get("hunk_line"); rl = r.get("hunk_line")
-                    ds = f"L{rl} vs L{ol}" if rl and ol else "disjoint"
-                    mark = f" ✅ batch (Hunk-Disjoint: {ds})"
-                else:
-                    mark = " ✅ batch"
-            else:
-                mark = " ⏸ hold"
-            md += [f"- `{r['branch']}`{mark} — [Open]({r['url']})"]
-        md += [""]
     (ROOT/"outbox").mkdir(exist_ok=True)
     (ROOT/"outbox/RESERVES.md").write_text("\n".join(md))
     print(f"reserves with proposals: {len(rows)}; conflict-free batch: {[r['branch'] for r in batch]}")
