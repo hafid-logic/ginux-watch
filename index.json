@@ -1,12 +1,76 @@
 {
- "generated_at_utc": "2026-12-10T23:58:28Z",
+ "generated_at_utc": "2026-12-11T14:42:24Z",
  "source_repo": "gmkurtzer/ginux",
- "item_count": 436,
+ "item_count": 439,
  "items": {
+  "446": {
+   "kind": "pr",
+   "title": "Propose Gate 55: contract recording mode (bounded sink)",
+   "state": "open",
+   "merged_at": null,
+   "files": [
+    "hdae/gates-todo/55-contract-recording-mode.md"
+   ],
+   "keywords": [
+    "record",
+    "sink",
+    "443",
+    "claude",
+    "decision",
+    "mode",
+    "quota",
+    "recording",
+    "backpressure",
+    "bounded"
+   ]
+  },
+  "445": {
+   "kind": "pr",
+   "title": "Propose Gate 54: contract conformance testing",
+   "state": "open",
+   "merged_at": null,
+   "files": [
+    "hdae/gates-todo/54-contract-conformance-testing.md"
+   ],
+   "keywords": [
+    "gate",
+    "443",
+    "catalog",
+    "claude",
+    "contract",
+    "alignment",
+    "com",
+    "conformance",
+    "https",
+    "lstat"
+   ]
+  },
+  "444": {
+   "kind": "pr",
+   "title": "Propose Gate 56: guest-triggered instance termination (reproducer first)",
+   "state": "open",
+   "merged_at": null,
+   "files": [
+    "hdae/gates-todo/56-guest-triggered-instance-termination.md",
+    "tests/fixtures/guest-crash-fixture.c"
+   ],
+   "keywords": [
+    "defect",
+    "first",
+    "instance",
+    "443",
+    "claude",
+    "guest",
+    "path",
+    "persistent",
+    "termination",
+    "adds"
+   ]
+  },
   "443": {
    "kind": "pr",
    "title": "Add gates 54-56: contract conformance, recording mode, replay mapping",
-   "state": "open",
+   "state": "closed",
    "merged_at": null,
    "files": [
     "hdae/gates-todo/54-contract-conformance-testing.md",
@@ -10187,34 +10251,67 @@
   }
  },
  "keywords": {
-  "contract": [
-   443,
-   438,
-   429,
-   408,
-   404,
-   388,
-   387,
-   385,
-   374,
-   356,
-   304,
-   299,
-   298,
-   291,
-   283,
-   278,
+  "record": [
+   446,
+   386,
+   359,
+   325,
+   275,
+   268,
+   187,
+   186,
+   107
+  ],
+  "sink": [
+   446
+  ],
+  "443": [
+   446,
+   445,
+   444
+  ],
+  "claude": [
+   446,
+   445,
+   444,
+   281,
    269,
-   258,
-   254,
-   251,
-   243,
-   237,
-   231,
-   230,
-   13
+   3
+  ],
+  "decision": [
+   446
+  ],
+  "mode": [
+   446,
+   443,
+   285,
+   284,
+   283,
+   272,
+   174,
+   144,
+   115,
+   79
+  ],
+  "quota": [
+   446
+  ],
+  "recording": [
+   446,
+   443
+  ],
+  "backpressure": [
+   446
+  ],
+  "bounded": [
+   446,
+   289,
+   286,
+   207,
+   11
   ],
   "gate": [
+   445,
    443,
    440,
    416,
@@ -10248,29 +10345,90 @@
    181,
    172
   ],
-  "per": [
-   443,
-   67,
-   61,
-   56,
-   7
-  ],
-  "recording": [
-   443
-  ],
   "catalog": [
+   445,
    443,
    429,
    370,
    230
   ],
+  "contract": [
+   445,
+   443,
+   438,
+   429,
+   408,
+   404,
+   388,
+   387,
+   385,
+   374,
+   356,
+   304,
+   299,
+   298,
+   291,
+   283,
+   278,
+   269,
+   258,
+   254,
+   251,
+   243,
+   237,
+   231,
+   230,
+   13
+  ],
+  "alignment": [
+   445,
+   347
+  ],
+  "com": [
+   445,
+   240,
+   239,
+   95,
+   81,
+   78,
+   60,
+   30,
+   29,
+   28,
+   27,
+   26,
+   25,
+   24,
+   22,
+   5
+  ],
   "conformance": [
+   445,
    443
   ],
-  "dispatch": [
-   443
+  "https": [
+   445,
+   240,
+   239,
+   60,
+   29,
+   27,
+   24,
+   5
+  ],
+  "lstat": [
+   445
+  ],
+  "defect": [
+   444
+  ],
+  "first": [
+   444,
+   221,
+   129
   ],
   "instance": [
+   444,
    443,
    437,
    422,
@@ -10316,16 +10474,75 @@
    232,
    207
   ],
-  "mode": [
-   443,
+  "guest": [
+   444,
+   302,
+   300,
    285,
-   284,
-   283,
-   272,
-   174,
-   144,
-   115,
-   79
+   96,
+   22
+  ],
+  "path": [
+   444,
+   425,
+   420,
+   418,
+   417,
+   413,
+   412,
+   401,
+   396,
+   382,
+   372,
+   366,
+   344,
+   325,
+   300,
+   225,
+   148,
+   146,
+   141,
+   140,
+   136,
+   120,
+   116,
+   94,
+   81,
+   79,
+   69,
+   67,
+   66,
+   38,
+   26,
+   25,
+   18
+  ],
+  "persistent": [
+   444
+  ],
+  "termination": [
+   444
+  ],
+  "adds": [
+   444,
+   350,
+   306,
+   305,
+   304,
+   292,
+   258,
+   255,
+   52
+  ],
+  "per": [
+   443,
+   67,
+   61,
+   56,
+   7
+  ],
+  "dispatch": [
+   443
   ],
   "operation": [
    443,
@@ -11852,40 +12069,6 @@
    425,
    332
   ],
-  "path": [
-   425,
-   420,
-   418,
-   417,
-   413,
-   412,
-   401,
-   396,
-   382,
-   372,
-   366,
-   344,
-   325,
-   300,
-   225,
-   148,
-   146,
-   141,
-   140,
-   136,
-   120,
-   116,
-   94,
-   81,
-   79,
-   69,
-   67,
-   66,
-   38,
-   26,
-   25,
-   18
-  ],
   "pin": [
    425,
    365,
@@ -12958,16 +13141,6 @@
   "seen": [
    387
   ],
-  "record": [
-   386,
-   359,
-   325,
-   275,
-   268,
-   187,
-   186,
-   107
-  ],
   "predicate": [
    386
   ],
@@ -13456,16 +13629,6 @@
    319,
    317
   ],
-  "adds": [
-   350,
-   306,
-   305,
-   304,
-   292,
-   258,
-   255,
-   52
-  ],
   "security": [
    349,
    292,
@@ -13502,9 +13665,6 @@
    302,
    65,
    64
-  ],
-  "alignment": [
-   347
   ],
   "message": [
    347
@@ -14371,13 +14531,6 @@
    303,
    41
   ],
-  "guest": [
-   302,
-   300,
-   285,
-   96,
-   22
-  ],
   "errno": [
    302
   ],
@@ -14581,12 +14734,6 @@
   "283": [
    289
   ],
-  "bounded": [
-   289,
-   286,
-   207,
-   11
-  ],
   "destinations": [
    289
   ],
@@ -14690,11 +14837,6 @@
    116,
    115,
    112
-  ],
-  "claude": [
-   281,
-   269,
-   3
   ],
   "pidfd_open": [
    281,
@@ -15191,32 +15333,6 @@
    240,
    239
   ],
-  "com": [
-   240,
-   239,
-   95,
-   81,
-   78,
-   60,
-   30,
-   29,
-   28,
-   27,
-   26,
-   25,
-   24,
-   22,
-   5
-  ],
-  "https": [
-   240,
-   239,
-   60,
-   29,
-   27,
-   24,
-   5
-  ],
   "arm64": [
    240,
    239,
@@ -15469,10 +15585,6 @@
   ],
   "esrch": [
    221
-  ],
-  "first": [
-   221,
-   129
   ],
   "process_vm_writev": [
    221
