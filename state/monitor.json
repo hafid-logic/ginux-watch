@@ -1,5 +1,5 @@
 {
- "checked_utc": "2026-12-11T08:52:32Z",
+ "checked_utc": "2026-12-12T21:31:25Z",
  "ginux": {
   "main_sha": "176bcaf21288ea4c226aa36f0f00fd117fa0a0d3",
   "readme_sha": "e6daf8d21b521e88593985b32eea569686d3a8d4",
@@ -18,9 +18,9 @@
    "bootable-kernel"
   ],
   "open_issues": 1,
-  "open_prs": 3,
-  "latest_number": 446,
-  "last_push_utc": "2026-12-07T10:16:26Z"
+  "open_prs": 4,
+  "latest_number": 447,
+  "last_push_utc": "2026-12-12T19:10:06Z"
  },
  "ginux_us": {
   "exists": false,
