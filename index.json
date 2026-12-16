@@ -1,5 +1,5 @@
 {
- "generated_at_utc": "2026-12-16T07:58:50Z",
+ "generated_at_utc": "2026-12-16T18:50:33Z",
  "source_repo": "gmkurtzer/ginux",
  "item_count": 445,
  "items": {
@@ -74,10 +74,11 @@
   "449": {
    "kind": "pr",
    "title": "fix(init): free the slots of finished threads in native mode",
-   "state": "open",
-   "merged_at": null,
+   "state": "closed",
+   "merged_at": "2026-12-16T16:09:19Z",
    "files": [
     "crates/ginux-init/src/main.rs",
+    "scripts/test-native-close-range-gap.py",
     "scripts/test-native-supervision.py",
     "tests/fixtures/native-fixture.c"
    ],
