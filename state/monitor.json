@@ -1,7 +1,7 @@
 {
- "checked_utc": "2026-12-17T21:45:44Z",
+ "checked_utc": "2026-12-18T03:52:57Z",
  "ginux": {
-  "main_sha": "31f3ccf7cc9781275915f8e911448110db53364f",
+  "main_sha": "27ee343666423f80c1da6da71d9a51512b177295",
   "readme_sha": "e6daf8d21b521e88593985b32eea569686d3a8d4",
   "release_count": 0,
   "tags": [
@@ -18,9 +18,9 @@
    "bootable-kernel"
   ],
   "open_issues": 1,
-  "open_prs": 9,
-  "latest_number": 461,
-  "last_push_utc": "2026-12-17T21:29:13Z"
+  "open_prs": 8,
+  "latest_number": 463,
+  "last_push_utc": "2026-12-18T00:04:19Z"
  },
  "ginux_us": {
   "exists": false,
