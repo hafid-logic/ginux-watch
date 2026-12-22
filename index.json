@@ -1,8 +1,33 @@
 {
- "generated_at_utc": "2026-12-21T21:38:07Z",
+ "generated_at_utc": "2026-12-22T03:14:18Z",
  "source_repo": "gmkurtzer/ginux",
- "item_count": 461,
+ "item_count": 462,
  "items": {
+  "469": {
+   "kind": "pr",
+   "title": "fix(init): judge ioctl and AF_UNIX bind by the write-deny list",
+   "state": "open",
+   "merged_at": null,
+   "files": [
+    "crates/ginux-init/src/main.rs",
+    "crates/ginux-init/src/native_network.rs",
+    "docs/configurable-contract.md",
+    "scripts/test-native-supervision.py",
+    "tests/fixtures/native-fixture.c"
+   ],
+   "keywords": [
+    "denied",
+    "descriptor",
+    "path",
+    "deny",
+    "ioctl",
+    "eperm",
+    "gets",
+    "refused",
+    "socket",
+    "af_unix"
+   ]
+  },
   "468": {
    "kind": "pr",
    "title": "feat(device): a virtual device tree served over seccomp ADDFD",
@@ -166,21 +191,22 @@
    "files": [
     "crates/ginux-init/src/main.rs",
     "crates/ginux-init/src/native_network.rs",
+    "docs/filesystem-mediation.md",
     "scripts/test-native-replay-signal.py",
     "scripts/test-native-supervision.py",
     "tests/fixtures/native-fixture.c"
    ],
    "keywords": [
     "descriptors",
-    "receive",
     "rlimit_nofile",
-    "descriptor",
     "ginux",
+    "descriptor",
     "inbound",
     "installed",
-    "scm_rights",
-    "thread",
-    "tracee"
+    "receive",
+    "recvmmsg",
+    "recvmsg",
+    "scm_rights"
    ]
   },
   "461": {
@@ -819,7 +845,7 @@
   "434": {
    "kind": "issue",
    "title": "Proposal: Add a CONTRIBUTORS.md for which AI models are OK",
-   "state": "open",
+   "state": "closed",
    "merged_at": null,
    "files": [],
    "keywords": [
@@ -10809,7 +10835,14 @@
   }
  },
  "keywords": {
+  "denied": [
+   469,
+   432,
+   417,
+   277
+  ],
   "descriptor": [
+   469,
    468,
    467,
    462,
@@ -10842,6 +10875,94 @@
    147,
    144,
    88
+  ],
+  "path": [
+   469,
+   467,
+   444,
+   425,
+   420,
+   418,
+   417,
+   413,
+   412,
+   401,
+   396,
+   382,
+   372,
+   366,
+   344,
+   325,
+   300,
+   225,
+   148,
+   146,
+   141,
+   140,
+   136,
+   120,
+   116,
+   94,
+   81,
+   79,
+   69,
+   67,
+   66,
+   38,
+   26,
+   25,
+   18
+  ],
+  "deny": [
+   469,
+   463,
+   451,
+   432,
+   420,
+   419,
+   418,
+   417,
+   387,
+   385,
+   306,
+   298,
+   278,
+   268
+  ],
+  "ioctl": [
+   469
+  ],
+  "eperm": [
+   469,
+   451,
+   105
+  ],
+  "gets": [
+   469
+  ],
+  "refused": [
+   469,
+   420,
+   319
+  ],
+  "socket": [
+   469,
+   308,
+   151,
+   146,
+   101,
+   70,
+   69,
+   68,
+   67,
+   65,
+   64,
+   62,
+   47
+  ],
+  "af_unix": [
+   469,
+   146
   ],
   "device": [
    468,
@@ -10938,42 +11059,6 @@
   ],
   "than": [
    467
-  ],
-  "path": [
-   467,
-   444,
-   425,
-   420,
-   418,
-   417,
-   413,
-   412,
-   401,
-   396,
-   382,
-   372,
-   366,
-   344,
-   325,
-   300,
-   225,
-   148,
-   146,
-   141,
-   140,
-   136,
-   120,
-   116,
-   94,
-   81,
-   79,
-   69,
-   67,
-   66,
-   38,
-   26,
-   25,
-   18
   ],
   "pipe": [
    467,
@@ -11102,7 +11187,6 @@
   ],
   "thread": [
    466,
-   462,
    455,
    454,
    453,
@@ -11367,21 +11451,6 @@
    28,
    25
   ],
-  "deny": [
-   463,
-   451,
-   432,
-   420,
-   419,
-   418,
-   417,
-   387,
-   385,
-   306,
-   298,
-   278,
-   268
-  ],
   "empty": [
    463,
    430,
@@ -11484,12 +11553,6 @@
    207,
    88
   ],
-  "receive": [
-   462,
-   390,
-   348,
-   275
-  ],
   "rlimit_nofile": [
    462
   ],
@@ -11573,16 +11636,21 @@
   "installed": [
    462
   ],
+  "receive": [
+   462,
+   390,
+   348,
+   275
+  ],
+  "recvmmsg": [
+   462
+  ],
+  "recvmsg": [
+   462
+  ],
   "scm_rights": [
    462,
    308
-  ],
-  "tracee": [
-   462,
-   271,
-   226,
-   225,
-   221
   ],
   "killed": [
    461,
@@ -12369,10 +12437,6 @@
   "they": [
    451,
    279
-  ],
-  "eperm": [
-   451,
-   105
   ],
   "clone": [
    450,
@@ -13342,11 +13406,6 @@
   "exists": [
    433
   ],
-  "denied": [
-   432,
-   417,
-   277
-  ],
   "fallocate": [
    432,
    144,
@@ -13722,10 +13781,6 @@
   ],
   "longer": [
    420
-  ],
-  "refused": [
-   420,
-   319
   ],
   "success": [
    419,
@@ -15449,20 +15504,6 @@
   "importer": [
    309
   ],
-  "socket": [
-   308,
-   151,
-   146,
-   101,
-   70,
-   69,
-   68,
-   67,
-   65,
-   64,
-   62,
-   47
-  ],
   "aliases": [
    308
   ],
@@ -15932,6 +15973,12 @@
   ],
   "extra": [
    272
+  ],
+  "tracee": [
+   271,
+   226,
+   225,
+   221
   ],
   "1000": [
    271,
@@ -17140,9 +17187,6 @@
    146,
    133,
    109
-  ],
-  "af_unix": [
-   146
   ],
   "sectors": [
    145
