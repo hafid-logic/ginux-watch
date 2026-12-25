@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T22:58:04Z",
+ "updated": "2026-12-25T06:03:14Z",
  "schema": "decider-space-v1",
  "note": "DATA ONLY — no key, no request text; fixed probe input sha256_16 only",
  "base_url": "https://djihafwork-ginux-decider.hf.space",
@@ -9,7 +9,7 @@
   "health": {
    "category": "ok",
    "http_status": 200,
-   "elapsed_s": 0.22,
+   "elapsed_s": 0.18,
    "model": "strands-decider-2b",
    "checkpoint": "StrandsAgents/strands-decider-2B-qwen3.5-v1-2610",
    "base_model": "Qwen/Qwen3.5-2B-Base",
@@ -19,7 +19,7 @@
   "models": {
    "category": "ok",
    "http_status": 200,
-   "elapsed_s": 0.16,
+   "elapsed_s": 0.15,
    "model_ids": [
     "strands-decider-2b"
    ]
@@ -27,7 +27,7 @@
   "native": {
    "category": "ok",
    "http_status": 200,
-   "elapsed_s": 3.28,
+   "elapsed_s": 2.41,
    "answer_kinds": [
     "frustration",
     "is_urgent",
@@ -43,17 +43,17 @@
     "input_tokens": 262,
     "output_tokens": 3
    },
-   "latency_ms_reported": 3125.31
+   "latency_ms_reported": 2254.95
   },
   "determinism": {
    "category": "ok",
    "detail": "identical choice labels; noul/score within 0.15",
-   "elapsed_s": 0.46
+   "elapsed_s": 0.5
   },
   "shim": {
    "category": "ok",
    "http_status": 200,
-   "elapsed_s": 0.42,
+   "elapsed_s": 0.44,
    "content_kinds": [
     "frustration",
     "is_urgent",
@@ -1720,6 +1720,25 @@
     "native": 3.28,
     "determinism": 0.46,
     "shim": 0.42
+   }
+  },
+  {
+   "at": "2026-12-25T06:03:14Z",
+   "status": "ok",
+   "checks": {
+    "health": "ok",
+    "models": "ok",
+    "native": "ok",
+    "determinism": "ok",
+    "shim": "ok",
+    "guard": "ok"
+   },
+   "latencies_s": {
+    "health": 0.18,
+    "models": 0.15,
+    "native": 2.41,
+    "determinism": 0.5,
+    "shim": 0.44
    }
   }
  ]
