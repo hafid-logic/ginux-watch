@@ -1,8 +1,39 @@
 {
- "generated_at_utc": "2026-12-29T02:18:55Z",
+ "generated_at_utc": "2026-12-29T10:43:58Z",
  "source_repo": "gmkurtzer/ginux",
- "item_count": 466,
+ "item_count": 467,
  "items": {
+  "474": {
+   "kind": "pr",
+   "title": "perf(allocator): Gate 43 parity harness, owner-exclusive slab cache, and guarded mapping cache",
+   "state": "open",
+   "merged_at": null,
+   "files": [
+    "Makefile",
+    "benchmarks/allocator/rocky-kvm-parity-provenance.txt",
+    "benchmarks/allocator/rocky-kvm-parity.tsv",
+    "crates/ginux-allocator/src/lib.rs",
+    "docs/allocator-performance.md",
+    "hdae/gates-todo/43-guarded-allocator-performance-parity.md",
+    "scripts/bench-allocator-parity-builder.sh",
+    "scripts/bench-allocator-parity-packaged.py",
+    "scripts/bench-allocator-parity-report.sh",
+    "scripts/test-allocator-parity-harness.sh",
+    "tests/fixtures/allocator-parity-benchmark.c"
+   ],
+   "keywords": [
+    "allocator",
+    "parity",
+    "bench",
+    "cache",
+    "harness",
+    "scripts",
+    "duration",
+    "exceeds",
+    "gate",
+    "guarded"
+   ]
+  },
   "473": {
    "kind": "issue",
    "title": "Design question: may unprivileged kernel rules (Landlock, seccomp) enforce part of the contract without a stop?",
@@ -10918,6 +10949,101 @@
   }
  },
  "keywords": {
+  "allocator": [
+   474,
+   442,
+   334,
+   333,
+   313,
+   311,
+   292
+  ],
+  "parity": [
+   474,
+   8
+  ],
+  "bench": [
+   474,
+   334,
+   257,
+   181,
+   180,
+   173,
+   172
+  ],
+  "cache": [
+   474,
+   307,
+   209,
+   208,
+   201,
+   200,
+   199,
+   198,
+   51,
+   17
+  ],
+  "harness": [
+   474,
+   228,
+   65
+  ],
+  "scripts": [
+   474,
+   318,
+   271,
+   198,
+   173,
+   172
+  ],
+  "duration": [
+   474,
+   62
+  ],
+  "exceeds": [
+   474
+  ],
+  "gate": [
+   474,
+   447,
+   445,
+   443,
+   440,
+   416,
+   380,
+   334,
+   333,
+   289,
+   287,
+   286,
+   282,
+   273,
+   267,
+   266,
+   265,
+   264,
+   263,
+   259,
+   257,
+   255,
+   254,
+   253,
+   252,
+   251,
+   235,
+   231,
+   229,
+   228,
+   225,
+   210,
+   196,
+   181,
+   172
+  ],
+  "guarded": [
+   474,
+   442
+  ],
   "kernel": [
    473,
    472,
@@ -12849,42 +12975,6 @@
    171,
    50
   ],
-  "gate": [
-   447,
-   445,
-   443,
-   440,
-   416,
-   380,
-   334,
-   333,
-   289,
-   287,
-   286,
-   282,
-   273,
-   267,
-   266,
-   265,
-   264,
-   263,
-   259,
-   257,
-   255,
-   254,
-   253,
-   252,
-   251,
-   235,
-   231,
-   229,
-   228,
-   225,
-   210,
-   196,
-   181,
-   172
-  ],
   "through": [
    447,
    349,
@@ -13038,17 +13128,6 @@
    7
   ],
   "slab": [
-   442
-  ],
-  "allocator": [
-   442,
-   334,
-   333,
-   313,
-   311,
-   292
-  ],
-  "guarded": [
    442
   ],
   "atomic": [
@@ -15277,14 +15356,6 @@
   "forms": [
    335
   ],
-  "bench": [
-   334,
-   257,
-   181,
-   180,
-   173,
-   172
-  ],
   "verification": [
    334,
    273,
@@ -15522,13 +15593,6 @@
    318,
    270
   ],
-  "scripts": [
-   318,
-   271,
-   198,
-   173,
-   172
-  ],
   "linker": [
    318
   ],
@@ -15697,17 +15761,6 @@
   ],
   "blob": [
    307
-  ],
-  "cache": [
-   307,
-   209,
-   208,
-   201,
-   200,
-   199,
-   198,
-   51,
-   17
   ],
   "fell": [
    307
@@ -16630,10 +16683,6 @@
   ],
   "diagnostics": [
    228
-  ],
-  "harness": [
-   228,
-   65
   ],
   "222": [
    227
@@ -17973,9 +18022,6 @@
   "boot_time": [
    63
   ],
-  "duration": [
-   62
-  ],
   "kernel_entry_lock": [
    62
   ],
@@ -18360,9 +18406,6 @@
   ],
   "reclassify": [
    11
-  ],
-  "parity": [
-   8
   ],
   "robust": [
    6
